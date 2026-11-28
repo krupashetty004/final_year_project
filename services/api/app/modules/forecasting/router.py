@@ -7,6 +7,7 @@ from app.database.session import get_db
 from app.models.entities import Sale,Store,StoreInventory,User
 from app.modules.auth.router import current_user
 from app.modules.forecasting.live_selection import select_live
+from app.modules.forecasting.history import observed_history
 
 router=APIRouter(prefix='/forecasting',tags=['forecasting'])
 
@@ -30,5 +31,7 @@ def forecast_store_product(store_id:UUID,product_id:UUID,horizon:int=Query(defau
         if unit!=inventory.unit_type: raise HTTPException(409,'Sales quantity units conflict with inventory')
         offset=(timestamp.astimezone(timezone.utc).date()-start.date()).days
         if 0<=offset<history_days: daily[offset]+=float(quantity)
+    try: daily=observed_history(daily)
+    except ValueError as exc: raise HTTPException(422,'Insufficient or invalid observed sales history') from exc
     selection=select_live(daily,horizon)
-    return {'store_id':str(store_id),'product_id':str(product_id),'model':selection['model'],'model_selection':{k:v for k,v in selection.items() if k!='forecast_daily'},'unit':inventory.unit_type,'history_start_utc':start.date().isoformat(),'history_end_exclusive_utc':end.date().isoformat(),'forecast_daily':selection['forecast_daily'],'on_hand':str(inventory.available_qty),'reserved':str(inventory.reserved_qty),'sellable_stock':str(inventory.available_qty-inventory.reserved_qty),'limitations':['Days without recorded sales are treated as zero observed sales; stockouts are not distinguished.','Forecast is a historical model estimate, not a reservation or guarantee.']}
+    return {'store_id':str(store_id),'product_id':str(product_id),'model':selection['model'],'model_selection':{k:v for k,v in selection.items() if k!='forecast_daily'},'unit':inventory.unit_type,'history_start_utc':start.date().isoformat(),'history_end_exclusive_utc':end.date().isoformat(),'forecast_daily':selection['forecast_daily'],'unknown_leading_days':sum(v is None for v in daily),'on_hand':str(inventory.available_qty),'reserved':str(inventory.reserved_qty),'sellable_stock':str(inventory.available_qty-inventory.reserved_qty),'limitations':['Days before the first positive sale in the requested window are unknown; later days without recorded sales are zero observed sales, not confirmed zero demand. Stockouts are not distinguished.','Forecast is a historical model estimate, not a reservation or guarantee.']}

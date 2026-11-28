@@ -18,6 +18,6 @@ class ForecastApiTests(unittest.TestCase):
     def test_authorized_live_forecast_and_ownership(self):
         owner=uuid.uuid4();app.dependency_overrides[get_db]=lambda:DB(owner);app.dependency_overrides[current_user]=lambda:SimpleNamespace(id=owner,role='owner')
         client=TestClient(app);path=f'/api/v1/forecasting/stores/{uuid.uuid4()}/products/{uuid.uuid4()}'
-        response=client.get(path); self.assertEqual(response.status_code,200); self.assertEqual(response.json()['sellable_stock'],'7'); self.assertEqual(len(response.json()['forecast_daily']),7)
+        response=client.get(path); self.assertEqual(response.status_code,200); self.assertEqual(response.json()['sellable_stock'],'7'); self.assertEqual(len(response.json()['forecast_daily']),7); self.assertEqual(response.json()['unknown_leading_days'],89); self.assertEqual(response.json()['model'],'tsb')
         app.dependency_overrides[current_user]=lambda:SimpleNamespace(id=uuid.uuid4(),role='owner')
         self.assertEqual(client.get(path).status_code,404)

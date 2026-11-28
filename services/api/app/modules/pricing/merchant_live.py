@@ -14,6 +14,8 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import text
 from app.agents.merchant_workflow import MerchantSnapshot,analyze
 from app.modules.commerce.service import CommerceError
+from app.modules.forecasting.history import observed_history
+from .rounding import rounded_price
 
 def row(db,sql,**params):
     return db.execute(text(sql),params).mappings().one_or_none()
@@ -59,6 +61,8 @@ def snapshot(db,inv):
     for s in sales:
         if s['unit_type']!=inv['unit_type']: raise CommerceError(409,'Sales units conflict with inventory')
         daily[(s['day']-start).days]+=float(s['qty'])
+    try: daily=observed_history(daily)
+    except ValueError as exc: raise CommerceError(422,'Insufficient or invalid observed sales history') from exc
     today=datetime.now(ZoneInfo('Asia/Kolkata')).date()
     expiry=run(db,"""SELECT min(expiry_date) FROM public.stock_batches WHERE store_inventory_id=:id
        AND remaining_qty>0 AND status IN ('active','expiring_soon') AND expiry_date>=:today""",
@@ -77,21 +81,10 @@ def snapshot(db,inv):
     competitive,_=competitor_signal(db,inv)
     return MerchantSnapshot(product_id=str(inv['product_id']),sales=daily,on_hand=free+inv['reserved_qty'],
        reserved=inv['reserved_qty'],incoming=inv['incoming_qty'],lead_days=lead,
-       daily_error_std=Decimal(str(pstdev(daily))),pack_size=inv['supplier_pack_size'],
+       daily_error_std=Decimal(str(pstdev(v for v in daily if v is not None))),pack_size=inv['supplier_pack_size'],
        cost_paise=inv['cost_price_paise'],current_paise=inv['selling_price_paise'],mrp_paise=inv['mrp_paise'],
        min_margin_bps=inv['min_margin_bps'],days_to_expiry=(expiry-today).days if expiry else None,
        price_already_changed_today=changed,nearby_median_price_paise=competitive)
-
-def rounded_price(inv,proposal):
-    p=proposal.get('proposed_price_paise')
-    if proposal['status']!='approval_required' or p is None: return None
-    current=inv['selling_price_paise']
-    floor=max(1,(current*9+9)//10,(inv['cost_price_paise']*(10000+inv['min_margin_bps'])+9999)//10000)
-    ceiling=min(inv['mrp_paise'],current*11//10)
-    lo=(floor+99)//100*100; hi=ceiling//100*100
-    if lo>hi: return None
-    value=max(lo,min(hi,(p+50)//100*100))
-    return value if value!=current else None
 
 def recommend(db,user,inventory_id):
     start=monotonic()
@@ -101,7 +94,7 @@ def recommend(db,user,inventory_id):
     rid=uuid.uuid4()
     payload={'inventory_id':str(inventory_id),'inventory_version':inv['version']}
     report={'trace':result['trace'],'inventory':result['inventory'],'pricing':proposal,
-            'rounded_price_paise':price,'nearby_median_price_paise':s.nearby_median_price_paise,'limitations':['Observed sales; unknown stockouts.',
+            'rounded_price_paise':price,'nearby_median_price_paise':s.nearby_median_price_paise,'limitations':['Observed sales; pre-first-sale days unknown, later absent sales treated as zero observed sales; stockouts unknown.',
             'Demand standard deviation is a safety-stock proxy, not validated forecast error.',
             'Default supplier lead time is seven days when missing.','Rule-based proposal; no learned price response. Competitor signal requires two verified exact-SKU stores within 5 km and observations from the last seven days.']}
     run(db,"""INSERT INTO public.agent_runs(id,agent_type,store_id,model_name,model_version,status,
@@ -119,7 +112,7 @@ def recommend(db,user,inventory_id):
           VALUES(:id,:store,:product,:current,:mrp,:cost,:price,:margin,:explanation,:agent,:nearby)""",
           id=recommendation,store=inv['store_id'],product=inv['product_id'],current=inv['selling_price_paise'],
           mrp=inv['mrp_paise'],cost=inv['cost_price_paise'],price=price,margin=margin,
-          explanation='; '.join(proposal['explanation'])+'; constrained whole-rupee rounding.',agent=rid,nearby=s.nearby_median_price_paise)
+          explanation='; '.join(proposal['explanation'])+'; direction-preserving constrained price rounding (whole rupees when feasible).',agent=rid,nearby=s.nearby_median_price_paise)
     return {**report,'forecast':result['forecast'],'agent_run_id':str(rid),'inventory_version':inv['version'],
       'recommendation_id':str(recommendation) if recommendation else None,'approval_required':price is not None}
 
