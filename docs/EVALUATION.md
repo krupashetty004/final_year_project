@@ -51,3 +51,5 @@ Stage 14 executed standalone seed-42 synthetic benchmark (ml/experiments/stage14
 Stage 15: read-only hosted permission/advisor audit executed. Added security boundary and session claim tests; database migration and full runtime test execution pending. No claim that hosted database vulnerabilities have been resolved. Existing PostGIS advisories remain open.
 
 Stage 16 initial pass adds integration and schema grant checks and enables branch CI. Full CI results pending; no unexecuted pass or hosted migration claim.
+
+Stage 16 actual results: [GitHub Actions run 46139803896](https://github.com/krupashetty004/final_year_project/actions/runs/46139803896), frontend lint/build success, 5 tests passed, 0 failed. Local exact-source forecast baseline pytest: 4 passed in 0.05 seconds. Backend job was in_progress when recorded; only completed successful individual steps are verified. No claim of browser or real model inference validation.

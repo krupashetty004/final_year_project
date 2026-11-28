@@ -12,13 +12,13 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Smart pricing and merchant approvals | 7% | 85% |
 | Customer shopping and basket optimization | 7% | 90% |
 | Delivery allocation and fulfillment | 7% | 80% |
-| Four frontend portals | 8% | 85% |
+| Four frontend portals | 8% | 90% |
 | Rural language and speech recognition | 6% | 70% |
 | Multimodal inventory and active learning | 7% | 75% |
 | Multi-agent orchestration and self-correction | 7% | 85% |
 | Advanced enhanced features | 6% | 60% |
 | Security and reliability hardening | 4% | 70% |
-| System testing, evaluation and deployment | 6% | 25% |
+| System testing, evaluation and deployment | 6% | 40% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -43,3 +43,5 @@ Stage 14 implementation: 76.90% (76.9% rounded), up 1.65 percentage points from 
 Stage 15 implementation: 78.50% (78.5% rounded), up 1.60 percentage points from 76.90%. Read-only hosted security audit, explicit backend-only grants migration, revocable JWT sessions, password change, account throttling, bounded HTTP bodies and error/log sanitization implemented. Migration and full runtime tests pending; no hosted DDL applied. Next Stage 16: integration testing and bug fixes.
 
 Stage 16 initial integration pass: 78.50% retained pending executed validation. Fixed ten-store dispatch compatibility, expired quote validation, offline operation status errors and session-aware test mocks. Branch push CI now checks frontend and complete backend suite with disposable pgvector database and explicit test-only role creation. Hosted schema remains untouched; CI results not yet verified.
+
+Stage 16 checkpoint: 79.80% (+1.30 points from Stage 15). Frontend frozen install, TypeScript, production build and five tests passed in Actions run 46139803896; four exact Git-blob-verified forecasting tests passed locally (0.05s). Backend job was in_progress when recorded; only completed successful individual steps are verified. No credit for unexecuted backend tests, migrations or browser end-to-end testing. Stage 16 remains open before Stage 17.

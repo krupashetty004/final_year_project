@@ -86,3 +86,6 @@
 - [ ] Stage 16 run full frontend/backend CI and disposable PostgreSQL end-to-end tests; fix blockers before deployment.
 
 - [ ] Stage 16 inspect actual CI outcomes and repair failures; verify full customer→merchant→rider→receipt flow, role isolation, migrations, optional workers, browser/PWA and production readiness. CI setup and targeted source fixes committed.
+
+- [x] Stage 16 verify frontend CI lint/build/test and local forecast baseline tests (run 46139803896).
+- [ ] Stage 16 finish backend CI and resolve failures before declaring stage complete; actual browser and full fulfillment workflow tests remain outstanding.
