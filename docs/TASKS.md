@@ -76,3 +76,5 @@
 
 - [ ] Stage 12 test IndexedDB persistence/reconnection/account isolation, response-loss idempotency, stale version blocking and server reconciliation; offline cold start and explicit conflict resolution UI pending.
 - [ ] Validate 0011, saved-list isolation, repeat prediction opt-in/opt-out, real printed/handwritten OCR and catalogue grounding. Actual repeat purchase and OCR metrics pending.
+
+- [ ] Stage 13 validate 0012, address isolation and quote revalidation, onboarding, listing price/stock constraints, admin-only account provisioning, role-scoped analytics/history, browser accessibility and responsive layouts. Review regional translations with native speakers; complete remaining localization, full map geometry/Leaflet and additional portal features.

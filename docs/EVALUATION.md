@@ -43,3 +43,5 @@ Stage 10 adds deterministic mocked refresh and draft schema tests, sanitized too
 Stage 11 adds pure stock flag tests and operational worker counters. No test execution, real alert precision, sales uplift, waste reduction or measured scheduler latency claimed. Revenue and estimated gross profit are recorded sales arithmetic, not predicted impact; synthetic row counts exposed.
 
 Stage 12 added repeat interval and list contract tests; not executed. No measured offline synchronization success, repeat prediction accuracy or shopping-list OCR accuracy claimed. Use chronological holdout for repeat dates and independent real printed/handwritten samples for OCR.
+
+Stage 13 added address, initial price and provisioning contract tests; no runtime or browser execution, no usability metrics claimed. Sales chart reflects actual recorded rows including synthetic flags; no sales growth claim.

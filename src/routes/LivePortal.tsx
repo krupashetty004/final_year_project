@@ -1,5 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
+import {PortalLocale,PortalNav,LanguagePicker,Tr,sectionId} from '../components/PortalLocale';
+import {AddressBook,StoreAnalytics,MerchantOnboard,CreateStore,ProvisionAccount,RiderHistory,RouteOverview} from '../components/PortalExtras';
 import {OfflineQueue} from '../components/OfflineQueue';
 import {enqueue,sync,type StockBody} from '../lib/offlineStock';
 import {Household} from '../components/Household';
@@ -18,10 +20,10 @@ const small='text-xs text-slate-500';
 const commerce='/commerce';
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Request failed';
 function Section({title,children}:{title:string;children:React.ReactNode}){
-  return <Card><CardHeader><h2 className="font-semibold text-lg">{title}</h2></CardHeader><CardContent className="space-y-4">{children}</CardContent></Card>;
+  return <section id={sectionId(title)} tabIndex={-1} className="min-w-0 scroll-mt-28"><Card><CardHeader><h2 className="font-semibold text-lg"><Tr>{title}</Tr></h2></CardHeader><CardContent className="space-y-4">{children}</CardContent></Card></section>;
 }
 function Field({label,children}:{label:string;children:React.ReactNode}){
-  return <label className="block space-y-1"><span className="text-sm font-medium text-slate-700">{label}</span>{children}</label>;
+  return <label className="block space-y-1"><span className="text-sm font-medium text-slate-700"><Tr>{label}</Tr></span>{children}</label>;
 }
 function useWork(){
   const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
@@ -34,7 +36,7 @@ function useWork(){
   return {error,notice,busy,work,setNotice};
 }
 function Feedback({error,notice,busy}:{error:string;notice:string;busy:boolean}){
-  return <>{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800 text-sm">{error}</p>}{notice&&<p role="status" className="rounded-lg bg-teal-50 p-3 text-teal-800 text-sm">{notice}</p>}{busy&&<p role="status" className={small}>Working…</p>}</>;
+  return <>{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800 text-sm">{error}</p>}{notice&&<p role="status" className="rounded-lg bg-teal-50 p-3 text-teal-800 text-sm">{notice}</p>}{busy&&<p role="status" className={small}><Tr>Working…</Tr></p>}</>;
 }
 function Auth({onLogin}:{onLogin:(user:Account)=>void}){
   const [register,setRegister]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState('');
@@ -51,7 +53,7 @@ function Auth({onLogin}:{onLogin:(user:Account)=>void}){
       {register&&<Field label="Full name"><input className={field} required value={name} onChange={e=>setName(e.target.value)}/></Field>}
       <Field label="Email"><input className={field} type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></Field>
       <Field label="Password"><input className={field} type="password" autoComplete={register?'new-password':'current-password'} required minLength={register?12:1} maxLength={72} value={password} onChange={e=>setPassword(e.target.value)}/></Field>
-      <Button type="submit" disabled={w.busy} className="w-full">{register?'Register and sign in':'Sign in'}</Button>
+      <Button type="submit" disabled={w.busy} className="w-full">{register?'Register and sign in':<Tr>Sign in</Tr>}</Button>
     </form>
     <Button variant="ghost" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create customer account'}</Button>
   </Section></div>
@@ -60,7 +62,7 @@ function LocationFields({lat,lon,setLat,setLon,disabled=false}:{lat:string;lon:s
   return <div className="grid sm:grid-cols-2 gap-3">
     <Field label="Latitude"><input type="number" step="any" min="-90" max="90" required className={field} value={lat} disabled={disabled} onChange={e=>setLat(e.target.value)}/></Field>
     <Field label="Longitude"><input type="number" step="any" min="-180" max="180" required className={field} value={lon} disabled={disabled} onChange={e=>setLon(e.target.value)}/></Field>
-    <Button variant="secondary" disabled={disabled} onClick={()=>navigator.geolocation?.getCurrentPosition(p=>{setLat(String(p.coords.latitude));setLon(String(p.coords.longitude))},()=>window.alert('Location permission unavailable. Enter coordinates manually.'))}>Use my location</Button>
+    <Button variant="secondary" disabled={disabled} onClick={()=>navigator.geolocation?.getCurrentPosition(p=>{setLat(String(p.coords.latitude));setLon(String(p.coords.longitude))},()=>window.alert('Location permission unavailable. Enter coordinates manually.'))}><Tr>Use my location</Tr></Button>
   </div>
 }
 function coordinates(lat:string,lon:string){
@@ -68,22 +70,22 @@ function coordinates(lat:string,lon:string){
   return {latitude:Number(lat),longitude:Number(lon)};
 }
 function Orders({role,onResume}:{role:Account['role'];onResume?:(id:string)=>void}){
-  const [orders,setOrders]=useState<Order[]>([]);
+  const [orders,setOrders]=useState<Order[]>([]),[filter,setFilter]=useState('all'),[detail,setDetail]=useState<Record<string,{items:{product_id:string;product_name?:string;store_name?:string;quantity:string;unit_type:string;total_paise:number}[];expires_at:string}>>({});
   const w=useWork();
   const reload=()=>live<Order[]>(commerce+'/orders').then(setOrders);
   useEffect(()=>{void w.work(reload)},[]);
   const action=(path:string,body?:unknown)=>void w.work(async()=>{await live(commerce+path,'POST',body);await reload();w.setNotice('Order updated.')});
   return <Section title={role==='owner'?'Store fulfillment':'Order history'}>
-    <Feedback {...w}/><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(reload)}>Refresh orders</Button>
+    <Feedback {...w}/><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(reload)}><Tr>Refresh orders</Tr></Button>
     {!orders.length&&!w.busy&&<p className={small}>No orders returned.</p>}
-    {orders.map((o,i)=><div className="border rounded-lg p-3 space-y-2" key={o.order_id+'-'+i}>
+    <label className="text-sm">Filter status<select className={field} value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All</option>{Array.from(new Set(orders.map(o=>o.status))).map(s=><option key={s}>{s}</option>)}</select></label>{orders.filter(o=>filter==='all'||o.status===filter).map((o,i)=><div className="border rounded-lg p-3 space-y-2" key={o.order_id+'-'+i}>
       <p className="font-medium">{o.status.replaceAll('_',' ')} <span className={small}>{o.order_id.slice(0,8)}</span></p>
-      {role==='owner'?<p className="text-sm">Product {o.product_id?.slice(0,8)} · {o.quantity} {o.unit_type} · {money(o.total_paise)}</p>:<p className="text-sm">{money(o.payable_paise??o.merchandise_total_paise)} · {o.delivery_status||'Delivery not confirmed'} · {o.payment_status||'COD pending'}</p>}
-      <div className="flex flex-wrap gap-2">
-        {role==='owner'&&o.status==='reserved'&&o.store_id&&o.delivery_status&&o.delivery_status!=='cancelled'&&<Button disabled={w.busy} onClick={()=>action('/orders/'+o.order_id+'/stores/'+o.store_id+'/prepare')}>Mark store prepared</Button>}
+      {role==='owner'?<p className="text-sm">{o.product_name||o.product_id?.slice(0,8)} · {o.quantity} {o.unit_type} · {money(o.total_paise)}</p>:<p className="text-sm">{money(o.payable_paise??o.merchandise_total_paise)} · {o.delivery_status||'Delivery not confirmed'} · {o.payment_status||'COD pending'}</p>}
+      {role==='customer'&&<><Button size="sm" variant="ghost" disabled={w.busy} onClick={()=>void w.work(async()=>{const value=await live<typeof detail[string]>(commerce+'/orders/'+o.order_id);setDetail(d=>({...d,[o.order_id]:value}))})}>View order items</Button>{detail[o.order_id]?.items.map((x,j)=><p className={small} key={j}>{x.product_name||x.product_id.slice(0,8)} · {x.store_name||'Store'} · {x.quantity} {x.unit_type} · {money(x.total_paise)}</p>)}</>}<div className="flex flex-wrap gap-2">
+        {role==='owner'&&o.status==='reserved'&&o.store_id&&o.delivery_status&&o.delivery_status!=='cancelled'&&<Button disabled={w.busy} onClick={()=>action('/orders/'+o.order_id+'/stores/'+o.store_id+'/prepare')}><Tr>Mark store prepared</Tr></Button>}
         {role==='customer'&&['reserved','prepared'].includes(o.status)&&!o.delivery_status&&onResume&&<Button variant="secondary" disabled={w.busy} onClick={()=>onResume(o.order_id)}>Resume delivery confirmation</Button>}
-        {role==='customer'&&['reserved','prepared'].includes(o.status)&&<Button variant="danger" disabled={w.busy} onClick={()=>{if(window.confirm('Cancel this order and release reserved stock?'))action('/orders/'+o.order_id+'/cancel')}}>Cancel order</Button>}
-        {role==='customer'&&o.delivery_status==='arrived'&&<Button disabled={w.busy} onClick={()=>{if(window.confirm('Confirm that all groceries were received and the stated COD amount was paid?'))action('/orders/'+o.order_id+'/confirm-receipt')}}>Confirm receipt and cash payment</Button>}
+        {role==='customer'&&['reserved','prepared'].includes(o.status)&&<Button variant="danger" disabled={w.busy} onClick={()=>{if(window.confirm('Cancel this order and release reserved stock?'))action('/orders/'+o.order_id+'/cancel')}}><Tr>Cancel order</Tr></Button>}
+        {role==='customer'&&o.delivery_status==='arrived'&&<Button disabled={w.busy} onClick={()=>{if(window.confirm('Confirm that all groceries were received and the stated COD amount was paid?'))action('/orders/'+o.order_id+'/confirm-receipt')}}><Tr>Confirm receipt and cash payment</Tr></Button>}
       </div>
     </div>)}
   </Section>
@@ -123,12 +125,12 @@ function Customer(){
     await live(commerce+'/orders/'+reserved+'/confirm-delivery-quote','POST',{...coordinates(lat,lon),address,expected_fee_paise:quote.delivery_fee_paise});
     setDone(true);setOrderVersion(v=>v+1);w.setNotice('Delivery confirmed. Awaiting merchant preparation and assignment.');
   });
-  return <div className="grid xl:grid-cols-[1.25fr_1fr] gap-5">
+  return <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-5">
     <div className="space-y-5"><Section title="Intelligent grocery shopping">
       <Feedback {...w}/>
       <Household cart={cart} language={language} disabled={!!reserved||w.busy} onCart={c=>{setCart(c);setMode('cart');invalidate()}} onText={(s,l)=>{setText(s);setLanguage(l);setBindings({});setMode('text');invalidate()}}/>
-      <div className="flex gap-2"><Button variant={mode==='text'?'primary':'secondary'} disabled={!!reserved} onClick={()=>{setMode('text');invalidate()}}>AI shopping</Button><Button variant={mode==='cart'?'primary':'secondary'} disabled={!!reserved} onClick={()=>{setMode('cart');invalidate()}}>Catalogue cart</Button></div>
-      <LocationFields lat={lat} lon={lon} setLat={v=>{setLat(v);invalidate()}} setLon={v=>{setLon(v);invalidate()}} disabled={!!quote||done||w.busy}/>
+      <div className="flex gap-2"><Button variant={mode==='text'?'primary':'secondary'} disabled={!!reserved} onClick={()=>{setMode('text');invalidate()}}><Tr>AI shopping</Tr></Button><Button variant={mode==='cart'?'primary':'secondary'} disabled={!!reserved} onClick={()=>{setMode('cart');invalidate()}}><Tr>Catalogue cart</Tr></Button></div>
+      <LocationFields lat={lat} lon={lon} setLat={v=>{setLat(v);invalidate()}} setLon={v=>{setLon(v);invalidate()}} disabled={!!quote||done||w.busy}/><AddressBook lat={lat} lon={lon} address={address} disabled={!!reserved||w.busy} onSelect={a=>{setLat(String(a.latitude));setLon(String(a.longitude));setAddress(a.address);invalidate()}}/>
       <div className="grid sm:grid-cols-2 gap-3"><Field label="Budget in rupees (optional)"><input className={field} type="number" min="1" step=".01" value={budget} disabled={!!reserved||w.busy} onChange={e=>{setBudget(e.target.value);invalidate()}}/></Field>
       <Field label="Optimization strategy"><select className={field} value={strategy} disabled={!!reserved||w.busy} onChange={e=>{setStrategy(e.target.value);invalidate()}}>{['cheapest','fastest','balanced','single_store'].map(s=><option key={s}>{s}</option>)}</select></Field></div>
       {mode==='text'?<><Field label="Shopping language"><select className={field} value={language} disabled={!!reserved||w.busy} onChange={e=>{setLanguage(e.target.value);setBindings({});invalidate()}}><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select></Field><Field label="Shopping request"><textarea className={field} rows={3} value={text} disabled={!!reserved||w.busy} onChange={e=>{setText(e.target.value);setBindings({});invalidate()}} placeholder="2 kg rice and 1 litre oil"/></Field><label className="flex gap-2 text-sm"><input type="checkbox" checked={allowLLM} disabled={!!reserved||w.busy} onChange={e=>{setAllowLLM(e.target.checked);invalidate()}}/>Allow optional local AI rewrite if the grammar cannot understand my request</label><VoiceInput language={language} disabled={!!reserved||w.busy} onTranscript={t=>{setText(t.text);if(['en','kn','hi','te'].includes(t.language))setLanguage(t.language);setBindings({});invalidate();w.setNotice('Review and edit the transcript, then generate a basket.')}}/><Button variant="ghost" size="sm" disabled={!text.trim()} onClick={()=>{if(!speakLocal(text,language))window.alert('No matching offline system voice installed.')}}>Read request aloud</Button><p className={small}>Alias-assisted multilingual text baseline; unknown words and unsupported brands need clarification.</p></>:
@@ -136,13 +138,13 @@ function Customer(){
       {catalogue.map(p=><div key={p.id} className="flex gap-2 items-center border-b pb-2"><div className="flex-1"><p className="text-sm font-medium">{p.name}</p><p className={small}>{p.brand} · {p.unit_type}</p></div><Button size="sm" variant="secondary" disabled={!!reserved||w.busy} onClick={()=>{setCart(c=>({...c,[p.id]:{product:p,qty:c[p.id]?.qty||'1'}}));invalidate()}}>Add</Button></div>)}
       {!catalogue.length&&<p className={small}>No catalogue results. Hosted catalogue needs seed or merchant stock.</p>}
       {Object.values(cart).map(({product,qty})=><div key={product.id} className="grid grid-cols-[1fr_100px_auto] gap-2 items-center"><span className="text-sm">{product.name} ({product.unit_type})</span><input className={field} aria-label={product.name+' quantity'} type="number" min=".001" step=".001" value={qty} disabled={!!reserved||w.busy} onChange={e=>{setCart(c=>({...c,[product.id]:{product,qty:e.target.value}}));invalidate()}}/><Button variant="ghost" disabled={!!reserved||w.busy} onClick={()=>{setCart(c=>{const n={...c};delete n[product.id];return n});invalidate()}}>Remove</Button></div>)}</>}
-      <Button disabled={w.busy||!!reserved||(mode==='text'?!text.trim():!Object.keys(cart).length)} onClick={build}>Generate live basket</Button>
+      <Button disabled={w.busy||!!reserved||(mode==='text'?!text.trim():!Object.keys(cart).length)} onClick={build}><Tr>Generate live basket</Tr></Button>
       {proposal&&<div className="space-y-3 border-t pt-4"><p className="font-medium">{proposal.status.replaceAll('_',' ')}</p><p className="text-sm">{proposal.message}</p>{proposal.intent?.clarification?.map((s,i)=><p className="text-sm" key={i}>{s}</p>)}{proposal.intent_draft&&<div className="border rounded-lg p-2 space-y-2"><p className="text-sm">Unverified AI rewrite: {proposal.intent_draft.normalized_request}</p><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>{if(window.confirm('Check that the rewrite preserves every product, quantity and budget. Use it as editable text?')){setText(proposal.intent_draft!.normalized_request);setLanguage(proposal.intent_draft!.language);setBindings({});invalidate()}}}>Use editable draft</Button></div>}
         {Object.entries(proposal.choices||{}).map(([name,options])=><Field key={name} label={'Choose '+name}><select className={field} value={bindings[name]||''} disabled={w.busy} onChange={e=>setBindings(b=>({...b,[name]:e.target.value}))}><option value="">Select exact SKU</option>{options.map(p=><option value={p.id} key={p.id}>{p.name} · {p.brand} · {p.unit_type}</option>)}</select>{!options.length&&<p className={small}>No matching SKU; use catalogue cart.</p>}</Field>)}
         {proposal.basket?.items?.map((p,i)=><div key={i} className="text-sm flex justify-between gap-3"><span>{catalogue.find(x=>x.id===p.product_id)?.name||p.product_id.slice(0,8)} · {p.store_name} · {p.quantity_milli/1000} {p.unit_type}</span><span>{money(p.price_paise)}</span></div>)}
         {proposal.basket?.total_paise!=null&&<><p className="font-semibold">Estimated total {money(proposal.basket.total_paise)} (delivery {money(proposal.basket.delivery_paise)})</p><p className={small}>ETA {proposal.basket.estimated_eta_minutes} min; straight-line estimate, not a guaranteed road ETA.</p></>}
         {proposal.status==='customer_approval_required'&&<Button variant="ghost" size="sm" onClick={()=>{const s:Record<string,string>={en:'Review the products and total before confirming.',kn:'ದೃಢೀಕರಿಸುವ ಮೊದಲು ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಒಟ್ಟು ಮೊತ್ತವನ್ನು ಪರಿಶೀಲಿಸಿ.',hi:'पुष्टि करने से पहले उत्पादों और कुल राशि की समीक्षा करें।',te:'నిర్ధారించే ముందు ఉత్పత్తులు మరియు మొత్తం ధరను పరిశీలించండి.'};if(!speakLocal(s[language],language))window.alert('No matching offline system voice installed.')}}>Read approval guidance</Button>}
-        {proposal.status==='customer_approval_required'&&!reserved&&<Button disabled={w.busy} onClick={reserve}>Approve basket and reserve stock</Button>}
+        {proposal.status==='customer_approval_required'&&!reserved&&<Button disabled={w.busy} onClick={reserve}><Tr>Approve basket and reserve stock</Tr></Button>}
         {proposal.session_id&&proposal.revision&&proposal.revision<3&&['customer_approval_required','unavailable'].includes(proposal.status)&&!reserved&&<Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>setProposal(await live('/shopping/sessions/'+proposal.session_id+'/replan','POST',{revision:proposal.revision})))}>Refresh basket availability</Button>}<details><summary className="text-sm">Agent execution trace</summary>{proposal.tool_calls?.map((c,i)=><p key={'call-'+i} className={small}>{c.tool_name} · {c.outcome} · {c.duration_ms} ms</p>)}{proposal.trace?.map((s,i)=><p key={i} className={small}>{s}</p>)}</details>
       </div>}
     </Section>
@@ -150,7 +152,7 @@ function Customer(){
       <p className="text-sm">Reservation {reserved.slice(0,8)}. A reservation is not a completed order.</p>
       <Field label="Delivery address"><textarea className={field} value={address} disabled={done||w.busy} onChange={e=>setAddress(e.target.value)}/></Field>
       {!done&&<Button variant="secondary" disabled={w.busy} onClick={getQuote}>Get confirmed fee</Button>}
-      {quote&&<><p>Delivery {money(quote.delivery_fee_paise)} · Payable {money(quote.payable_paise)}</p>{!done&&<Button disabled={w.busy||address.trim().length<5} onClick={confirm}>Approve charges and COD</Button>}</>}
+      {quote&&<><p>Delivery {money(quote.delivery_fee_paise)} · Payable {money(quote.payable_paise)}</p>{!done&&<Button disabled={w.busy||address.trim().length<5} onClick={confirm}><Tr>Approve charges and COD</Tr></Button>}</>}
       {done&&<p className="text-teal-800">Delivery confirmed. Track the order in order history.</p>}
       <Button variant="ghost" disabled={w.busy} onClick={()=>{setReserved('');setQuote(null);setDone(false);invalidate();setOrderVersion(v=>v+1)}}>Start another basket</Button>
     </Section>}</div>
@@ -188,8 +190,9 @@ function StockActions({actor,item,onSaved,onAnalyze}:{actor:string;item:Inventor
 function Merchant({actor}:{actor:string}){
   const w=useWork();
   const [stores,setStores]=useState<Store[]>([]),[store,setStore]=useState(''),[items,setItems]=useState<Inventory[]>([]),[selected,setSelected]=useState<Inventory|null>(null),[analysis,setAnalysis]=useState<Analysis|null>(null),[stockSelected,setStockSelected]=useState('');
+  const [inventorySearch,setInventorySearch]=useState(''),[offset,setOffset]=useState(0);
   const [runs,setRuns]=useState<{id:string;agent_type:string;status:string;model_name:string;latency_ms:number}[]>([]);
-  const list=(id:string)=>live<Inventory[]>('/portal/merchant/stores/'+id+'/inventory').then(setItems);
+  const list=(id:string,page=0,query=inventorySearch)=>live<Inventory[]>('/portal/merchant/stores/'+id+'/inventory?limit=50&offset='+page+'&q='+encodeURIComponent(query)).then(v=>{setItems(v);setOffset(page)});
   useEffect(()=>{void w.work(async()=>{const s=await live<Store[]>('/portal/merchant/stores');setStores(s);if(s.length){setStore(s[0].id);await list(s[0].id)}})},[]);
   const analyze=(item:Inventory)=>void w.work(async()=>{setSelected(item);setAnalysis(null);setAnalysis(await live('/merchant/inventory/'+item.id+'/analyze','POST'))});
   const decide=(decision:string)=>void w.work(async()=>{
@@ -197,39 +200,40 @@ function Merchant({actor}:{actor:string}){
     await live('/merchant/inventory/'+selected.id+'/pricing-decision','POST',{recommendation_id:analysis.recommendation_id,expected_inventory_version:analysis.inventory_version,decision});
     setAnalysis(null);await list(store);w.setNotice('Pricing decision recorded.');
   });
-  return <div className="grid xl:grid-cols-[1.25fr_1fr] gap-5"><div className="space-y-5">
+  return <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-5"><div className="space-y-5">
     <Section title="Merchant inventory and AI intelligence"><Feedback {...w}/><OfflineQueue actor={actor} onSynced={async()=>{if(store)await list(store)}}/><p className={small}>Inventory is a snapshot; refresh after reconnecting. Offline drafts do not alter displayed quantities.</p>
-      <Field label="Your store"><select className={field} value={store} disabled={w.busy} onChange={e=>{const id=e.target.value;setStore(id);setAnalysis(null);setStockSelected('');setItems([]);if(id)void w.work(()=>list(id))}}><option value="">Select store</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name} · {s.is_verified?'Verified':'Awaiting verification'}</option>)}</select></Field>
-      {store&&<Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(()=>list(store))}>Refresh inventory</Button>}
+      <CreateStore onCreated={async()=>setStores(await live<Store[]>('/portal/merchant/stores'))}/><Field label="Your store"><select className={field} value={store} disabled={w.busy} onChange={e=>{const id=e.target.value;setStore(id);setAnalysis(null);setStockSelected('');setItems([]);if(id)void w.work(()=>list(id))}}><option value="">Select store</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name} · {s.is_verified?'Verified':'Awaiting verification'}</option>)}</select></Field>
+      {store&&<><MerchantOnboard key={store} storeId={store} onChanged={()=>list(store)}/><div className="flex flex-wrap gap-2"><input className={field} aria-label="Filter inventory" placeholder="Find inventory by product or brand" value={inventorySearch} onChange={e=>setInventorySearch(e.target.value)}/><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(()=>list(store))}><Tr>Refresh inventory</Tr></Button><Button size="sm" variant="secondary" disabled={w.busy||offset===0} onClick={()=>void w.work(()=>list(store,Math.max(0,offset-50)))}>Previous page</Button><Button size="sm" variant="secondary" disabled={w.busy||items.length<50} onClick={()=>void w.work(()=>list(store,offset+50))}>Next page</Button><span className={small}>Showing {items.length} from offset {offset}</span></div></>}
       {!items.length&&<p className={small}>No inventory returned.</p>}
       {items.map(i=><div className="border-b pb-3 space-y-1" key={i.id}><div className="flex justify-between gap-2"><div><p className="font-medium">{i.name}</p><p className={small}>{i.brand} · on hand {i.available_qty} {i.unit_type} · reserved {i.reserved_qty}</p><p className="text-sm">{money(i.selling_price_paise)}</p></div><div className="flex flex-wrap gap-2"><Button size="sm" disabled={w.busy} onClick={()=>analyze(i)}>Analyze</Button><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>setStockSelected(stockSelected===i.id?'':i.id)}>Stock actions</Button></div></div>{stockSelected===i.id&&<StockActions key={i.id} actor={actor} item={i} onAnalyze={()=>analyze(i)} onSaved={async()=>{setAnalysis(null);await list(store)}}/>}</div>)}
       {analysis&&<div className="bg-slate-50 p-4 rounded-lg space-y-2"><h3 className="font-semibold">{selected?.name} — AI recommendations</h3><p>Suggested replenishment: {analysis.inventory.order_quantity}</p><p>Expiry alert: {analysis.inventory.expiry_alert?'Yes':'No'}</p><p className="text-sm">Forecast: {analysis.forecast.map(x=>x.toFixed(2)).join(', ')}</p><p className="text-sm">Proposed price: {money(analysis.rounded_price_paise)}</p>{analysis.pricing.explanation.map((x,i)=><p key={i} className="text-sm">{x}</p>)}{analysis.limitations.map((x,i)=><p className={small} key={i}>{x}</p>)}{analysis.recommendation_id&&<div className="flex gap-2"><Button disabled={w.busy} onClick={()=>{if(window.confirm('Apply this price recommendation?'))decide('approve')}}>Approve price</Button><Button variant="secondary" disabled={w.busy} onClick={()=>decide('reject')}>Reject</Button></div>}</div>}
     </Section>
+    {store&&<StoreAnalytics key={'analytics-'+store} storeId={store}/>}
     {store&&<ProactivePanel key={'intelligence-'+store} storeId={store} onStock={id=>{setStockSelected(id);setAnalysis(null)}}/>}
     {store&&<ShelfVision key={store} storeId={store} onStock={id=>{setStockSelected(id);setAnalysis(null)}}/>}
     <Section title="Agent execution history"><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>setRuns(await live('/portal/merchant/agent-runs')))}>Load history</Button>{runs.map(r=><p key={r.id} className="text-sm">{r.agent_type} · {r.model_name} · {r.status} · {r.latency_ms} ms</p>)}</Section>
   </div><div className="space-y-5"><Orders role="owner"/><Notifications/></div></div>
 }
-type Pickup={store_id:string;name:string;address:string;collected_at:string|null};
+type Pickup={store_id:string;name:string;address:string;latitude:number;longitude:number;collected_at:string|null};
 function Rider(){
   const w=useWork();
   const [lat,setLat]=useState(''),[lon,setLon]=useState(''),[capacity,setCapacity]=useState('10'),[available,setAvailable]=useState(false);
   const [orders,setOrders]=useState<Order[]>([]),[pickups,setPickups]=useState<Record<string,Pickup[]>>({}),[cash,setCash]=useState<Record<string,string>>({});
   const reload=async()=>{const list=await live<Order[]>(commerce+'/orders');setOrders(list);const entries=await Promise.all(list.map(async o=>[o.order_id,await live<Pickup[]>('/portal/rider/orders/'+o.order_id+'/pickups')] as const));setPickups(Object.fromEntries(entries))};
-  useEffect(()=>{void w.work(reload)},[]);
+  useEffect(()=>{void w.work(async()=>{const p=await live<{profile:{latitude:number;longitude:number;capacity_kg:string;available:boolean;updated_at:string}|null}>('/portal/rider/profile');if(p.profile){setLat(String(p.profile.latitude));setLon(String(p.profile.longitude));setCapacity(String(p.profile.capacity_kg));setAvailable(p.profile.available&&Date.now()-Date.parse(p.profile.updated_at)<1800000)}await reload()})},[]);
   const act=(id:string,path:string,body?:unknown)=>void w.work(async()=>{await live(commerce+'/orders/'+id+'/rider/'+path,'POST',body);await reload();w.setNotice('Delivery updated.')});
-  return <div className="grid lg:grid-cols-[1fr_1.3fr] gap-5"><div className="space-y-5"><Section title="Rider availability">
+  return <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-5"><div className="space-y-5"><Section title="Rider availability">
     <Feedback {...w}/><LocationFields lat={lat} lon={lon} setLat={setLat} setLon={setLon} disabled={w.busy}/>
     <Field label="Vehicle capacity (kg)"><input className={field} type="number" min=".001" max="100" step=".001" value={capacity} onChange={e=>setCapacity(e.target.value)}/></Field>
     <label className="flex gap-2 items-center"><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)}/>Available for delivery</label>
     <Button disabled={w.busy} onClick={()=>void w.work(async()=>{await live(commerce+'/rider/profile','PUT',{...coordinates(lat,lon),capacity_kg:capacity,available});w.setNotice('Availability saved.')})}>Update availability and location</Button>
-  </Section><Notifications/></div><Section title="Assigned deliveries"><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(reload)}>Refresh assignments</Button>
+  </Section><RiderHistory/><Notifications/></div><Section title="Assigned deliveries"><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(reload)}>Refresh assignments</Button>
     {!orders.length&&<p className={small}>No active assignments.</p>}
     {orders.map(o=><div key={o.order_id} className="border rounded-lg p-3 space-y-3"><p className="font-medium">{o.status.replaceAll('_',' ')} · {o.order_id.slice(0,8)}</p><p className="text-sm">{o.address} · COD {money(o.payable_paise)}</p>
       {o.route&&<div className="space-y-1"><p className={small}>{o.route.basis} · {o.route.distance_km??'—'} km · {o.route.estimated_travel_and_wait_minutes??'—'} min estimated</p>{o.route.fallback_reason&&<p className="text-xs text-amber-700">{o.route.fallback_reason}</p>}<ol className="list-decimal pl-5 text-sm">{o.route.stops.map(s=><li key={s.id}>{s.id==='rider'?'Start':s.id==='customer'?'Customer':(pickups[o.order_id]||[]).find(p=>p.store_id===s.id)?.name||s.id.slice(0,8)} · {s.arrival_min} min</li>)}</ol></div>}
-      {o.status==='assigned'&&<Button disabled={w.busy} onClick={()=>act(o.order_id,'accept')}>Accept delivery</Button>}
-      {['assigned','accepted'].includes(o.status)&&<Button variant="secondary" disabled={w.busy} onClick={()=>act(o.order_id,'decline')}>Decline</Button>}
-      {(pickups[o.order_id]||[]).map(p=><div key={p.store_id} className="border-t pt-2 space-y-1"><p className="text-sm">{p.name} · {p.address}</p>{p.collected_at?<p className={small}>Collected</p>:['accepted','picking_up'].includes(o.status)&&<Button size="sm" disabled={w.busy} onClick={()=>{if(window.confirm('Confirm all products from this store collected?'))act(o.order_id,'pickups/'+p.store_id)}}>Confirm pickup</Button>}</div>)}
+      {o.status!=='assigned'&&o.route&&<RouteOverview points={[...(o.route.stops||[]).flatMap(s=>{const p=(pickups[o.order_id]||[]).find(p=>p.store_id===s.id);return p?[{id:p.store_id,label:p.name,latitude:p.latitude,longitude:p.longitude}]:s.id==='customer'&&o.latitude!=null&&o.longitude!=null?[{id:'customer',label:'Customer',latitude:o.latitude,longitude:o.longitude}]:[]})]}/>}{o.status==='assigned'&&<Button disabled={w.busy} onClick={()=>act(o.order_id,'accept')}><Tr>Accept delivery</Tr></Button>}
+      {['assigned','accepted'].includes(o.status)&&<Button variant="secondary" disabled={w.busy} onClick={()=>act(o.order_id,'decline')}><Tr>Decline</Tr></Button>}
+      {(pickups[o.order_id]||[]).map(p=><div key={p.store_id} className="border-t pt-2 space-y-1"><p className="text-sm">{p.name} · {p.address}</p>{p.collected_at?<p className={small}>Collected</p>:['accepted','picking_up'].includes(o.status)&&<Button size="sm" disabled={w.busy} onClick={()=>{if(window.confirm('Confirm all products from this store collected?'))act(o.order_id,'pickups/'+p.store_id)}}><Tr>Confirm pickup</Tr></Button>}</div>)}
       {o.status==='picked_up'&&<><Field label="Cash actually collected (rupees)"><input className={field} type="number" min="0" step=".01" value={cash[o.order_id]||''} onChange={e=>setCash(c=>({...c,[o.order_id]:e.target.value}))}/></Field><Button disabled={w.busy||!cash[o.order_id]} onClick={()=>{if(window.confirm('Report actual cash collected and arrival at destination?'))act(o.order_id,'arrive',{collected_paise:Math.round(Number(cash[o.order_id])*100)})}}>Report arrival and cash</Button></>}
       {o.status==='arrived'&&<p className={small}>Waiting for customer receipt confirmation.</p>}{['assigned','accepted','picking_up','picked_up','arrived'].includes(o.status)&&<Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>{const reason=window.prompt('Describe the delivery incident. Do not include unnecessary personal information.');if(reason&&reason.trim().length>=5)void w.work(async()=>{await live(commerce+'/orders/'+o.order_id+'/incident','POST',{incident_id:crypto.randomUUID(),reason:reason.trim()});w.setNotice('Incident recorded; contact administrator. Stock and custody unchanged.')})}}>Report incident</Button>}
     </div>)}</Section></div>
@@ -237,13 +241,14 @@ function Rider(){
 function Admin(){
   const w=useWork();
   const [incidents,setIncidents]=useState<{id:string;order_id:string;stage:string;reason:string}[]>([]);
+  const [overview,setOverview]=useState<{users:number;stores:number;orders:number;verified_stores:number;fresh_available_profiles:number}|null>(null);
   const [stores,setStores]=useState<Store[]>([]),[users,setUsers]=useState<Account[]>([]),[orders,setOrders]=useState<Order[]>([]),[loads,setLoads]=useState<Record<string,string>>({});
-  const reload=async()=>{const [s,u,o]=await Promise.all([live<Store[]>('/portal/admin/stores'),live<Account[]>('/portal/admin/users'),live<Order[]>(commerce+'/orders')]);setStores(s);setUsers(u);setOrders(o)};
+  const reload=async()=>{const [s,u,o]=await Promise.all([live<Store[]>('/portal/admin/stores'),live<Account[]>('/portal/admin/users'),live<Order[]>(commerce+'/orders')]);setStores(s);setUsers(u);setOrders(o);setOverview(await live('/portal/admin/overview'))};
   useEffect(()=>{void w.work(reload)},[]);
-  return <div className="space-y-5"><Section title="Administration"><Feedback {...w}/><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(reload)}>Refresh overview</Button><div className="grid grid-cols-3 gap-3">{[['Users',users.length],['Stores',stores.length],['Orders',orders.length]].map(([label,value])=><div className="rounded-lg bg-slate-100 p-3" key={label}><p className={small}>{label} (loaded)</p><p className="text-2xl font-semibold">{value}</p></div>)}</div></Section>
+  return <div className="space-y-5"><Section title="Administration"><Feedback {...w}/><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(reload)}>Refresh overview</Button><div className="grid grid-cols-3 gap-3">{[['Users',overview?.users??'—'],['Stores',overview?.stores??'—'],['Orders',overview?.orders??'—']].map(([label,value])=><div className="rounded-lg bg-slate-100 p-3" key={label}><p className={small}>{label} (total)</p><p className="text-2xl font-semibold">{value}</p></div>)}</div></Section>
     <div className="grid lg:grid-cols-2 gap-5"><Section title="Store verification">{stores.map(s=><div key={s.id} className="flex gap-2 justify-between items-center border-b pb-2"><div><p className="font-medium">{s.name}</p><p className={small}>{s.city} · {s.is_verified?'Verified':'Unverified'}</p></div><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>{if(window.confirm('Change verification status for '+s.name+'?'))void w.work(async()=>{await live('/portal/admin/stores/'+s.id+'/verification','PUT',{verified:!s.is_verified});await reload()})}}>{s.is_verified?'Unverify':'Verify'}</Button></div>)}</Section>
     <Section title="User accounts">{users.map(u=><div className="border-b pb-2" key={u.id}><p className="font-medium">{u.full_name} · {u.role}</p><p className={small}>{u.email}</p></div>)}</Section></div>
-    <ProactivePanel/>
+    <ProvisionAccount onCreated={reload}/><ProactivePanel/>
     <Section title="Delivery incidents"><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>setIncidents(await live(commerce+'/delivery/incidents')))}>Load incident reports</Button>{incidents.map(i=><p key={i.id} className="text-sm">{i.order_id.slice(0,8)} · {i.stage} · {i.reason}</p>)}<p className={small}>After pickup, incidents require manual custody resolution; do not release reserved stock automatically.</p></Section><Section title="Order dispatch">{orders.map(o=><div className="border rounded-lg p-3 space-y-2" key={o.order_id}><p className="font-medium">{o.order_id.slice(0,8)} · {o.status} · {o.delivery_status||'No delivery confirmation'}</p>{o.status==='prepared'&&['assigned','accepted'].includes(o.delivery_status||'')&&<Button variant="secondary" disabled={w.busy} onClick={()=>{const reason=window.prompt('Reason for release before pickup:');if(reason&&reason.trim().length>=5)void w.work(async()=>{await live(commerce+'/orders/'+o.order_id+'/release-assignment','POST',{reason:reason.trim()});await reload();w.setNotice('Assignment released. Select a new rider through dispatch.')})}}>Release for reassignment</Button>}{o.status==='prepared'&&o.delivery_status==='awaiting_assignment'&&<><Field label="Operator-verified parcel weight (kg)"><input className={field} type="number" min=".001" max="100" step=".001" value={loads[o.order_id]||''} onChange={e=>setLoads(l=>({...l,[o.order_id]:e.target.value}))}/></Field><Button disabled={w.busy||!loads[o.order_id]} onClick={()=>void w.work(async()=>{await live(commerce+'/orders/'+o.order_id+'/assign-rider','POST',{verified_load_kg:loads[o.order_id]});await reload();w.setNotice('Rider assigned.')})}>Optimize and assign rider</Button></>}</div>)}</Section>
     <Notifications/>
   </div>
@@ -254,13 +259,14 @@ function Notifications(){
   useEffect(()=>{void w.work(reload)},[]);
   return <Section title="Notifications"><Feedback {...w}/><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(reload)}>Refresh notifications</Button>{!items.length&&<p className={small}>No notifications.</p>}{items.map(n=><div key={n.id} className="border-b pb-2 flex gap-2 items-center"><div className="flex-1"><p className="text-sm">{n.event.replaceAll('_',' ')}</p><p className={small}>{n.order_id.slice(0,8)} · {new Date(n.created_at).toLocaleString()}</p></div>{!n.read_at&&<Button size="sm" variant="ghost" disabled={w.busy} onClick={()=>void w.work(async()=>{await live(commerce+'/notifications/'+n.id+'/read','POST');await reload()})}>Mark read</Button>}</div>)}</Section>
 }
-export function LivePortal(){
+export function LivePortal(){return <PortalLocale><LiveWorkspace/></PortalLocale>}
+function LiveWorkspace(){
   const [account,setAccount]=useState<Account|null>(null),[loading,setLoading]=useState(!!liveToken()),[error,setError]=useState('');
   useEffect(()=>{let active=true;const expired=()=>{setAccount(null);setError('Session expired. Sign in again.')};window.addEventListener('rc-live-session-expired',expired);
     if(liveToken())live<Account>('/auth/me').then(u=>{if(active)setAccount(u)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});
     return()=>{active=false;window.removeEventListener('rc-live-session-expired',expired)}
   },[]);
-  return <div className="min-h-screen bg-slate-50 text-slate-900"><header className="border-b bg-white sticky top-0 z-10"><div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-3 items-center justify-between"><div><p className="font-bold text-teal-800 text-lg">AI Powered Retail Connect</p><p className={small}>Live PostgreSQL workspace · {account?.role.replaceAll('_',' ')||'Sign in'}</p></div><div className="flex flex-wrap gap-2 items-center"><OfflineIndicator live/><PWAInstallButton/>{account?<><span className="text-sm">{account.full_name}</span><Button variant="secondary" onClick={()=>{setLiveToken(null);setAccount(null);setError('')}}>Sign out</Button></>:null}<Link className="text-xs underline text-slate-600" to="/preview">Legacy preview</Link></div></div></header>
-    <main className="max-w-7xl mx-auto px-4 py-6 space-y-4">{error&&<p className="bg-amber-50 p-3 rounded-lg text-sm" role="alert">{error}</p>}{loading?<p>Checking session…</p>:!account?<Auth onLogin={u=>{setAccount(u);setError('')}}/>:account.role==='customer'?<Customer key={account.id}/>:account.role==='owner'?<Merchant key={account.id} actor={account.id}/>:account.role==='delivery_partner'?<Rider key={account.id}/>:account.role==='admin'?<Admin key={account.id}/>:<p>Staff portal requires administrator provisioning and scoped permissions; no privileged actions are available.</p>}</main>
+  return <div className="min-h-screen bg-slate-50 text-slate-900"><header className="border-b bg-white sticky top-0 z-10"><div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-3 items-center justify-between"><div><p className="font-bold text-teal-800 text-lg">AI Powered Retail Connect</p><p className={small}>Live PostgreSQL workspace · {account?.role.replaceAll('_',' ')||'Sign in'}</p></div><div className="flex flex-wrap gap-2 items-center"><LanguagePicker/><OfflineIndicator live/><PWAInstallButton/>{account?<><span className="text-sm">{account.full_name}</span><Button variant="secondary" onClick={()=>{setLiveToken(null);setAccount(null);setError('')}}><Tr>Sign out</Tr></Button></>:null}<Link className="text-xs underline text-slate-600" to="/preview">Legacy preview</Link></div></div></header>
+    <main className="max-w-7xl mx-auto px-3 sm:px-4 py-6 space-y-4">{account&&<PortalNav role={account.role}/>}{error&&<p className="bg-amber-50 p-3 rounded-lg text-sm" role="alert">{error}</p>}{loading?<p>Checking session…</p>:!account?<Auth onLogin={u=>{setAccount(u);setError('')}}/>:account.role==='customer'?<Customer key={account.id}/>:account.role==='owner'?<Merchant key={account.id} actor={account.id}/>:account.role==='delivery_partner'?<Rider key={account.id}/>:account.role==='admin'?<Admin key={account.id}/>:<p>Staff portal requires administrator provisioning and scoped permissions; no privileged actions are available.</p>}</main>
   </div>
 }

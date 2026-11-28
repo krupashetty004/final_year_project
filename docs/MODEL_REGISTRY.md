@@ -27,3 +27,5 @@ Stage 10 optional local Ollama instruction model (operator-selected checkpoint; 
 Stage 11 reuses existing TSB and rule-constrained pricing services. Expiry and discrepancy detection are deterministic rules; no new trained model. Six-hour review cadence and 7-day expiry window are initial demo thresholds, not calibrated performance claims.
 
 Stage 12 uses deterministic median interpurchase-day baseline, minimum three distinct purchase dates and regularity filtering; no learned household model. Local Tesseract list mode uses explicitly installed eng/kan/hin/tel packs; no actual OCR inference or new weights tested.
+
+Stage 13 introduces no new AI models. Portal analytics uses recorded sales and explicit synthetic labels.
