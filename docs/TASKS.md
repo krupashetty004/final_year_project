@@ -23,3 +23,7 @@
 
 - [ ] T4d Validate CLIP/OCR using independently photographed labelled SKUs and perform retail detector fine-tuning; SKU-110K conversion and instructions are prepared but not run.
 - [ ] T6b Integrate shopping optimizer with live authorized stock/price, expiry checks, substitution approval and frontend. Synthetic snapshot, lexical baseline and one optimization scenario exist.
+
+- [ ] T7a Expand and evaluate limited multilingual text parser; add actual speech inference and audio tests.
+- [ ] T8a Replace straight-line rider estimate with verified road routing and assignment lifecycle.
+- [ ] T9a Expand read-only proposal graph to authorized, self-correcting five-agent workflow; add persistence and human approval integration.
