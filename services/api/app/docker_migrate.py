@@ -63,7 +63,17 @@ def main():
                 raise SystemExit('Existing Docker database has another revision; back up and explicitly review before upgrading')
         elif c.execute(text("SELECT to_regclass('public.users') IS NOT NULL")).scalar_one():
             raise SystemExit('Unexpected existing schema; refusing implicit adoption')
-    if not exists:command.upgrade(Config('alembic.ini'),'head')
+    if not exists:
+        # Canonical migrations revoke privileges from these Supabase-style
+        # roles. On a fresh local PostgreSQL server create inert placeholders.
+        with engine.begin() as c:
+            for name in ('anon','authenticated','service_role'):
+                flags=c.execute(text('SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname=:name'),{'name':name}).one_or_none()
+                if flags is None:
+                    c.execute(text('CREATE ROLE '+sql.Identifier(name).as_string()+' NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS'))
+                elif any(flags):
+                    raise SystemExit('Unexpected local compatibility role privileges')
+        command.upgrade(Config('alembic.ini'),'head')
     with engine.connect() as c:
         assert c.execute(text('SELECT version_num FROM public.alembic_version')).scalar_one()==HEAD
     configure_runtime()
