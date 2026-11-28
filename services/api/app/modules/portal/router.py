@@ -1,8 +1,10 @@
 """Role-scoped portal read models and administrator store verification."""
+from datetime import datetime, timezone
+from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.models.entities import User
@@ -43,8 +45,38 @@ def inventory(store_id:UUID,limit:int=Query(100,ge=1,le=200),offset:int=Query(0,
 @router.get('/admin/users')
 def users(limit:int=Query(100,ge=1,le=200),offset:int=Query(0,ge=0),user:User=Depends(current_user),db:Session=Depends(get_db)):
     require(user,'admin')
-    return rows(db,"""SELECT id,full_name,email,role,is_active,is_synthetic
+    return rows(db,"""SELECT id,full_name,email,role,is_active,is_synthetic,approval_status
         FROM public.users ORDER BY created_at_utc DESC,id LIMIT :limit OFFSET :offset""",limit=limit,offset=offset)
+
+@router.get('/admin/access-requests')
+def access_requests(limit:int=Query(100,ge=1,le=200),offset:int=Query(0,ge=0),user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return rows(db,"""SELECT id,full_name,email,role AS requested_role,approval_requested_at_utc
+        FROM public.users WHERE approval_status='pending'
+        ORDER BY approval_requested_at_utc,id LIMIT :limit OFFSET :offset""",limit=limit,offset=offset)
+
+class AccessDecision(BaseModel):
+    decision:Literal['approve','reject']
+
+@router.post('/admin/access-requests/{request_id}/decision')
+def decide_access_request(request_id:UUID,payload:AccessDecision,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    def operation():
+        applicant=db.scalar(select(User).where(User.id==request_id).with_for_update())
+        if applicant is None:raise CommerceError(404,'Access request not found')
+        if applicant.approval_status!='pending':raise CommerceError(409,'Access request has already been reviewed')
+        if applicant.role not in ('owner','delivery_partner','admin'):
+            raise CommerceError(409,'Access request has an invalid role')
+        if applicant.id==user.id:raise CommerceError(409,'Administrators cannot approve their own access')
+        approved=payload.decision=='approve'
+        applicant.approval_status='approved' if approved else 'rejected'
+        applicant.is_active=approved
+        applicant.approval_decided_at_utc=datetime.now(timezone.utc)
+        applicant.approval_decided_by_user_id=user.id
+        applicant.updated_at_utc=datetime.now(timezone.utc)
+        return {'id':str(applicant.id),'role':applicant.role,
+            'status':applicant.approval_status,'is_active':applicant.is_active}
+    return transact(db,operation)
 
 @router.get('/admin/stores')
 def stores(limit:int=Query(100,ge=1,le=200),offset:int=Query(0,ge=0),user:User=Depends(current_user),db:Session=Depends(get_db)):
@@ -85,7 +117,6 @@ def pickups(order_id:UUID,user:User=Depends(current_user),db:Session=Depends(get
        WHERE p.order_id=:id ORDER BY s.name,p.store_id""",id=order_id)
 
 # Stage 13 portal endpoints: all reads and writes are role scoped.
-from typing import Literal
 from uuid import uuid4
 from pydantic import Field,field_validator,model_validator
 from app.core.security import hash_password

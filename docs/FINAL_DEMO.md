@@ -1,6 +1,6 @@
 # Final local demonstration — Windows
 
-The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Latest verified application CI 46161646151: 404 backend tests, five frontend tests, four Chromium portals, migration head 0018. Windows runtime and hosted seed remain unverified.
+The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Latest verified application CI 46161646151: 404 backend tests, five frontend tests, four Chromium portals, migration head 0018. The current uncommitted working tree adds migration 0019 and role approval; it has passed local unit/build checks but not disposable PostgreSQL or browser integration. Windows runtime and hosted seed remain unverified.
 
 ## 1. Pull without losing existing local files
 
@@ -19,10 +19,12 @@ If existing Python venv is elsewhere, pass -ApiVenv with its full path each time
 
 ## 2. Database
 
-Hosted project has now been upgraded and verified at 0018_partial_damage; application data is still empty. Run Check first. For this hosted target skip Upgrade when head is confirmed. Stop API/worker and take an appropriate backup before upgrading. Check output identifies target and counts without printing credentials. Canonical upgrade is:
+The hosted project was previously verified at `0018_partial_damage`; the current working tree expects `0019_role_signup_approval`. The hosted target now has existing data and must not be seeded or migrated as part of this task. Validate 0019 on a disposable PostgreSQL database first; do not bypass the deploy guard or upgrade the hosted target without explicit operator approval. Check output identifies target and counts without printing credentials.
+
+After isolated migration validation, use a dedicated disposable/local database for signup and browser testing. Do not follow the older hosted upgrade/seed procedure against the existing target. For a separately approved and backed-up target, the canonical upgrade command is:
     .\scripts\windows\retail.ps1 -Action Upgrade
 
-Explicit confirmation is required. Hosted upgrade only accepts the reviewed project, TLS, base revision and empty core tables; unexpected targets or counts stop. Never stamp or manually recreate tables. Once head is reached:
+Explicit confirmation is required. Hosted upgrade only accepts the reviewed project, TLS, base revision and empty core tables; unexpected targets or counts stop. Never stamp or manually recreate tables. Only after the target is confirmed empty and migration is validated:
     .\scripts\windows\retail.ps1 -Action Seed -Rebase
 
 This dry-runs the actual SQLite snapshot first, then asks for import confirmation and four different private passwords. Rebase is optional for synthetic date freshness; it does not alter original SQLite. Import refuses nonempty tables and checks exact counts/stock conservation. Do not rerun if already seeded. Demo role logins:
@@ -32,6 +34,11 @@ This dry-runs the actual SQLite snapshot first, then asks for import confirmatio
 - demo-admin@example.invalid
 
 Use the passwords entered locally. Do not use public/shared credentials. If the database is already migrated, Check and Seed separately; never reset it.
+
+Role signup behavior on a validated test database:
+- Customers become active after signup and can sign in immediately.
+- Merchant, delivery-agent and administrator applications remain inactive until an existing active administrator approves them. Pending/rejected applicants cannot sign in; rejected applicants may reapply.
+- Use an already active admin account to review applications. A new administrator applicant cannot approve itself. Existing seeded demo accounts remain separate and active.
 
 ## 3. Start services in separate PowerShell terminals at repository root
 

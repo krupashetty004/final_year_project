@@ -41,6 +41,7 @@ def start_browser_smoke(passwords,store):
             return row[0],row[1],count
     roles={'customer':'Intelligent grocery shopping','owner':'Merchant inventory and AI intelligence',
            'delivery_partner':'Rider availability','admin':'Administration'}
+    role_labels={'customer':'Customer','owner':'Merchant','delivery_partner':'Delivery agent','admin':'Administrator'}
     processes=[]
     with tempfile.TemporaryFile() as output:
         try:
@@ -67,6 +68,15 @@ def start_browser_smoke(passwords,store):
                         page.on('dialog',lambda dialog:dialog.accept())
                         try:
                             page.goto('http://127.0.0.1:5173/',wait_until='domcontentloaded')
+                            page.get_by_role('tab',name='Create account',exact=True).click()
+                            expect(page.get_by_role('heading',name='Create your account')).to_be_visible()
+                            page.get_by_role('button',name=role_labels[role],exact=True).click()
+                            expect(page.get_by_role('button',name='Create customer account' if role=='customer' else 'Submit for admin approval',exact=True)).to_be_visible()
+                            if role!='customer':
+                                expect(page.get_by_text('New merchant, delivery agent, and administrator accounts stay inactive until an existing administrator approves them.')).to_be_visible()
+                            page.get_by_role('tab',name='Sign in',exact=True).click()
+                            expect(page.get_by_role('heading',name='Welcome back')).to_be_visible()
+                            page.get_by_role('button',name=role_labels[role],exact=True).click()
                             page.get_by_label('Email',exact=True).fill('demo-'+role+'@example.invalid')
                             page.get_by_label('Password',exact=True).fill(passwords[role])
                             page.get_by_role('button',name='Sign in',exact=True).click()
@@ -133,7 +143,7 @@ def start_browser_smoke(passwords,store):
                             if role=='admin':
                                 expect(page.get_by_role('heading',name='Store verification')).to_be_visible()
                             page.get_by_role('button',name='Sign out',exact=True).click()
-                            expect(page.get_by_role('heading',name='Sign in to Retail Connect')).to_be_visible(timeout=30000)
+                            expect(page.get_by_role('heading',name='Welcome back')).to_be_visible(timeout=30000)
                             assert not failures, failures
                             print('Verified real browser role:',role)
                         except Exception as exc:

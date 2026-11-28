@@ -174,3 +174,32 @@ describe('Expanded live action localization', () => {
     }
   });
 });
+
+describe('Role signup and approval translations', () => {
+  it('covers four role choices, application status and admin decisions in every supported language', () => {
+    const keys=['Welcome back','Create your account','Choose how you want to use Retail Connect.',
+      'Sign in to continue to your workspace.','Choose your account type','Account actions','Customer',
+      'Administrator','Delivery agent','Shop everyday essentials from nearby stores.',
+      'Manage your local store and inventory.','Accept and manage local deliveries.',
+      'Review access and coordinate operations.','Neighborhood commerce, made simpler',
+      'Everyday essentials, closer to home.','Shop local stores, build a grounded basket, and follow each order from preparation to delivery.',
+      'Fresh picks','Fresh produce and daily essentials','Local shops','Independent neighbourhood merchants',
+      'Clear checkout','See the confirmed total before placing an order','Human oversight',
+      'Role access reviewed by an administrator','Thoughtful local shopping, with people in control.',
+      'New merchant, delivery agent, and administrator accounts stay inactive until an existing administrator approves them.',
+      'By continuing, you agree to use accurate account details. Administrator accounts cannot be self-approved.',
+      'Selected workspace','Create account','Submit for admin approval',
+      'Your request is pending review by an administrator. Sign in with this role after approval.',
+      'Account is awaiting administrator approval',
+      'Account request was declined; submit a new request or contact an administrator',
+      'Pending account approvals','Refresh access requests','No access requests are waiting.',
+      'Approve account','Decline request','Requested','Pending approval','Active','Inactive',
+      'Approve this account? It will be activated immediately.',
+      'Decline this access request? The account will stay inactive.',
+      'Account approved and activated.','Access request declined; account remains inactive.'];
+    for(const key of keys){
+      assert.equal(translate(key,'en'),key);
+      for(const lang of languages.slice(1))assert.notEqual(translate(key,lang),key,'Missing '+lang+' translation: '+key);
+    }
+  });
+});

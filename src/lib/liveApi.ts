@@ -24,7 +24,7 @@ export async function live<T>(path: string, method = 'GET', body?: unknown): Pro
   if(data===null) throw new Error('FastAPI returned no JSON. Check live backend and proxy configuration.');
   return data as T;
 }
-export type Account = {id:string;email:string;full_name:string;role:'customer'|'owner'|'delivery_partner'|'admin'|'staff'};
+export type Account = {id:string;email:string;full_name:string;role:'customer'|'owner'|'delivery_partner'|'admin'|'staff';approval_status?:'pending'|'approved'|'rejected';is_active?:boolean};
 export type Product = {id:string;name:string;brand:string;category:string;unit_type:string;pack_size_value:string;pack_size_unit:string};
 export type CheckoutLine = {inventory_id:string;quantity:string;expected_unit_price_paise:number};
 export type BasketLine = {store_id:string;product_id:string;store_name:string;quantity_milli:number;unit_type:string;price_paise:number;unit_price_paise:number};

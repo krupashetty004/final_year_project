@@ -4,7 +4,7 @@ import json
 from urllib.request import build_opener, ProxyHandler, HTTPRedirectHandler, Request
 from urllib.error import HTTPError
 
-HEAD = '0018_partial_damage'
+HEAD = '0019_role_signup_approval'
 
 
 class NoRedirect(HTTPRedirectHandler):

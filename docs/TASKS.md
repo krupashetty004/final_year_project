@@ -179,6 +179,8 @@
 - [x] Execute 18 optional dispatch window helper tests.
 - [ ] Verify route limit API and actual Docker release check; local Windows/seed and independent field evaluation remain outstanding.
 
+- [ ] Stage 18: validate `0019_role_signup_approval` against disposable PostgreSQL, then run four-role signup/login/approval browser coverage and release checks. Hosted database is unchanged; do not migrate it before isolated validation and explicit operator approval.
+
 - [x] Verify route limit, current Docker and artificial OSRM integration (46149624313/46149624349/46149624316).
 - [x] Execute 21 pricing direction and observed-history helper tests.
 - [ ] Verify updated live forecasting and pricing integration in CI; operator Windows/private seed and independent field validation remain open.
@@ -210,3 +212,4 @@
 - [x] Archived Bengaluru actual OSM regional road-network pilot (46163487242); not measured ETA.
 - [x] Expanded locale controls and confirmation labels; eight frontend tests and build pass (141036173961).
 - [ ] Latest full core/browser and Docker result, private Windows hosted startup/seed, consented field evidence and managed extension security review.
+- [x] Local Windows `Validate` passed (lint/build, 8 frontend tests, 413 backend tests; 7 skipped); fixed npm shim invocation, verified read-only `Check`/`Accept`, and started loopback API/Web. Demo seed and role journeys still need private passwords.

@@ -62,7 +62,7 @@ try {
             Invoke-Checked $ApiPython @('-m','app.deploy','--require-head')
             Invoke-Checked $ApiPython @('-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8000','--no-access-log')
         }
-        'Web' { Invoke-Checked 'npm' @('run','dev:live','--','--port','5173','--strictPort') }
+        'Web' { Invoke-Checked 'npm.cmd' @('run','dev:live','--','--port','5173','--strictPort') }
         'Worker' {
             Require-Api; Set-Location $Api
             Invoke-Checked $ApiPython @('-m','app.deploy','--require-head')
@@ -91,9 +91,9 @@ try {
         }
         'Validate' {
             Require-Api
-            Invoke-Checked 'npm' @('run','lint')
-            Invoke-Checked 'npm' @('run','build')
-            Invoke-Checked 'npm' @('test')
+            Invoke-Checked 'npm.cmd' @('run','lint')
+            Invoke-Checked 'npm.cmd' @('run','build')
+            Invoke-Checked 'npm.cmd' @('test')
             Set-Location $Api
             # Never run database integration tests against the hosted configured database.
             $env:RUN_LOCAL_DB_INTEGRATION = '0'

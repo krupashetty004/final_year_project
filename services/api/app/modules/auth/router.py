@@ -4,10 +4,12 @@ from datetime import datetime,timezone,timedelta
 import hashlib,hmac
 from threading import Lock
 from time import monotonic
+from typing import Literal
 import uuid
 from fastapi import APIRouter,Depends,HTTPException,Request
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials,HTTPBearer
-from pydantic import BaseModel,Field,field_validator
+from pydantic import BaseModel,ConfigDict,Field,field_validator
 from sqlalchemy import select,text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -31,7 +33,12 @@ class Credentials(BaseModel):
         return value
 
 class Registration(Credentials):
+    model_config=ConfigDict(extra='forbid')
     full_name:str=Field(min_length=1,max_length=160)
+    password:str=Field(min_length=12,max_length=72)
+
+class RoleApplication(Registration):
+    role:Literal['owner','delivery_partner','admin']
 
 
 def sensitive_rate_limit(request:Request):
@@ -68,19 +75,56 @@ def register(payload:Registration,db:Session=Depends(get_db)):
     account_limit(db,payload.email)
     try: password_hash=hash_password(payload.password)
     except ValueError as e: raise HTTPException(422,str(e)) from e
-    user=User(id=uuid.uuid4(),email=payload.email,password_hash=password_hash,full_name=payload.full_name.strip(),role='customer',preferred_language='en',is_active=True,is_synthetic=False,created_at_utc=datetime.now(timezone.utc),updated_at_utc=datetime.now(timezone.utc))
-    if not user.full_name: raise HTTPException(422,'Name is required')
+    full_name=payload.full_name.strip()
+    if not full_name: raise HTTPException(422,'Name is required')
+    now=datetime.now(timezone.utc)
+    user=User(id=uuid.uuid4(),email=payload.email,password_hash=password_hash,full_name=full_name,role='customer',preferred_language='en',is_active=True,approval_status='approved',is_synthetic=False,created_at_utc=now,updated_at_utc=now)
     db.add(user)
     try: db.commit()
     except IntegrityError as e: db.rollback(); raise HTTPException(409,'Unable to register account') from e
-    return {'id':str(user.id),'role':user.role}
+    return {'id':str(user.id),'role':user.role,'status':'approved'}
+
+@router.post('/apply',status_code=202,dependencies=[Depends(sensitive_rate_limit)])
+def apply_for_role(payload:RoleApplication,db:Session=Depends(get_db)):
+    account_limit(db,payload.email)
+    try: password_hash=hash_password(payload.password)
+    except ValueError as e: raise HTTPException(422,str(e)) from e
+    full_name=payload.full_name.strip()
+    if not full_name: raise HTTPException(422,'Name is required')
+    now=datetime.now(timezone.utc)
+    existing=db.scalar(select(User).where(User.email==payload.email).with_for_update())
+    if existing is not None and existing.approval_status!='rejected':
+        raise HTTPException(409,'An account or pending request already uses this email')
+    if existing is not None:
+        existing.full_name=full_name
+        existing.password_hash=password_hash
+        existing.role=payload.role
+        existing.is_active=False
+        existing.approval_status='pending'
+        existing.approval_requested_at_utc=now
+        existing.approval_decided_at_utc=None
+        existing.approval_decided_by_user_id=None
+        existing.updated_at_utc=now
+        user=existing
+    else:
+        user=User(id=uuid.uuid4(),email=payload.email,password_hash=password_hash,full_name=full_name,
+            role=payload.role,preferred_language='en',is_active=False,approval_status='pending',
+            approval_requested_at_utc=now,is_synthetic=False,created_at_utc=now,updated_at_utc=now)
+        db.add(user)
+    try: db.commit()
+    except IntegrityError as e: db.rollback(); raise HTTPException(409,'Unable to submit access request') from e
+    return {'request_id':str(user.id),'role':user.role,'status':'pending'}
 
 @router.post('/login',dependencies=[Depends(sensitive_rate_limit)])
 def login(payload:Credentials,db:Session=Depends(get_db)):
     account_limit(db,payload.email)
     user=db.scalar(select(User).where(User.email==payload.email).with_for_update())
     valid=verify_password(payload.password,user.password_hash if user else _DUMMY)
-    if not user or not valid or not user.is_active:raise HTTPException(401,'Invalid credentials')
+    if not user or not valid:raise HTTPException(401,'Invalid credentials')
+    if not user.is_active:
+        if user.approval_status=='pending':raise HTTPException(403,'Account is awaiting administrator approval')
+        if user.approval_status=='rejected':raise HTTPException(403,'Account request was declined; submit a new request or contact an administrator')
+        raise HTTPException(401,'Invalid credentials')
     settings=get_settings();sid=uuid.uuid4()
     try:token=issue_token(user.id,settings.JWT_SECRET,settings.ACCESS_TOKEN_EXPIRE_MINUTES,sid)
     except ValueError as e:raise HTTPException(503,'Authentication is not configured') from e

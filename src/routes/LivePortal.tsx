@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
+import {ArrowRight,BadgeCheck,ShieldCheck,ShoppingBasket,Store,Truck,UserRound} from 'lucide-react';
 import {PasswordPanel} from '../components/PasswordPanel';
 import {PortalLocale,PortalNav,LanguagePicker,Tr,sectionId,usePortalLocale} from '../components/PortalLocale';
 import {AddressBook,StoreAnalytics,MerchantOnboard,CreateStore,ProvisionAccount,RiderHistory,RouteOverview} from '../components/PortalExtras';
@@ -39,27 +40,112 @@ function useWork(){
   return {error,notice,busy,work,setNotice};
 }
 function Feedback({error,notice,busy}:{error:string;notice:string;busy:boolean}){
-  return <>{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800 text-sm">{error}</p>}{notice&&<p role="status" className="rounded-lg bg-teal-50 p-3 text-teal-800 text-sm">{notice}</p>}{busy&&<p role="status" className={small}><Tr>Working…</Tr></p>}</>;
+  const {t}=usePortalLocale();
+  return <>{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800 text-sm">{t(error)}</p>}{notice&&<p role="status" className="rounded-lg bg-teal-50 p-3 text-teal-800 text-sm">{t(notice)}</p>}{busy&&<p role="status" className={small}><Tr>Working…</Tr></p>}</>;
 }
+type AccessRole='customer'|'owner'|'delivery_partner'|'admin';
+const accessRoles=[
+  {id:'customer' as const,label:'Customer',description:'Shop everyday essentials from nearby stores.',icon:ShoppingBasket},
+  {id:'owner' as const,label:'Merchant',description:'Manage your local store and inventory.',icon:Store},
+  {id:'delivery_partner' as const,label:'Delivery agent',description:'Accept and manage local deliveries.',icon:Truck},
+  {id:'admin' as const,label:'Administrator',description:'Review access and coordinate operations.',icon:ShieldCheck},
+];
 function Auth({onLogin}:{onLogin:(user:Account)=>void}){
-  const [register,setRegister]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState('');
+  const {t}=usePortalLocale();
+  const [register,setRegister]=useState(false),[role,setRole]=useState<AccessRole>('customer');
+  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState('');
   const w=useWork();
-  return <div className="max-w-md mx-auto"><Section title={register?'Create customer account':'Sign in to Retail Connect'}>
-    <p className={small}><Tr>Merchant, rider and admin accounts are provisioned by an administrator. Public signup creates a customer account only.</Tr></p>
-    <Feedback {...w}/>
-    <form className="space-y-3" onSubmit={e=>{e.preventDefault();void w.work(async()=>{
-      if(register)await live('/auth/register','POST',{email,password,full_name:name});
-      const result=await live<{access_token:string}>('/auth/login','POST',{email,password});
-      setLiveToken(result.access_token);
-      try{onLogin(await live<Account>('/auth/me'))}catch(e){setLiveToken(null);throw e}
-    })}}>
-      {register&&<Field label="Full name"><input className={field} required value={name} onChange={e=>setName(e.target.value)}/></Field>}
-      <Field label="Email"><input className={field} type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></Field>
-      <Field label="Password"><input className={field} type="password" autoComplete={register?'new-password':'current-password'} required minLength={register?12:1} maxLength={72} value={password} onChange={e=>setPassword(e.target.value)}/></Field>
-      <Button type="submit" disabled={w.busy} className="w-full"><Tr>{register?'Register and sign in':'Sign in'}</Tr></Button>
-    </form>
-    <Button variant="ghost" onClick={()=>setRegister(!register)}><Tr>{register?'Already registered? Sign in':'Create customer account'}</Tr></Button>
-  </Section></div>
+  const selected=accessRoles.find(item=>item.id===role)!;
+  const submit=()=>void w.work(async()=>{
+    if(register){
+      if(role==='customer'){
+        await live('/auth/register','POST',{email,password,full_name:name});
+      }else{
+        const request=await live<{request_id:string;role:AccessRole;status:string}>('/auth/apply','POST',{email,password,full_name:name,role});
+        if(request.status!=='pending'||request.role!==role)throw new Error('The server did not confirm an administrator review request.');
+        setRegister(false);setPassword('');setName('');
+        w.setNotice('Your request is pending review by an administrator. Sign in with this role after approval.');
+        return;
+      }
+    }
+    const result=await live<{access_token:string}>('/auth/login','POST',{email,password});
+    setLiveToken(result.access_token);
+    try{
+      const account=await live<Account>('/auth/me');
+      if(account.role!==role)throw new Error('This account belongs to a different role. Choose the matching account type.');
+      onLogin(account);
+    }catch(e){
+      try{await live('/auth/logout','POST')}catch{}
+      setLiveToken(null);
+      throw e;
+    }
+  });
+  return <div className="mx-auto grid min-h-[calc(100vh-7rem)] max-w-6xl items-center gap-6 py-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
+    <aside className="relative hidden min-h-[620px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-700 p-10 text-white shadow-2xl lg:flex lg:flex-col lg:justify-between">
+      <div aria-hidden="true" className="absolute -right-24 -top-20 h-80 w-80 rounded-full bg-teal-300/10 blur-3xl"/>
+      <div aria-hidden="true" className="absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-amber-300/10 blur-3xl"/>
+      <div className="relative">
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-emerald-50">
+          <ShoppingBasket size={17}/><span><Tr>Neighborhood commerce, made simpler</Tr></span>
+        </div>
+        <h1 className="mt-10 max-w-lg text-4xl font-semibold leading-tight tracking-tight xl:text-5xl"><Tr>Everyday essentials, closer to home.</Tr></h1>
+        <p className="mt-5 max-w-lg text-base leading-7 text-emerald-50/85"><Tr>Shop local stores, build a grounded basket, and follow each order from preparation to delivery.</Tr></p>
+        <div className="mt-8 grid max-w-lg grid-cols-2 gap-3">
+          {[
+            ['Fresh picks','Fresh produce and daily essentials'],
+            ['Local shops','Independent neighbourhood merchants'],
+            ['Clear checkout','See the confirmed total before placing an order'],
+            ['Human oversight','Role access reviewed by an administrator'],
+          ].map(([eyebrow,title])=><div key={eyebrow} className="rounded-2xl border border-white/10 bg-white/[0.07] p-4 backdrop-blur-sm">
+            <p className="text-xs font-medium uppercase tracking-wide text-emerald-100/70"><Tr>{eyebrow}</Tr></p>
+            <p className="mt-2 text-sm font-medium leading-5 text-white"><Tr>{title}</Tr></p>
+          </div>)}
+        </div>
+      </div>
+      <div className="relative flex items-center gap-3 border-t border-white/15 pt-5 text-sm text-emerald-50/80">
+        <BadgeCheck size={18}/><span><Tr>Thoughtful local shopping, with people in control.</Tr></span>
+      </div>
+    </aside>
+    <section className="mx-auto w-full max-w-xl rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8">
+      <div className="mb-6 flex items-start gap-3">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800"><ShoppingBasket size={23}/></div>
+        <div><p className="text-sm font-semibold text-emerald-800">RETAIL CONNECT</p><h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950"><Tr>{register?'Create your account':'Welcome back'}</Tr></h2>
+          <p className="mt-1 text-sm text-slate-500"><Tr>{register?'Choose how you want to use Retail Connect.':'Sign in to continue to your workspace.'}</Tr></p></div>
+      </div>
+      <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1" role="tablist" aria-label={t('Account actions')}>
+        <button type="button" role="tab" aria-selected={!register} onClick={()=>{setRegister(false);w.setNotice('')}} className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${!register?'bg-white text-slate-950 shadow-sm':'text-slate-600 hover:text-slate-900'}`}><Tr>Sign in</Tr></button>
+        <button type="button" role="tab" aria-selected={register} onClick={()=>{setRegister(true);w.setNotice('')}} className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${register?'bg-white text-slate-950 shadow-sm':'text-slate-600 hover:text-slate-900'}`}><Tr>Create account</Tr></button>
+      </div>
+      <fieldset className="mb-5">
+        <legend className="mb-2 text-sm font-semibold text-slate-800"><Tr>Choose your account type</Tr></legend>
+        <div className="grid grid-cols-2 gap-2">
+          {accessRoles.map(item=>{
+            const Icon=item.icon,active=role===item.id;
+            return <button key={item.id} type="button" aria-label={t(item.label)} aria-pressed={active} onClick={()=>setRole(item.id)}
+              className={`min-h-[104px] rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${active?'border-emerald-700 bg-emerald-50 ring-1 ring-emerald-700':'border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50'}`}>
+              <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${active?'bg-emerald-700 text-white':'bg-slate-100 text-slate-600'}`}><Icon size={17}/></span>
+              <span className="mt-2 block text-sm font-semibold text-slate-900"><Tr>{item.label}</Tr></span>
+              <span className="mt-1 block text-xs leading-4 text-slate-500"><Tr>{item.description}</Tr></span>
+            </button>
+          })}
+        </div>
+      </fieldset>
+      {register&&role!=='customer'&&<div className="mb-4 flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+        <ShieldCheck className="mt-0.5 shrink-0" size={17}/><p><Tr>New merchant, delivery agent, and administrator accounts stay inactive until an existing administrator approves them.</Tr></p>
+      </div>}
+      <Feedback {...w}/>
+      <form className="mt-4 space-y-3" onSubmit={e=>{e.preventDefault();submit()}}>
+        {register&&<Field label="Full name"><input className={field} autoComplete="name" required maxLength={160} value={name} onChange={e=>setName(e.target.value)}/></Field>}
+        <Field label="Email"><input className={field} type="email" autoComplete="username" required maxLength={255} value={email} onChange={e=>setEmail(e.target.value)}/></Field>
+        <Field label="Password"><input className={field} type="password" autoComplete={register?'new-password':'current-password'} required minLength={register?12:1} maxLength={72} value={password} onChange={e=>setPassword(e.target.value)}/></Field>
+        <Button type="submit" disabled={w.busy} className="w-full rounded-xl bg-emerald-800 py-3 hover:bg-emerald-900">
+          <Tr>{register?(role==='customer'?'Create customer account':'Submit for admin approval'):'Sign in'}</Tr><ArrowRight size={17}/>
+        </Button>
+      </form>
+      {register&&<p className="mt-4 text-center text-xs leading-5 text-slate-500"><Tr>By continuing, you agree to use accurate account details. Administrator accounts cannot be self-approved.</Tr></p>}
+      <div className="mt-6 flex items-center justify-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500"><UserRound size={15}/><span><Tr>Selected workspace</Tr>: <Tr>{selected.label}</Tr></span></div>
+    </section>
+  </div>
 }
 function LocationFields({lat,lon,setLat,setLon,disabled=false}:{lat:string;lon:string;setLat:(s:string)=>void;setLon:(s:string)=>void;disabled?:boolean}){
   const {t}=usePortalLocale();
@@ -268,13 +354,20 @@ function Admin(){
   const w=useWork();
   const [limits,setLimits]=useState<Record<string,string>>({});
   const [incidents,setIncidents]=useState<{id:string;order_id:string;stage:string;reason:string}[]>([]);
+  const [accessRequests,setAccessRequests]=useState<{id:string;full_name:string;email:string;requested_role:AccessRole;approval_requested_at_utc:string}[]>([]);
   const [overview,setOverview]=useState<{users:number;stores:number;orders:number;verified_stores:number;fresh_available_profiles:number}|null>(null);
   const [stores,setStores]=useState<Store[]>([]),[users,setUsers]=useState<Account[]>([]),[orders,setOrders]=useState<Order[]>([]),[loads,setLoads]=useState<Record<string,string>>({});
-  const reload=async()=>{const [s,u,o]=await Promise.all([live<Store[]>('/portal/admin/stores'),live<Account[]>('/portal/admin/users'),live<Order[]>(commerce+'/orders')]);setStores(s);setUsers(u);setOrders(o);setOverview(await live('/portal/admin/overview'))};
+  const reload=async()=>{const [s,u,o,a]=await Promise.all([live<Store[]>('/portal/admin/stores'),live<Account[]>('/portal/admin/users'),live<Order[]>(commerce+'/orders'),live<typeof accessRequests>('/portal/admin/access-requests')]);setStores(s);setUsers(u);setOrders(o);setAccessRequests(a);setOverview(await live('/portal/admin/overview'))};
+  const reviewAccess=(id:string,decision:'approve'|'reject')=>{
+    const prompt=decision==='approve'?'Approve this account? It will be activated immediately.':'Decline this access request? The account will stay inactive.';
+    if(!window.confirm(t(prompt)))return;
+    void w.work(async()=>{await live('/portal/admin/access-requests/'+id+'/decision','POST',{decision});await reload();w.setNotice(decision==='approve'?'Account approved and activated.':'Access request declined; account remains inactive.')});
+  };
   useEffect(()=>{void w.work(reload)},[]);
   return <div className="space-y-5"><Section title="Administration"><Feedback {...w}/><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(reload)}><Tr>Refresh overview</Tr></Button><div className="grid grid-cols-3 gap-3">{[['Users',overview?.users??'—'],['Stores',overview?.stores??'—'],['Orders',overview?.orders??'—']].map(([label,value])=><div className="rounded-lg bg-slate-100 p-3" key={label}><p className={small}>{label} (total)</p><p className="text-2xl font-semibold">{value}</p></div>)}</div></Section>
     <div className="grid lg:grid-cols-2 gap-5"><Section title="Store verification">{stores.map(s=><div key={s.id} className="flex gap-2 justify-between items-center border-b pb-2"><div><p className="font-medium">{s.name}</p><p className={small}>{s.city} · {s.is_verified?'Verified':'Unverified'}</p></div><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>{if(window.confirm('Change verification status for '+s.name+'?'))void w.work(async()=>{await live('/portal/admin/stores/'+s.id+'/verification','PUT',{verified:!s.is_verified});await reload()})}}>{s.is_verified?'Unverify':'Verify'}</Button></div>)}</Section>
-    <Section title="User accounts">{users.map(u=><div className="border-b pb-2" key={u.id}><p className="font-medium">{u.full_name} · {u.role}</p><p className={small}>{u.email}</p></div>)}</Section></div>
+    <Section title="Pending account approvals"><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>setAccessRequests(await live('/portal/admin/access-requests')))}><Tr>Refresh access requests</Tr></Button>{!accessRequests.length&&<p className={small}><Tr>No access requests are waiting.</Tr></p>}{accessRequests.map(request=><div className="flex flex-col gap-3 border-b py-3 sm:flex-row sm:items-center" key={request.id}><div className="min-w-0 flex-1"><p className="font-semibold">{request.full_name} <span className="font-normal text-slate-500">· <Tr>{request.requested_role==='owner'?'Merchant':request.requested_role==='delivery_partner'?'Delivery agent':'Administrator'}</Tr></span></p><p className={small}>{request.email}</p><p className={small}><Tr>Requested</Tr> · {new Date(request.approval_requested_at_utc).toLocaleString()}</p></div><div className="flex gap-2"><Button size="sm" disabled={w.busy} onClick={()=>reviewAccess(request.id,'approve')}><Tr>Approve account</Tr></Button><Button size="sm" variant="danger" disabled={w.busy} onClick={()=>reviewAccess(request.id,'reject')}><Tr>Decline request</Tr></Button></div></div>)}</Section>
+    <Section title="User accounts">{users.map(u=><div className="flex flex-wrap items-center justify-between gap-2 border-b py-2" key={u.id}><div><p className="font-medium">{u.full_name} · {u.role}</p><p className={small}>{u.email}</p></div><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${u.approval_status==='pending'?'bg-amber-100 text-amber-900':u.is_active?'bg-emerald-100 text-emerald-900':'bg-slate-100 text-slate-600'}`}><Tr>{u.approval_status==='pending'?'Pending approval':u.is_active?'Active':'Inactive'}</Tr></span></div>)}</Section></div>
     <ProvisionAccount onCreated={reload}/><ProactivePanel/>
     <Section title="Two-order batch dispatch"><p className={small}>Enter verified weights in Order dispatch below. Route limits default to 60 minutes. Preview is read-only; assignment requires separate confirmation and revalidation.</p>{batchIds.map((id,index)=><Field key={index} label={'Order '+(index+1)}><select className={field} value={id} onChange={e=>{setBatchIds(v=>v.map((x,i)=>i===index?e.target.value:x));setBatchPlan(null)}}><option value=""><Tr>Select prepared order</Tr></option>{orders.filter(o=>o.status==='prepared'&&o.delivery_status==='awaiting_assignment').map(o=><option key={o.order_id} value={o.order_id}>{o.order_id.slice(0,8)}</option>)}</select></Field>)}<Field label="Rider"><select className={field} value={batchRider} onChange={e=>{setBatchRider(e.target.value);setBatchPlan(null)}}><option value=""><Tr>Select rider</Tr></option>{users.filter(u=>u.role==='delivery_partner').map(u=><option key={u.id} value={u.id}>{u.full_name}</option>)}</select></Field><Button variant="secondary" disabled={w.busy||!batchRider||batchIds[0]===batchIds[1]||batchIds.some(id=>!id||!loads[id])} onClick={()=>void w.work(async()=>{setBatchPlan(null);setBatchPlan(await live(commerce+'/delivery/batch-preview','POST',{rider_id:batchRider,orders:batchIds.map(id=>({order_id:id,verified_load_kg:loads[id],max_minutes:limits[id]?Number(limits[id]):60}))}))})}><Tr>Preview feasibility</Tr></Button>{batchPlan?.status==='feasible'&&<Button disabled={w.busy||batchIds.some(id=>!id||!loads[id])} onClick={()=>{if(window.confirm(t("Assign both orders to this rider? Both must be accepted before pickups; first delivery must be settled before the second. The route is an estimate.")))void w.work(async()=>{await live(commerce+'/delivery/assign-batch','POST',{batch_id:crypto.randomUUID(),rider_id:batchRider,orders:batchIds.map(id=>({order_id:id,verified_load_kg:loads[id],max_minutes:limits[id]?Number(limits[id]):60}))});setBatchPlan(null);await reload();w.setNotice('Both orders assigned as a batch.')})}}><Tr>Confirm batch assignment</Tr></Button>}{batchPlan&&<div className="border rounded p-2 space-y-1"><p>{batchPlan.status.replaceAll('_',' ')} · {batchPlan.basis}</p>{batchPlan.estimated_minutes!==undefined&&<p>{batchPlan.estimated_minutes} min · {batchPlan.distance_km} km</p>}{batchPlan.stops?.map(s=><p className={small} key={s.id}>{s.id.slice(0,15)} · {s.arrival_min} min</p>)}<p className={small}>{batchPlan.notice}</p></div>}</Section>
     <Section title="Delivery incidents"><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>setIncidents(await live(commerce+'/delivery/incidents')))}><Tr>Load incident reports</Tr></Button>{incidents.map(i=><div key={i.id} className="border-b pb-2 space-y-1"><p className="text-sm">{i.order_id.slice(0,8)} · {i.stage} · {i.reason}</p>{['picking_up','picked_up','arrived'].includes(i.stage)&&orders.some(o=>o.order_id===i.order_id&&['picking_up','picked_up','arrived'].includes(o.delivery_status||''))&&<Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>{const base=commerce+'/orders/'+i.order_id;const stores=await live<{store_id:string;store_name:string}[]>(base+'/return-check');if(!stores.length)return;const order=orders.find(o=>o.order_id===i.order_id);const paid=order?.delivery_status==='arrived';const amount=Number(order?.payable_paise);if(paid&&(!Number.isSafeInteger(amount)||amount<=0))return;const evidence=await live<{reservation_id:string;quantity:string;unit_type:string;product_name:string;store_name:string;batch_code:string}[]>(base+'/return-batches');if(!evidence.length)return;const selection=window.prompt('All collected goods must be physically returned. Enter damaged quantities by batch number: e.g. 1:0.250,2:1. Leave blank if all goods sellable. '+evidence.map((s,j)=>(j+1)+'. '+s.store_name+' / '+s.product_name+' / '+s.batch_code+' ('+s.quantity+' '+s.unit_type+')').join('; '),'');if(selection===null)return;const damaged=selection.trim()?selection.split(',').map(x=>{const m=x.trim().match(/^(\d+)\s*:\s*(\d+(?:\.\d{1,3})?)$/);if(!m)throw new Error('Enter batch number:quantity');const item=evidence[Number(m[1])-1];if(!item||Number(m[2])<=0||Number(m[2])>Number(item.quantity))throw new Error('Invalid damaged quantity');return {reservation_id:item.reservation_id,quantity:m[2]}}):[];if(new Set(damaged.map(x=>x.reservation_id)).size!==damaged.length)throw new Error('Duplicate batch');if(!window.confirm('Verify every collected parcel physically returned. '+(damaged.length?'Confirm the exact damaged quantities are segregated and the remaining goods are physically returned and sellable. ':'Confirm all returned goods are sellable. ')+(paid?'Attest full cash of '+money(amount)+' was ALREADY physically returned to customer. This does not send money.':'Confirm no cash was received.')))return;const reason=window.prompt('Record return verification details (5–350 characters):');if(!reason||reason.trim().length<5||reason.trim().length>350)return;await live(base+'/cancel-returned','POST',{incident_id:i.id,resolution_id:crypto.randomUUID(),returned_store_ids:stores.map(s=>s.store_id),reason:reason.trim(),all_goods_sellable:damaged.length===0,damaged_quantities:damaged,damaged_goods_segregated:damaged.length>0,no_cash_collected:!paid,...(paid?{refunded_cash_paise:amount}:{})});await reload();setIncidents(await live(commerce+'/delivery/incidents'));w.setNotice('Verified return cancellation recorded. No payment was initiated.')})}><Tr>Record verified return and cancel</Tr></Button>}</div>)}<p className={small}>Before receipt: verify all collected parcels returned; exact segregated damaged quantities are written off, not restocked. Cash report requires full physical cash-return attestation. Missing goods or unverified batch custody remain manual.</p></Section><Section title="Completed COD refunds"><p className={small}>Record full or partial cash already returned; historical sales remain gross and stock is not automatically reintroduced. No payment is initiated.</p>{orders.filter(o=>o.status==='delivered'&&['collected','partially_refunded'].includes(o.payment_status||'')).map(o=><div className="border-b pb-2" key={o.order_id}><p className="text-sm">{o.order_id.slice(0,8)} · {money(o.payable_paise)}</p><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>{const remaining=Number(o.payable_paise)-Number(o.refunded_total_paise||0);if(!Number.isSafeInteger(remaining)||remaining<=0)return;const entered=window.prompt('Cash already returned in rupees (maximum '+money(remaining)+'):',(remaining/100).toFixed(2));if(entered===null)return;if(!/^\d+(?:\.\d{1,2})?$/.test(entered.trim()))throw new Error('Enter a valid rupee amount');const [rupees,paise='']=entered.trim().split('.');const amount=Number(rupees)*100+Number(paise.padEnd(2,'0'));if(!Number.isSafeInteger(amount)||amount<=0||amount>remaining)throw new Error('Refund exceeds remaining balance');if(!window.confirm('Attest that '+money(amount)+' was ALREADY physically returned to the customer. No stock reentry and no money transfer by this system.'))return;const reason=window.prompt('Refund reason (5–350 characters):');if(!reason||reason.trim().length<5||reason.trim().length>350)return;await live(commerce+'/orders/'+o.order_id+'/record-refund','POST',{resolution_id:crypto.randomUUID(),refunded_cash_paise:amount,cash_already_returned:true,no_automatic_restock:true,reason:reason.trim()});await reload();w.setNotice('COD refund recorded; no payment initiated.')})}><Tr>Record cash refund</Tr></Button></div>)}</Section><Section title="Order dispatch">{orders.map(o=><div className="border rounded-lg p-3 space-y-2" key={o.order_id}><p className="font-medium">{o.order_id.slice(0,8)} · {o.status} · {o.delivery_status||'No delivery confirmation'}</p>{o.status==='prepared'&&['assigned','accepted'].includes(o.delivery_status||'')&&<Button variant="secondary" disabled={w.busy} onClick={()=>{const reason=window.prompt('Reason for release before pickup:');if(reason&&reason.trim().length>=5)void w.work(async()=>{await live(commerce+'/orders/'+o.order_id+'/release-assignment','POST',{reason:reason.trim()});await reload();w.setNotice('Assignment released. Select a new rider through dispatch.')})}}><Tr>Release for reassignment</Tr></Button>}{o.status==='prepared'&&o.delivery_status==='awaiting_assignment'&&<><Field label="Operator-verified parcel weight (kg)"><input className={field} type="number" min=".001" max="100" step=".001" value={loads[o.order_id]||''} onChange={e=>setLoads(l=>({...l,[o.order_id]:e.target.value}))}/></Field><Field label="Optional maximum estimated route minutes (1–1440)"><input className={field} type="number" min="1" max="1440" step="1" value={limits[o.order_id]||''} onChange={e=>setLimits(l=>({...l,[o.order_id]:e.target.value}))}/></Field><p className={small}>Route estimate from dispatch, including pickup service; not a guaranteed arrival time. Leave blank for no additional limit.</p><Button disabled={w.busy||!loads[o.order_id]||!!limits[o.order_id]&&(!Number.isInteger(Number(limits[o.order_id]))||Number(limits[o.order_id])<1||Number(limits[o.order_id])>1440)} onClick={()=>void w.work(async()=>{await live(commerce+'/orders/'+o.order_id+'/assign-rider','POST',{verified_load_kg:loads[o.order_id],...(limits[o.order_id]?{max_route_minutes:Number(limits[o.order_id])}:{})});await reload();w.setNotice('Rider assigned.')})}><Tr>Optimize and assign rider</Tr></Button></>}</div>)}</Section>

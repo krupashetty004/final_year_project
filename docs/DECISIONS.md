@@ -8,7 +8,7 @@
 
 - Live shopping uses server-derived FEFO sellable inventory and approved prices; lexical alias search and customer category history are the baseline, not semantic embeddings. Multi-stop ETA remains an estimate. Explicit SKU approval precedes checkout. Merchant pricing approval reruns the deterministic graph under an inventory lock, checks snapshot version and enforces whole-rupee feasible rounding.
 
-- Live frontend is default / and /live with separate sessionStorage token and /live-api proxy to FastAPI. Express preview remains /preview with legacy API; do not expose it publicly. User role is server-derived from /auth/me. Public signup is customer-only. All data writes require backend authorization.
+- Live frontend is default / and /live with separate sessionStorage token and /live-api proxy to FastAPI. Express preview remains /preview with legacy API; do not expose it publicly. User role is server-derived from /auth/me. Customer signup activates directly; merchant, delivery-agent and administrator applications stay inactive until an existing active administrator approves them. All data writes require backend authorization.
 
 - Demo seed is a one-time empty-target import, never a reset. Simulated snapshot reservations have no backing order and are cleared; placeholder references are excluded; only four privately provisioned demo accounts are active. Date rebase is optional and synthetic. Stock receipt and offline sale share checkout inventory locks and retain an append-only operation record.
 
@@ -93,3 +93,5 @@
 - Part 31 acceptance: 0016 tested and hosted synchronized; completed full COD refund preserves gross sales and no automatic restock. Public benchmark uses immutable four-language SIB-FLEURS derivative and reports general WER/CER, not retail intent.
 
 - Final: preserve per-resolution refund rows and lock order/payment before calculating cumulative balance. Persist exact damaged reservation quantity and release only physically returned sellable remainder. No payment initiated, no automatic completed-sale stock reentry; missing goods remain manual. Public speech review mandatory; weak regional accuracy not obscured.
+
+- Stage 18: preserve existing user access as approved by default in migration 0019. Only active administrators may approve or reject pending non-customer applications; row locking, database checks and approver/timestamp fields protect and audit decisions. Rejected users can reapply while remaining inactive. Validate migration on disposable PostgreSQL before any deployment; do not alter the hosted database without explicit approval.
