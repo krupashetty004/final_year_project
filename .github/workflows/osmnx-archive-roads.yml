@@ -1,0 +1,82 @@
+name: Verify archived OSMnx Bengaluru road network
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - '.github/workflows/osmnx-archive-roads.yml'
+      - 'services/api/app/convert_archived_osm.py'
+permissions:
+  contents: read
+jobs:
+  regional-road:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      OSRM_IMAGE: ghcr.io/project-osrm/osrm-backend:v5.27.1
+      SOURCE_URL: https://raw.githubusercontent.com/vivek2589/bangalore_graph_package/7fbf27e54acc09a4087c753e33aaba5462c1f494/cache/9acbd3866194d5ac7e41b4fc75eaed75c1e2fd85.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Validate converter and acquire pinned archive
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_archived_osm_converter.py
+          d="$RUNNER_TEMP/osmnx-roads"
+          mkdir -p "$d"
+          curl --fail --location --connect-timeout 20 --max-time 180 --max-filesize 50000000 "$SOURCE_URL" -o "$d/archive.json"
+          python -m app.convert_archived_osm "$d/archive.json" "$d/region.osm" "$d/metadata.json"
+      - name: Build OSRM graph from archived regional OSM data
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/osmnx-roads"
+          docker run --rm -v "$d:/data" "$OSRM_IMAGE" osrm-extract -p /opt/car.lua /data/region.osm
+          docker run --rm -v "$d:/data" "$OSRM_IMAGE" osrm-partition /data/region.osrm
+          docker run --rm -v "$d:/data" "$OSRM_IMAGE" osrm-customize /data/region.osrm
+          docker run -d --name retail-osmnx-osrm -p 127.0.0.1:5000:5000 -v "$d:/data" "$OSRM_IMAGE" osrm-routed --algorithm mld /data/region.osrm
+          for i in $(seq 1 45); do
+            if curl -fsS 'http://127.0.0.1:5000/route/v1/driving/77.5946,12.9716;77.59,12.976' >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs retail-osmnx-osrm
+          exit 1
+      - name: Evaluate actual road network with bounded stops
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from app.modules.delivery.routing import Stop, RouteRequest, plan_route, straight_matrix
+          from app.modules.delivery.osrm import road_matrix
+          d=Path(os.environ["RUNNER_TEMP"])/"osmnx-roads"
+          req=RouteRequest(start=Stop(id="rider",lat=12.9716,lon=77.5946),
+              pickups=[Stop(id="shop-a",lat=12.976,lon=77.59,service_min=5),
+                       Stop(id="shop-b",lat=12.965,lon=77.58,service_min=5)],
+              destination=Stop(id="customer",lat=12.961,lon=77.595))
+          nodes=[req.start,*req.pickups,req.destination]
+          road=plan_route(req,road_matrix("http://127.0.0.1:5000",nodes))
+          if road["status"]!="feasible" or road["distance_type"]!="road_network":
+              raise ValueError("No feasible actual regional road route")
+          report={"source":json.loads((d/"metadata.json").read_text()),
+                  "scope":"Actual archived Bengaluru road geometry, hypothetical stops. No observed travel time, current traffic or field ETA accuracy.",
+                  "osrm_image":os.environ["OSRM_IMAGE"],"road":road,
+                  "straight_line":plan_route(req,straight_matrix(nodes,15))}
+          (d/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("ARCHIVED_OSMNX_REPORT "+json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archived-osmnx-regional-report
+          path: |
+            ${{ runner.temp }}/osmnx-roads/metadata.json
+            ${{ runner.temp }}/osmnx-roads/report.json
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f retail-osmnx-osrm || true
