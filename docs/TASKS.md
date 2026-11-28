@@ -210,3 +210,7 @@
 - [x] Archived Bengaluru actual OSM regional road-network pilot (46163487242); not measured ETA.
 - [x] Expanded locale controls and confirmation labels; eight frontend tests and build pass (141036173961).
 - [ ] Latest full core/browser and Docker result, private Windows hosted startup/seed, consented field evidence and managed extension security review.
+
+- [x] Four-role seeded browser integration and core CI restored (46163604257); 420 backend and eight frontend tests.
+- [x] Supporting portal localization lint/build and nine frontend tests (141043835378).
+- [ ] Public annotated shelf detector pilot inference, current full core workflow, operator-local healthy startup/seed, native-speaker/field review and managed extension security.
