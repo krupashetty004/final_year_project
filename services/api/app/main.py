@@ -1,5 +1,9 @@
 from datetime import datetime, timezone
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from app.core.boundary import SecurityBoundary
+import logging
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -26,6 +30,10 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.APP_NAME,
+    debug=False,
+    docs_url=None if settings.API_ENV.lower()=="production" else "/docs",
+    redoc_url=None if settings.API_ENV.lower()=="production" else "/redoc",
+    openapi_url=None if settings.API_ENV.lower()=="production" else "/openapi.json",
     version="0.1.0",
     description="Modular Monolith API for Objectives O1 (Inventory Agent) and O2 (Smart Pricing Agent).",
 )
@@ -33,10 +41,23 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings.CORS_ORIGINS.split(",") if origin.strip()],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
+    allow_headers=["Authorization","Content-Type","Accept"],
 )
+
+app.add_middleware(SecurityBoundary)
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request:Request,exc:RequestValidationError):
+    # Pydantic default errors can echo passwords and input values.
+    return JSONResponse({'detail':'Invalid request fields; check input and required values'},status_code=422)
+
+@app.exception_handler(Exception)
+async def unexpected(request:Request,exc:Exception):
+    logging.getLogger('retail.security').error('Unhandled request failure: %s',type(exc).__name__)
+    return JSONResponse({'detail':'Internal service error'},status_code=500,
+        headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'})
 
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(commerce_router, prefix="/api/v1")

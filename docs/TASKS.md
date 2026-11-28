@@ -81,3 +81,6 @@
 
 - [x] Stage 14 execute standalone synthetic benchmark and record actual chronological held-out comparisons (research only).
 - [ ] Run Node CLI export locally and verify reproducibility; verify external dataset licences/revisions/size and collect permitted samples; evaluate actual vision, speech, retrieval, transactional agent and road routing. No production model promotion without independent evidence.
+
+- [ ] Stage 15 validate 0013 in disposable PostgreSQL including grants, session cap, revoked/expired token, concurrent login/password change, per-account rate limit, auth retention and role isolation; then review hosted application. Extension advisories unresolved; disable unused Data API via dashboard after operator verification. Dedicated backend role and proxy/TLS hardening pending.
+- [ ] Stage 16 run full frontend/backend CI and disposable PostgreSQL end-to-end tests; fix blockers before deployment.

@@ -13,8 +13,11 @@ router = APIRouter(prefix="/inventory", tags=["inventory"])
 
 
 @router.get("/stores", response_model=list[StoreSummary])
-def list_stores(db: Session = Depends(get_db)) -> list[Store]:
-    return list(db.scalars(select(Store).order_by(Store.store_code)).all())
+def list_stores(db: Session = Depends(get_db), user: User = Depends(current_user), limit: int = Query(100,ge=1,le=200)) -> list[Store]:
+    if user.role not in ('owner','admin'):raise HTTPException(403,'Merchant role required')
+    stmt=select(Store)
+    if user.role=='owner':stmt=stmt.where(Store.owner_id==user.id)
+    return list(db.scalars(stmt.order_by(Store.store_code).limit(limit)).all())
 
 
 @router.get("/products", response_model=list[ProductRead])
@@ -24,7 +27,9 @@ def list_products(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
+    user: User = Depends(current_user),
 ) -> list[Product]:
+    if user.role not in ('owner','admin'):raise HTTPException(403,'Merchant role required')
     stmt = select(Product)
     if search:
         stmt = stmt.where(Product.name.ilike(f"%{search}%") | Product.brand.ilike(f"%{search}%"))

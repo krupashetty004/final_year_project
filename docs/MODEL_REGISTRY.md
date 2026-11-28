@@ -31,3 +31,5 @@ Stage 12 uses deterministic median interpurchase-day baseline, minimum three dis
 Stage 13 introduces no new AI models. Portal analytics uses recorded sales and explicit synthetic labels.
 
 Stage 14 research-only trained ridge regressors: one-day demand per unit, pooled log(1+sales) response and simulated ETA. Dependency-free full-batch optimization with train-only scaling and validation-selected L2 penalty; coefficients in stage14_synthetic_benchmark.json. No deployment or artifact promotion. Existing model registry and real evaluation requirements unchanged.
+
+Stage 15 does not alter AI model artifacts or accuracy evidence.

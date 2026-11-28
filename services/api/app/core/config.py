@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "AI Powered Retail Connect API"
     API_ENV: str = "development"
-    API_HOST: str = "0.0.0.0"
+    API_HOST: str = "127.0.0.1"
     API_PORT: int = 8000
 
     DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/retail_connect"
@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     JWT_SECRET: str = "change-me-in-production"
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     OLLAMA_BASE_URL: str = ""
     OLLAMA_MODEL: str = ""
@@ -38,6 +38,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production(self):
+        if self.JWT_ALGORITHM!="HS256" or not 1<=self.ACCESS_TOKEN_EXPIRE_MINUTES<=1440:
+            raise ValueError("Invalid JWT algorithm or lifetime")
         if self.API_ENV.lower() == "production" and (len(self.JWT_SECRET.encode("utf-8")) < 32 or self.JWT_SECRET.lower().startswith("change-me")):
             raise ValueError("Production requires a unique JWT_SECRET of at least 32 bytes")
         if "*" in [origin.strip() for origin in self.CORS_ORIGINS.split(",")]:

@@ -5,7 +5,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Workstream | Weight | Progress |
 |---|---:|---:|
 | Project foundation and architecture | 5% | 100% |
-| Database, authentication and authorization | 8% | 85% |
+| Database, authentication and authorization | 8% | 90% |
 | Transactional commerce and checkout | 8% | 85% |
 | Data engineering and dataset preparation | 7% | 80% |
 | Demand forecasting and replenishment | 7% | 85% |
@@ -17,7 +17,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Multimodal inventory and active learning | 7% | 75% |
 | Multi-agent orchestration and self-correction | 7% | 85% |
 | Advanced enhanced features | 6% | 60% |
-| Security and reliability hardening | 4% | 40% |
+| Security and reliability hardening | 4% | 70% |
 | System testing, evaluation and deployment | 6% | 25% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
@@ -39,3 +39,5 @@ Stage 12 implementation: 73.75% (73.8% rounded), up 2.25 percentage points from 
 Stage 13 implementation: 75.25% (75.3% rounded), up 1.50 percentage points from 73.75%. Role navigation, partial localization, onboarding, address book, recorded sales analytics and rider history/schematic added. Browser verification, full translation and full road map pending. Next Stage 14: dataset extension, model training and research evaluation.
 
 Stage 14 implementation: 76.90% (76.9% rounded), up 1.65 percentage points from 75.25%. Executed standalone synthetic benchmark with temporal holdout, actual ridge training, simulated pricing and ETA, independent exact basket enumeration and consented-data collection templates. No production model promotion or real-data evaluation; vision/speech/semantic model evaluations and integration remain pending. Next Stage 15: security hardening and database permissions.
+
+Stage 15 implementation: 78.50% (78.5% rounded), up 1.60 percentage points from 76.90%. Read-only hosted security audit, explicit backend-only grants migration, revocable JWT sessions, password change, account throttling, bounded HTTP bodies and error/log sanitization implemented. Migration and full runtime tests pending; no hosted DDL applied. Next Stage 16: integration testing and bug fixes.

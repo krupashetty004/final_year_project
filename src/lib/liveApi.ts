@@ -14,7 +14,7 @@ export async function live<T>(path: string, method = 'GET', body?: unknown): Pro
   const response = await fetch(base+path,{ method, headers, body:body===undefined?undefined:JSON.stringify(body),cache:'no-store' });
   const data = await response.json().catch(()=>null);
   if (!response.ok) {
-    if (response.status===401 && token) {
+    if (response.status===401 && token && liveToken()===token) {
       setLiveToken(null);
       window.dispatchEvent(new Event('rc-live-session-expired'));
     }
@@ -40,7 +40,7 @@ export async function liveUpload<T>(path:string,blob:Blob):Promise<T>{
   const response=await fetch(base+path,{method:'POST',headers,body:blob,cache:'no-store'});
   const data=await response.json().catch(()=>null);
   if(!response.ok){
-    if(response.status===401&&token){setLiveToken(null);window.dispatchEvent(new Event('rc-live-session-expired'));}
+    if(response.status===401&&token&&liveToken()===token){setLiveToken(null);window.dispatchEvent(new Event('rc-live-session-expired'));}
     throw new LiveError(response.status,typeof data?.detail==='string'?data.detail:'Media request failed ('+response.status+')');
   }
   if(data===null)throw new Error('Invalid media response');
@@ -50,6 +50,6 @@ export async function liveUpload<T>(path:string,blob:Blob):Promise<T>{
 export async function liveBlob(path:string):Promise<Blob>{
   const headers=new Headers();const token=liveToken();if(token)headers.set('Authorization','Bearer '+token);
   const r=await fetch(base+path,{headers,cache:'no-store'});
-  if(!r.ok){if(r.status===401&&token){setLiveToken(null);window.dispatchEvent(new Event('rc-live-session-expired'))}throw new LiveError(r.status,'Private image unavailable')}
+  if(!r.ok){if(r.status===401&&token&&liveToken()===token){setLiveToken(null);window.dispatchEvent(new Event('rc-live-session-expired'))}throw new LiveError(r.status,'Private image unavailable')}
   return r.blob();
 }
