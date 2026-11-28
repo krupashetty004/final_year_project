@@ -8,6 +8,7 @@ from app.models.entities import User
 from app.modules.commerce.router import transact
 from app.modules.commerce.service import CommerceError
 from .proactive import run
+from .business_advisor import report as advisor_report
 
 router=APIRouter(prefix='/intelligence',tags=['proactive intelligence'])
 
@@ -39,6 +40,7 @@ def summary(store_id:UUID,user:User=Depends(current_user),db:Session=Depends(get
        WHERE store_id=:id AND acknowledged_at IS NULL AND created_at>=now()-interval '7 days'
        GROUP BY kind ORDER BY kind""",id=store_id).mappings().all()
     return {'sales_30d':dict(sales),'checks':dict(checks),'unacknowledged_alerts_7d':[dict(c) for c in counts],
+        'advisor':advisor_report(db,store_id),
         'notice':'Recorded gross profit before delivery, wastage and operating expenses; synthetic records labelled. Alerts are review prompts, not confirmed losses or savings.'}
 
 @router.get('/admin/alerts')

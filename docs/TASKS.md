@@ -126,3 +126,6 @@
 
 - [x] Verify live chronological forecast selection and full application regression (46142411218).
 - [ ] Verify corrected OSRM registry, actual Whisper Small comparison and generic visual detector/CLIP smoke. Independent consented speech, SKU accuracy and actual regional road tests remain required.
+
+- [x] Verify actual OSRM, YOLO/CLIP and Whisper Small comparison (46142682049, 46142682084, 46142682083).
+- [ ] Verify new merchant advisor, then close remaining safe remotely testable gaps; independent speech/SKU data, actual regional roads, real-world pricing/ETA evaluation and Windows seed/startup remain pending.

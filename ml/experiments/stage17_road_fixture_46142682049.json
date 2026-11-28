@@ -1,0 +1,64 @@
+{
+  "scope": "Real OSRM engine and OR-Tools on synthetic OSM-format fixture; not actual regional roads or delivery ETA accuracy",
+  "matrix_latency_ms": 55.31,
+  "road_direct_km": 3.3014,
+  "straight_direct_km": 1.0876505070523483,
+  "route": {
+    "status": "feasible",
+    "stops": [
+      {
+        "id": "rider",
+        "arrival_min": 0
+      },
+      {
+        "id": "a",
+        "arrival_min": 3
+      },
+      {
+        "id": "b",
+        "arrival_min": 11
+      },
+      {
+        "id": "customer",
+        "arrival_min": 19
+      }
+    ],
+    "estimated_travel_and_wait_minutes": 19,
+    "estimated_driving_minutes": 9,
+    "distance_km": 3.301,
+    "distance_type": "road_network",
+    "basis": "OSRM road-network estimate (not live traffic)"
+  },
+  "dispatch_route": {
+    "status": "feasible",
+    "stops": [
+      {
+        "id": "rider",
+        "arrival_min": 0
+      },
+      {
+        "id": "a",
+        "arrival_min": 3
+      },
+      {
+        "id": "b",
+        "arrival_min": 11
+      },
+      {
+        "id": "customer",
+        "arrival_min": 19
+      }
+    ],
+    "estimated_travel_and_wait_minutes": 19,
+    "estimated_driving_minutes": 9,
+    "distance_km": 3.301,
+    "distance_type": "road_network",
+    "basis": "OSRM road-network estimate (not live traffic)",
+    "fallback_reason": null,
+    "shortlist_size": 1,
+    "dispatch_score": 19,
+    "recent_assignment_count": 0
+  },
+  "source_run": 46142682049,
+  "container_digest": "sha256:855614a38f464b0558a2ad6eaa7cb8c139f39887da9b38b485ce453c6e6e6124"
+}

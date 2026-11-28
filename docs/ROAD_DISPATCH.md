@@ -13,3 +13,5 @@ GET /api/v1/commerce/delivery/metrics (admin) reports sample counts and mean abs
 Run pytest tests/test_road_dispatch.py tests/test_delivery_routing.py; then local OSRM matrix, live database dispatch, concurrency, cancellation, release, and incident flows. No executed results claimed in this session.
 
 Stage 17 part 9: added isolated actual OSRM engine workflow using synthetic OSM-format four-node detour, OR-Tools pickup order and adapter/dispatch verification. Not a real geographic graph. Execution pending; regional extract still operator-provided.
+
+Stage 17 part 11: verified real OSRM on artificial network (46142682049), stored measured report. Regional graph and empirical ETA calibration remain pending.

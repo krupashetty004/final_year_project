@@ -49,3 +49,5 @@
 - Live forecasting selects only deterministic baselines on common disjoint chronological validation blocks (maximum four; at least two and 28 training days); ties retain TSB and insufficient common evidence falls back. Missing targets excluded. Historical selection metrics are not unbiased future test or calibrated safety stock error. OSRM smoke uses artificial geometry only; no real location or public provider.
 
 - Stronger speech comparison uses the unchanged five synthetic fixtures; no claim of independent quality. Generic COCO and CLIP smoke is separate from SKU recognition. Explicit public artifact acquisition, no paid inference or automatic runtime model download. Review AGPL obligations before any YOLO distribution.
+
+- Keep speech models opt-in: Small did not improve fixture intent accuracy; no automatic promotion. Advisor ledger agreement is not physical accuracy; batch cost exposure is not realized loss. No automatic pricing, disposal, stock edits or supplier orders.
