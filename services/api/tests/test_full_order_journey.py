@@ -341,6 +341,21 @@ def test_authenticated_order_journey(monkeypatch):
         assert sql('SELECT amount_paise FROM public.commerce_refunds WHERE order_id=:id',id=drops[0]).scalar_one()==10400
         assert stock()==(Decimal(0),Decimal(0))
         assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
+        partial={**refund,'resolution_id':str(uuid4()),'refunded_cash_paise':4000,'reason':'Fixture partial physical refund'}
+        call('owner','POST',second+'/record-refund',partial,403)
+        result=call('admin','POST',second+'/record-refund',partial)
+        assert result['status']=='partially_refunded' and result['remaining_paise']==6400
+        assert call('admin','POST',second+'/record-refund',partial)['replayed']
+        call('admin','POST',second+'/record-refund',{**partial,'refunded_cash_paise':4001},409)
+        call('admin','POST',second+'/record-refund',{**partial,'resolution_id':str(uuid4()),'refunded_cash_paise':6401},409)
+        remainder={**partial,'resolution_id':str(uuid4()),'refunded_cash_paise':6400}
+        call('admin','POST',second+'/record-full-refund',remainder,409)
+        assert call('admin','POST',second+'/record-refund',remainder)['status']=='refunded'
+        assert call('admin','POST',second+'/record-refund',partial)['replayed']
+        assert call('customer','GET',second)['refunded_total_paise']==10400
+        assert sql('SELECT sum(amount_paise) FROM public.commerce_refunds WHERE order_id=:id',id=drops[1]).scalar_one()==10400
+        assert stock()==(Decimal(0),Decimal(0))
+        assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
         # Fresh fixture stock, two independent holds; damaged parcel write-off
         # must preserve the other order's reservation and not create a sale.
         fresh_batch=uuid4()

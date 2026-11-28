@@ -122,7 +122,8 @@ def list_orders(user:User=Depends(current_user),db:Session=Depends(get_db)):
           ORDER BY d.updated_at DESC LIMIT 100""",user=user.id)
     else:
         result=service.rows(db,"""SELECT o.id AS order_id,o.status,o.total_paise AS merchandise_total_paise,
-          d.status AS delivery_status,d.fee_paise,p.status AS payment_status,p.amount_paise AS payable_paise,o.created_at
+          d.status AS delivery_status,d.fee_paise,p.status AS payment_status,p.amount_paise AS payable_paise,
+          COALESCE((SELECT sum(r.amount_paise) FROM public.commerce_refunds r WHERE r.order_id=o.id),0)::bigint AS refunded_total_paise,o.created_at
           FROM public.commerce_orders o LEFT JOIN public.commerce_deliveries d ON d.order_id=o.id
           LEFT JOIN public.commerce_payments p ON p.order_id=o.id
           WHERE (:admin OR o.customer_id=:user) ORDER BY o.created_at DESC LIMIT 100""",admin=user.role=='admin',user=user.id)
@@ -187,13 +188,18 @@ class FullRefund(BaseModel):
     def attest(self):
         self.reason=self.reason.strip()
         if len(self.reason)<5 or not self.cash_already_returned or not self.no_automatic_restock:
-            raise ValueError('Attest full physical cash return and no automatic stock reentry')
+            raise ValueError('Attest physical cash return and no automatic stock reentry')
         return self
 
 @router.post('/orders/{order_id}/record-full-refund')
 def full_refund(order_id:UUID,payload:FullRefund,user:User=Depends(current_user),db:Session=Depends(get_db)):
     require(user,'admin')
     return transact(db,lambda:service.record_full_refund(db,user,order_id,payload))
+
+@router.post('/orders/{order_id}/record-refund')
+def refund(order_id:UUID,payload:FullRefund,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return transact(db,lambda:service.record_refund(db,user,order_id,payload))
 
 @router.get('/orders/{order_id}/return-check')
 def return_check(order_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):

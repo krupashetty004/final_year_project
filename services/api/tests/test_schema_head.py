@@ -12,7 +12,7 @@ def test_schema_head_and_private_tables():
     engine=create_engine(url)
     try:
         with engine.connect() as c:
-            assert c.execute(text('SELECT version_num FROM public.alembic_version')).scalar_one()=='0016_refund_reconciliation'
+            assert c.execute(text('SELECT version_num FROM public.alembic_version')).scalar_one()=='0017_partial_refunds'
             tables=c.execute(text("""SELECT c.relname,c.relrowsecurity,
               has_table_privilege('anon',c.oid,'SELECT,INSERT,UPDATE,DELETE'),
               has_table_privilege('authenticated',c.oid,'SELECT,INSERT,UPDATE,DELETE')

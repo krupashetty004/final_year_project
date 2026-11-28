@@ -16,7 +16,8 @@ from app.core.config import get_settings
 from app.modules.shopping.snapshot import distance_km
 from .service import CommerceError
 from .return_policy import return_mode
-from .refund_policy import damage_scope,writeoff_quantities,full_refund
+from .refund_policy import damage_scope,writeoff_quantities
+from .refund_balance import refund_balance
 from app.modules.delivery.batch_lock import lock_group,guard as batch_guard
 
 def one(db, sql, **params):
@@ -338,29 +339,39 @@ def cancel_returned_order(db, user, order_id, payload):
     return {'status':'cancelled','replayed':False}
 
 
-def record_full_refund(db,user,order_id,payload):
-    """Record an already-returned full COD amount; never transfer cash or restock."""
+def record_refund(db,user,order_id,payload,*,full_only=False):
+    """Serialize refund attestations on the locked order/payment; no money movement."""
     if user.role!='admin':raise CommerceError(403,'Administrator role required')
     order=order_lock(db,order_id)
     delivery=delivery_lock(db,order_id)
     payment=one(db,'SELECT * FROM public.commerce_payments WHERE order_id=:id FOR UPDATE',id=order_id)
-    prior=one(db,'SELECT * FROM public.commerce_refunds WHERE order_id=:id',id=order_id)
-    if not prior:prior=one(db,'SELECT * FROM public.commerce_refunds WHERE resolution_id=:resolution',resolution=payload.resolution_id)
+    total=int(run(db,'SELECT COALESCE(sum(amount_paise),0) FROM public.commerce_refunds WHERE order_id=:id',id=order_id).scalar_one())
+    prior=one(db,'SELECT * FROM public.commerce_refunds WHERE resolution_id=:resolution',resolution=payload.resolution_id)
     if prior:
-        if (prior['order_id']==order_id and prior['resolution_id']==payload.resolution_id and prior['actor_id']==user.id
-            and prior['reason']==payload.reason and prior['amount_paise']==payload.refunded_cash_paise and payment['status']=='refunded'):
-            return {'status':'refunded','amount_paise':prior['amount_paise'],'replayed':True,'restocked':False}
-        raise CommerceError(409,'Refund already recorded or resolution identifier used')
-    try:amount=full_refund(order['status'],delivery['status'],payment,payload.refunded_cash_paise,payload.cash_already_returned)
+        if (payment and prior['order_id']==order_id and prior['actor_id']==user.id
+            and prior['reason']==payload.reason and prior['amount_paise']==payload.refunded_cash_paise
+            and (not full_only or prior['amount_paise']==payment['amount_paise'])
+            and payment['status'] in ('partially_refunded','refunded')):
+            return {'status':payment['status'],'amount_paise':prior['amount_paise'],'refunded_total_paise':total,
+                'remaining_paise':payment['amount_paise']-total,'replayed':True,'restocked':False}
+        raise CommerceError(409,'Resolution identifier already used')
+    try:
+        result=refund_balance(order['status'],delivery['status'],payment,total,payload.refunded_cash_paise,
+            payload.cash_already_returned,full_only=full_only)
     except ValueError as exc:raise CommerceError(409,str(exc)) from exc
     found=run(db,"""INSERT INTO public.commerce_refunds(order_id,resolution_id,actor_id,amount_paise,reason)
       VALUES(:order,:resolution,:actor,:amount,:reason) ON CONFLICT DO NOTHING RETURNING order_id""",
-      order=order_id,resolution=payload.resolution_id,actor=user.id,amount=amount,reason=payload.reason).scalar_one_or_none()
-    if not found:raise CommerceError(409,'Refund already recorded; refresh')
-    run(db,"UPDATE public.commerce_payments SET status='refunded' WHERE order_id=:id",id=order_id)
-    notify(db,order['customer_id'],order_id,'cod_refund_recorded')
-    for s in stores_for_order(db,order_id):notify(db,s['owner_id'],order_id,'cod_refund_recorded')
-    return {'status':'refunded','amount_paise':amount,'replayed':False,'restocked':False}
+      order=order_id,resolution=payload.resolution_id,actor=user.id,amount=result['amount_paise'],reason=payload.reason).scalar_one_or_none()
+    if not found:raise CommerceError(409,'Refund resolution identifier already used')
+    run(db,"UPDATE public.commerce_payments SET status=:status WHERE order_id=:id",id=order_id,status=result['status'])
+    event='cod_refund_recorded' if result['status']=='refunded' else 'cod_partial_refund_recorded'
+    notify(db,order['customer_id'],order_id,event)
+    for s in stores_for_order(db,order_id):notify(db,s['owner_id'],order_id,event)
+    return {**result,'replayed':False,'restocked':False}
+
+
+def record_full_refund(db,user,order_id,payload):
+    return record_refund(db,user,order_id,payload,full_only=True)
 
 
 def split_revenue(total, quantities):
