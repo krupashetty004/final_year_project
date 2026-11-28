@@ -13,9 +13,9 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Customer shopping and basket optimization | 7% | 90% |
 | Delivery allocation and fulfillment | 7% | 85% |
 | Four frontend portals | 8% | 90% |
-| Rural language and speech recognition | 6% | 70% |
+| Rural language and speech recognition | 6% | 72% |
 | Multimodal inventory and active learning | 7% | 75% |
-| Multi-agent orchestration and self-correction | 7% | 90% |
+| Multi-agent orchestration and self-correction | 7% | 93% |
 | Advanced enhanced features | 6% | 65% |
 | Security and reliability hardening | 4% | 85% |
 | System testing, evaluation and deployment | 6% | 85% |
@@ -57,3 +57,5 @@ Stage 17 part 2: run 46140466810 frontend passed, exact 0003→0013 SQL executed
 Stage 17 part 3: 86.40% (+1.90 percentage points from 84.50%). Actions run 46140607124 on 6ebfa9c: 107 backend tests passed in 6.28s (2 warnings), 5 frontend tests passed; corrected canonical 0003→0013 offline SQL, schema permission checks, actual tracked SQLite snapshot import, stock conservation, duplicate import rejection and four demo logins passed. Isolated import counts: users 81, stores 20, products 800, aliases 800, suppliers 20, inventory listings 975, batches 975, sales 44160, price history 975, competitor prices 855. On 2026-11-28 applied the exact CI-generated Alembic SQL body via Supabase migration transport `alembic_0003_to_0013_verified_ci_46140607124` with transaction guards for base revision, empty application tables and post-migration security. Direct hosted verification: head 0013_security_sessions, 46/46 application relations including alembic_version have RLS, zero table grants to anon/authenticated/service_role, zero users/stores/products/sales. Hosted seed not applied; user enters private passwords locally. Supabase transport records deployment history; Alembic remains authoritative schema revision. PostGIS extension advisories remain; no production readiness claim. Remaining: hosted seed, Windows startup/browser smoke, actual local model/OSRM execution, independent real-world research evaluation and incomplete advanced features.
 
 Stage 17 part 4: audited remaining scope against PROJECT_SPEC.md. Corrected terminal replan persistence, moved expired-reservation releases outside checkout conflict savepoint, rejected signed/ambiguous quantity punctuation, added real price-conflict and revision-limit API assertions and six grammar regressions. CI now adds isolated seeded proactive worker execution and real Chromium four-role login/logout, responsive customer locale/cart smoke and merchant IndexedDB offline capture/reconnect/exactly-once receipt/reload. Browser/worker checks are newly written, not yet executed. Hosted schema/data unchanged. 86.40% retained pending new CI evidence.
+
+Stage 17 part 5: 86.73% (+0.33 points). Run 46141039408 confirmed 113 backend tests (8.43s, 2 warnings) and 5 frontend tests, including stale-price recovery and signed-request regressions. Browser dependency install failed: Playwright 1.52 unsupported on Ubuntu 26.04. Pin Ubuntu 24.04; add durable approved-budget migration 0014 and final quote protection. New migration and browser/worker tests pending; hosted remains 0013. No credit for unexecuted tests.

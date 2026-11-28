@@ -53,6 +53,7 @@ def checkout(db:Session,customer_id:uuid.UUID,request:CheckoutRequest):
         if left>0: raise CommerceError(409,'Insufficient unexpired batch stock')
         item_id=uuid.uuid4(); line=int((item.quantity*inv['selling_price_paise']).to_integral_value(rounding=ROUND_CEILING));total+=line
         if line>2147483647: raise CommerceError(422,'Line total exceeds supported sales amount')
+        if total>2147483647: raise CommerceError(422,'Order total exceeds supported sales amount')
         db.execute(text('''INSERT INTO public.commerce_order_items(id,order_id,inventory_id,store_id,product_id,quantity,unit_type,unit_price_paise,total_paise,status)
           VALUES(:id,:order,:inv,:store,:product,:qty,:unit,:price,:total,'reserved')'''),{'id':item_id,'order':order_id,'inv':item.inventory_id,'store':inv['store_id'],'product':inv['product_id'],'qty':item.quantity,'unit':inv['unit_type'],'price':inv['selling_price_paise'],'total':line})
         for batch_id,qty in allocations:

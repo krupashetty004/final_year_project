@@ -76,7 +76,11 @@ def test_authenticated_order_journey(monkeypatch):
         call('customer','POST',base+'/assign-rider',{'verified_load_kg':'2'},403)
         loc={'latitude':12,'longitude':77}
         quote=call('customer','POST',base+'/delivery-quote',loc)
-        assert quote['payable_paise']==20000
+        assert quote['payable_paise']==20000 and quote['approved_budget_paise']==22000
+        distant={'latitude':12.043,'longitude':77}
+        call('customer','POST',base+'/delivery-quote',distant,409)
+        call('customer','POST',base+'/confirm-delivery-quote',{**distant,'address':'Fixture far destination','expected_fee_paise':4391},409)
+        assert sql('SELECT count(*) FROM public.commerce_deliveries WHERE order_id=:id',id=oid).scalar_one()==0
         call('customer','POST',base+'/confirm-delivery-quote',{**loc,'address':'Fixture destination','expected_fee_paise':1999},409)
         call('customer','POST',base+'/confirm-delivery-quote',{**loc,'address':'Fixture destination','expected_fee_paise':2000})
         call('owner','POST',base+'/stores/'+str(store)+'/prepare')

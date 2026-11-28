@@ -91,6 +91,10 @@ def approve(db,customer_id,sid,revision):
     try:
         with db.begin_nested():
             result=checkout(db,customer_id,request)
+            budget=(row['request_snapshot'] or {}).get('budget_paise')
+            if budget is not None:
+                if result['merchandise_total_paise']>budget:raise CommerceError(409,'Basket exceeds approved budget')
+                run(db,'UPDATE public.commerce_orders SET approved_budget_paise=:budget WHERE id=:id',budget=budget,id=result['order_id'])
     except CommerceError as e:
         if e.code!=409:raise
         events(db,sid,revision,[{'tool_name':'checkout_revalidate','outcome':'conflict','duration_ms':round((monotonic()-started)*1000)}])

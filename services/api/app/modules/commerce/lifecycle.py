@@ -70,9 +70,12 @@ def quote(db, customer_id, order_id, lat, lon):
     if existing:
         raise CommerceError(409, 'Delivery already confirmed')
     fee = tariff(stores_for_order(db, order_id), lat, lon)
+    budget=order['approved_budget_paise']
+    if budget is not None and order['total_paise']+fee>budget:
+        raise CommerceError(409,'Delivery would exceed the approved shopping budget. Choose the original location or cancel and build a new basket.')
     return {'order_id':str(order_id),'delivery_fee_paise':fee,
             'merchandise_total_paise':order['total_paise'],
-            'payable_paise':order['total_paise']+fee,
+            'payable_paise':order['total_paise']+fee,'approved_budget_paise':budget,
             'basis':'Demo per-store tariff: 2000 paise + 500 paise/km straight-line, max 5 km'}
 
 def confirm_quote(db, customer_id, order_id, payload):
