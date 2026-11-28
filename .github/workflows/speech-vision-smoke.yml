@@ -1,0 +1,64 @@
+name: Validate local speech and OCR
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - '.github/workflows/speech-vision-smoke.yml'
+      - 'services/api/app/verify_speech_model.py'
+      - 'services/api/app/modules/language/**'
+      - 'services/vision/**'
+permissions:
+  contents: read
+jobs:
+  speech:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y espeak-ng
+      - run: python -m pip install -r requirements-speech.txt huggingface-hub==0.29.3
+      - run: python -m app.verify_speech_model --work-dir "${RUNNER_TEMP}/speech-fixture" --acquire
+      - name: Execute actual local inference
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python -m app.verify_speech_model --work-dir "${RUNNER_TEMP}/speech-fixture"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-speech-inference-report
+          path: ${{ runner.temp }}/speech-fixture/speech-report.json
+          if-no-files-found: ignore
+  ocr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/vision
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: python -m pip install -r requirements-onnx.txt httpx
+      - name: Execute real OCR and vision HTTP worker smoke
+        env:
+          VISION_REPORT_PATH: ${{ runner.temp }}/vision-report.json
+        run: python verify_ocr.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: printed-ocr-inference-report
+          path: ${{ runner.temp }}/vision-report.json
+          if-no-files-found: ignore

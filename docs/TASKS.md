@@ -117,3 +117,6 @@
 
 - [x] All four real Chromium portal tests and offline IndexedDB reconnect/replay/reload verified (46141649275).
 - [ ] Verify actual pinned local semantic encoder/pgvector CI report; independent multilingual relevance, speech, vision and road-network validation remain outstanding. Hosted seed and Windows startup still require local execution.
+
+- [x] Verify actual semantic model and pgvector integration (46141911517), preserve measured fixture report.
+- [ ] Verify updated code-mixed retrieval and new actual speech/OCR smoke; independent labelled human audio, product images, local road routing, hosted seed and Windows startup remain open.

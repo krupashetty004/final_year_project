@@ -1,11 +1,12 @@
 """Grounded hybrid search, explicit personalization and nearby recommendation baseline."""
 import json
 import hashlib
+import re
 from collections import defaultdict
 from sqlalchemy import text
 from pydantic import BaseModel,Field,field_validator
 from app.modules.shopping.live import offers
-from app.modules.language.intent import ALIASES
+from app.modules.language.intent import ALIASES,bounded,normalize
 from .text_encoder import encode,literal,EncoderUnavailable
 
 class Preferences(BaseModel):
@@ -43,10 +44,19 @@ DOCUMENT="""concat_ws(' | ',p.name,p.brand,p.category,p.subcategory,p.variant,p.
     FROM public.product_aliases a WHERE a.product_id=p.id),''))"""
 
 def expand_query(q):
-    q=q.strip().casefold()
-    # Only expand an exact known regional alias, never invent a product.
-    return list(dict.fromkeys([q]+[canonical for canonical,aliases in ALIASES.items()
-       if q==canonical or q in [a.casefold() for a in aliases]]))
+    q=normalize(q.strip())
+    # Discovery is read-only; expand whole regional alias phrases in longer
+    # queries without changing order quantities, brands or approvals.
+    # Extra transliterations are retrieval hints, not grammar authorizations.
+    aliases={**ALIASES,'tea':[*ALIASES['tea'],'chai'],'oil':[*ALIASES['oil'],'tel']}
+    found=[]
+    for canonical,values in aliases.items():
+        for alias in dict.fromkeys([canonical,*values]):
+            a=normalize(alias)
+            if any(bounded(q,*m.span()) for m in re.finditer(re.escape(a),q)):
+                found.append(canonical)
+                break
+    return list(dict.fromkeys([q,*found[:10]]))
 
 def lexical(db,q,limit):
     variants=expand_query(q)

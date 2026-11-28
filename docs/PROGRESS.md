@@ -10,7 +10,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Data engineering and dataset preparation | 7% | 90% |
 | Demand forecasting and replenishment | 7% | 85% |
 | Smart pricing and merchant approvals | 7% | 88% |
-| Customer shopping and basket optimization | 7% | 94% |
+| Customer shopping and basket optimization | 7% | 96% |
 | Delivery allocation and fulfillment | 7% | 85% |
 | Four frontend portals | 8% | 96% |
 | Rural language and speech recognition | 6% | 72% |
@@ -18,7 +18,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Multi-agent orchestration and self-correction | 7% | 93% |
 | Advanced enhanced features | 6% | 75% |
 | Security and reliability hardening | 4% | 85% |
-| System testing, evaluation and deployment | 6% | 93% |
+| System testing, evaluation and deployment | 6% | 94% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -65,3 +65,6 @@ Competitive pricing and expiry-aware effective free stock added in part 5; no ex
 Stage 17 part 6: 88.02% (+1.29 points from 86.73%). Actions run 46141337439 on 0153e4c: frontend frozen install, TypeScript, build, five tests passed; isolated migration to 0014 and 114 backend tests passed (6.53s, two warnings), including final delivery budget enforcement and competitor pricing rule. Chromium installed; actual seeded import and four API logins passed; proactive worker checked five listings, zero failures/partials, unchanged stock/price/version snapshot; real customer browser role (mobile viewport, Kannada, catalogue, logout) passed. Merchant browser timed out locating the Your store dropdown; rider/admin browser and IndexedDB checks did not execute. Explicit translated accessible label, robust option readiness and independent role failure collection now committed, awaiting CI. Applied only the CI-verified canonical 0013→0014 SQL delta through Supabase migration transport with empty-target/revision/security guards on 2026-11-28. Direct hosted verification: 0014_order_budget, approved_budget_paise bigint exists, 46/46 application relations RLS, zero Data API role grants, zero users/orders. Hosted seed not applied. Existing extension advisories remain. No credit for newly fixed browser selector until tested; real model validation remains outstanding.
 
 Stage 17 part 7: 88.94% (+0.92 points). Actions run 46141649275 on 523a1a7 completed both jobs successfully: 114 backend tests passed in 7.53s (two warnings), five frontend tests passed, 0014 isolated migration, actual seed import and four API logins, five proactive checks with unchanged stock/price/version, all four Chromium role logins/logout and actual merchant IndexedDB offline draft/reconnect/exactly-once receipt/reload passed. Customer mobile viewport and Kannada switch verified. Hosted schema already at 0014; no hosted writes in this stage. Added separate explicitly downloaded pinned Apache-2.0 multilingual MiniLM model CPU/pgvector integration workflow and hand-authored eight-SKU/ten-query research fixture. New inference and report have not executed yet; Kannada/Telugu are exploratory, not listed explicitly in upstream supported language metadata. No paid inference or deployed model promotion.
+
+Stage 17 part 8: model CI 46141911517 passed actual MiniLM CPU inference, pgvector indexing, hybrid retrieval, location/budget constraints, stale-vector exclusion and reindex. Model revision e8f8c211226b894fcb81acc59f3b34ba3efd5f42, fingerprint 543db7d820f60387ea9c449860be7ed9dd925dac0e67ae2f5df2c18139accce6. Eight synthetic fixture products and ten authored queries, index 5717.31 ms; lexical/semantic/hybrid recall@3 0.60/0.60/0.80; NDCG@3 0.763093 hybrid. Both code-mixed queries missed. Core CI 46141911493 also passed (114 backend, five frontend, four browser roles, offline synchronization, seeded worker). Added boundary-aware alias expansion for discovery and regression test; separate speech/vision CI for pinned multilingual Whisper tiny CPU and actual Tesseract English printed fixture. New runs pending; no claims of human speech, SKU detection, handwriting or real-world accuracy. No hosted changes.
+Weighted estimate 89.14% (+0.20 points); credit only for verified semantic inference and core regression.
