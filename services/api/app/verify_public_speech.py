@@ -15,12 +15,14 @@ def main():
     p.add_argument('--work-dir',type=Path,required=True)
     p.add_argument('--model-dir',type=Path,required=True)
     p.add_argument('--count',type=int,default=8)
+    p.add_argument('--checkpoint',choices=('tiny','small'),default='tiny')
     a=p.parse_args();root=a.work_dir.resolve();root.mkdir(parents=True,exist_ok=True)
     model=a.model_dir.resolve()
-    provenance=json.loads((model.parent/'model-tiny.json').read_text())
-    if provenance['model']!='Systran/faster-whisper-tiny':raise ValueError('Expected pinned tiny model')
+    provenance=json.loads((model.parent/('model-'+a.checkpoint+'.json')).read_text())
+    if provenance['model']!='Systran/faster-whisper-'+a.checkpoint:raise ValueError('Unexpected model identity')
     from app.verify_speech_model import REVISION as MODEL_REVISION
-    if provenance['revision']!=MODEL_REVISION:raise ValueError('Unexpected model revision')
+    revision=provenance['revision']
+    if len(revision)!=40 or any(c not in '0123456789abcdef' for c in revision) or (a.checkpoint=='tiny' and revision!=MODEL_REVISION):raise ValueError('Unexpected model revision')
     # Only 4 small immutable public parquet shards, no source audio published.
     files={lang:Path(hf_hub_download(DATASET,config+'/train-00000-of-00001.parquet',repo_type='dataset',revision=REVISION,token=False,cache_dir=root/'hf-cache')) for lang,config in LANGUAGES.items()}
     os.environ['HF_HUB_OFFLINE']='1';os.environ['TRANSFORMERS_OFFLINE']='1'

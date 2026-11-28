@@ -25,11 +25,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-speech.txt huggingface-hub==0.29.3 pyarrow==19.0.1
-      - run: python -m app.verify_speech_model --work-dir "${RUNNER_TEMP}/public-model" --acquire
-      - run: python -m app.verify_public_speech --work-dir "${RUNNER_TEMP}/public-speech" --model-dir "${RUNNER_TEMP}/public-model/whisper-tiny" --count 8
+      - run: python -m app.verify_speech_model --work-dir "${RUNNER_TEMP}/public-model" --acquire --checkpoint small
+      - run: python -m app.verify_public_speech --work-dir "${RUNNER_TEMP}/public-speech" --model-dir "${RUNNER_TEMP}/public-model/whisper-small" --count 8 --checkpoint small
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: public-human-read-speech-report
+          name: public-human-read-speech-small-report
           path: ${{ runner.temp }}/public-speech/public-speech-report.json
           if-no-files-found: ignore
