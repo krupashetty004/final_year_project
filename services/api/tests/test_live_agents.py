@@ -25,4 +25,5 @@ def test_live_basket_uses_server_offers(monkeypatch):
 def test_rounded_price_constraints():
     inv={'selling_price_paise':10000,'cost_price_paise':8000,'min_margin_bps':1000,'mrp_paise':11000}
     assert rounded_price(inv,{'status':'approval_required','proposed_price_paise':9230})==9200
-    assert rounded_price({**inv,'cost_price_paise':10000}, {'status':'approval_required','proposed_price_paise':9230})==11000
+    assert rounded_price({**inv,'cost_price_paise':10000}, {'status':'approval_required','proposed_price_paise':9230}) is None
+    assert rounded_price({**inv,'cost_price_paise':10000}, {'status':'approval_required','proposed_price_paise':11000})==11000

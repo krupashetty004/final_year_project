@@ -227,6 +227,16 @@ def test_authenticated_order_journey(monkeypatch):
         call('owner','POST',price_path+'/pricing-decision',decision,409)
         fresh=call('owner','POST',price_path+'/analyze')
         decision={**decision,'recommendation_id':fresh['recommendation_id'],'expected_inventory_version':fresh['inventory_version']}
+        # Simulate a mismatched batch without updating the listing version.
+        # Both manual analysis and approval must refuse rather than silently clamp.
+        sql('UPDATE public.stock_batches SET remaining_qty=remaining_qty+1 WHERE id=:id',id=batch)
+        db.commit()
+        call('owner','POST',price_path+'/analyze',status=409)
+        call('owner','POST',price_path+'/pricing-decision',decision,409)
+        assert sql("SELECT status FROM public.pricing_recommendations WHERE id=:id",id=fresh['recommendation_id']).scalar_one()=='pending'
+        assert sql('SELECT selling_price_paise,version FROM public.store_inventory WHERE id=:id',id=inv).one()==(9100,fresh['inventory_version'])
+        sql('UPDATE public.stock_batches SET remaining_qty=remaining_qty-1 WHERE id=:id',id=batch)
+        db.commit()
         assert call('owner','POST',price_path+'/pricing-decision',decision)['price_paise']==8400
         replay=call('owner','POST',price_path+'/pricing-decision',decision)
         assert replay['replayed'] and replay['price_paise']==8400

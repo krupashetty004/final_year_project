@@ -16,6 +16,7 @@ from app.agents.merchant_workflow import MerchantSnapshot,analyze
 from app.modules.commerce.service import CommerceError
 from app.modules.forecasting.history import observed_history
 from .rounding import rounded_price
+from app.modules.inventory.ledger import verified_free
 
 def row(db,sql,**params):
     return db.execute(text(sql),params).mappings().one_or_none()
@@ -72,12 +73,20 @@ def snapshot(db,inv):
     # Existing graph supports a 30-day lead horizon; do not silently truncate longer supplier leads.
     lead=inv['lead_time_days'] or 7
     if lead>30: raise CommerceError(422,'Supplier lead time exceeds supported 30-day horizon')
-    # Effective free stock excludes expired, quarantined and reserved batches.
-    free=run(db,"""SELECT COALESCE(sum(GREATEST(b.remaining_qty-COALESCE((SELECT sum(r.quantity)
-      FROM public.commerce_batch_reservations r WHERE r.batch_id=b.id AND r.status='reserved'),0),0)),0)
-      FROM public.stock_batches b WHERE b.store_inventory_id=:id AND b.status IN ('active','expiring_soon')
-      AND (b.expiry_date IS NULL OR b.expiry_date>=:today)""",id=inv['id'],today=today).scalar_one()
-    free=max(Decimal(0),min(free,inv['available_qty']-inv['reserved_qty']))
+    # Reconcile all recorded quantities under the inventory lock before
+    # generating or applying a recommendation. Never clamp away discrepancies.
+    totals=run(db,"""WITH batch AS (
+      SELECT b.*,COALESCE((SELECT sum(r.quantity) FROM public.commerce_batch_reservations r
+        WHERE r.batch_id=b.id AND r.status='reserved'),0) AS held
+      FROM public.stock_batches b WHERE b.store_inventory_id=:id)
+      SELECT COALESCE(sum(remaining_qty),0) AS total,COALESCE(sum(held),0) AS reserved,
+      COALESCE(sum(remaining_qty-held) FILTER (WHERE status IN ('active','expiring_soon')
+        AND (expiry_date IS NULL OR expiry_date>=:today)),0) AS sellable,
+      COALESCE(bool_or(held>remaining_qty OR held<0 OR remaining_qty<0),false) AS overreserved,
+      COALESCE(bool_or(store_id<>:store OR product_id<>:product),false) AS mismatched
+      FROM batch""",id=inv['id'],today=today,store=inv['store_id'],product=inv['product_id']).mappings().one()
+    try: free=verified_free(inv,totals)
+    except ValueError as exc: raise CommerceError(409,'Inventory ledger requires reconciliation before analysis or price approval') from exc
     competitive,_=competitor_signal(db,inv)
     return MerchantSnapshot(product_id=str(inv['product_id']),sales=daily,on_hand=free+inv['reserved_qty'],
        reserved=inv['reserved_qty'],incoming=inv['incoming_qty'],lead_days=lead,
