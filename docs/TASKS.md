@@ -37,3 +37,7 @@
 - [x] T1b Reconcile existing hosted initial migration with Alembic after schema inspection; secure Alembic version table. Further constraint/default review and all transactional migrations remain open.
 - [ ] T2b Configure a private JWT_SECRET in services/api/.env; replace privileged backend role with least privilege after authorization/RLS design is verified.
 - [ ] T1c Review Supabase advisors, extension exposure, indexes and future fresh-schema RLS; automatic review rejected broad RLS change, and hosted application tables already have RLS.
+
+- [x] T3a Add PostgreSQL FEFO reservations, idempotent customer checkout, cancellation and merchant preparation with owner checks; real PostgreSQL isolation and concurrency tests passed.
+- [ ] T3b Complete delivery/payment lifecycle, inventory consumption and sales on actual delivery, scheduled reservation expiry, notifications and partial-fulfillment recovery. Merchandise total currently excludes delivery charges.
+- [ ] T9c Integrate transactional commerce with five-agent coordinator and all four role-based portals.
