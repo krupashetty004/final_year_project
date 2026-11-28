@@ -101,6 +101,23 @@ def test_authenticated_order_journey(monkeypatch):
         assert sql("SELECT status FROM public.commerce_payments WHERE order_id=:id",id=oid).scalar_one()=='collected'
         assert sql('SELECT count(*) FROM public.commerce_inventory_events WHERE inventory_id=:id',id=inv).scalar_one()==1
         assert call('customer','GET',base)['items'][0]['product_name']=='CI Rice'
+        # Real stock/price conflict: checkout must replan without reserving
+        # new goods, then terminate when the review revision limit is reached.
+        next_proposal=call('customer','POST','/shopping/proposal',{'latitude':12,'longitude':77,
+            'items':[{'product_id':str(product),'quantity_milli':1000,'unit_type':'kg'}],'budget_paise':15000})
+        next_sid=next_proposal['session_id']
+        sql('UPDATE public.store_inventory SET selling_price_paise=9100,version=version+1 WHERE id=:id',id=inv)
+        db.commit()
+        updated=call('customer','POST',f'/shopping/sessions/{next_sid}/approve',{'revision':1})
+        assert updated['status']=='customer_approval_required' and updated['revision']==2 and updated['replanned']
+        assert updated['basket']['total_paise']==11100 and stock()==(Decimal(3),Decimal(0))
+        call('customer','POST',f'/shopping/sessions/{next_sid}/approve',{'revision':1},409)
+        latest=call('customer','POST',f'/shopping/sessions/{next_sid}/replan',{'revision':2})
+        assert latest['revision']==3
+        exhausted=call('customer','POST',f'/shopping/sessions/{next_sid}/replan',{'revision':3})
+        assert exhausted['status']=='unavailable'
+        call('customer','POST',f'/shopping/sessions/{next_sid}/approve',{'revision':3},409)
+        assert stock()==(Decimal(3),Decimal(0))
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:

@@ -39,3 +39,5 @@
 - Stage 17 keeps Alembic as sole schema authority; CI renders 0003:head offline SQL and applies it to an isolated database to verify the exact upgrade. No hosted migration attempted before verification. Windows script never replaces private env, installs optional model weights, resets database or exposes services beyond loopback. Seed passwords generated only in disposable CI; hosted passwords entered privately.
 
 - Stage 17 part 3: Supabase migration transport applied the exact verified canonical Alembic SQL body plus empty-target and security guards; the recorded Supabase migration is a delivery receipt, not a competing schema definition. Alembic head verified at 0013; no seed until user chooses private passwords locally.
+
+- Stage 17 part 4: terminal replanning invalidates stale approval; expiry releases remain outside conflict savepoint. Browser smoke uses disposable seeded DB and in-memory randomized passwords, no hosted writes. No credit for unexecuted CI.

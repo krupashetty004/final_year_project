@@ -28,4 +28,22 @@ def main():
     print('Verified synthetic import, stock conservation, four role logins, repeat import rejection.')
     print('Imported counts:',{k:len(v) for k,v in data.items()})
     print('Demo store:',store['name'])
+    if '--browser' in __import__('sys').argv:
+        from app.agents.proactive import tick
+        # Exercise actual worker against imported synthetic stock and sales,
+        # without altering physical inventory, price or sales rows.
+        def inventory_snapshot():
+            with engine.connect() as c:
+                return c.execute(text("""SELECT id,available_qty,reserved_qty,selling_price_paise,version
+                    FROM public.store_inventory ORDER BY id""")).all()
+        before=inventory_snapshot()
+        counts=tick(5)
+        assert counts['checked']+counts['partial']==5 and counts['failed']==0, counts
+        assert inventory_snapshot()==before
+        with engine.connect() as c:
+            assert c.execute(text('SELECT count(*) FROM public.proactive_inventory_checks')).scalar_one()==5
+            assert c.execute(text('SELECT count(*) FROM public.proactive_worker_runs')).scalar_one()==1
+        print('Verified seeded proactive worker without changing inventory or prices:',counts)
+        from app.verify_browser import start_browser_smoke
+        start_browser_smoke(passwords,store)
 if __name__=='__main__':main()

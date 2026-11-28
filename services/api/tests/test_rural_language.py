@@ -44,3 +44,7 @@ def test_transcription_adapter(monkeypatch):
     monkeypatch.setattr(speech,'load_model',lambda path:Model())
     result=speech.transcribe(b'not actual audio','model','kn')
     assert result['requires_review'] and result['language']=='kn'
+
+@pytest.mark.parametrize('text',['-2 kg rice','−2 kg rice','+2 kg rice','-two kg rice','2 kg rice ₹-200','2 kg rice - 1 l oil'])
+def test_signed_or_ambiguous_requests_need_clarification(text):
+    assert parse(text).action=='clarification'

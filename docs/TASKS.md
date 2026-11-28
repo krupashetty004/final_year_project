@@ -105,3 +105,5 @@
 - [x] Corrected exact upgrade and tracked seed CI passed (46140607124).
 - [x] Hosted canonical Alembic upgrade to 0013 completed, postflight and direct permission checks passed.
 - [ ] Initialize hosted synthetic dataset with private locally entered passwords; Windows smoke/browser, local model and OSRM evaluation remain outstanding.
+
+- [ ] Verify Stage 17 part 4 real Chromium and seeded proactive worker, stale-replan and signed-request regressions in CI; local model/OSRM and broader advanced features remain pending.

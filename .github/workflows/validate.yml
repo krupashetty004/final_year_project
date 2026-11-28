@@ -91,10 +91,20 @@ jobs:
           PY
       - run: python -m alembic current
       - run: python -m pytest -q tests --junitxml=pytest-results.xml
-      - name: Verify tracked synthetic snapshot import and demo logins
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Install browser test dependencies
+        working-directory: .
+        run: |
+          bun install --frozen-lockfile
+          python -m pip install playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Verify tracked synthetic snapshot, proactive worker and browser portals
         env:
           DATABASE_URL: postgresql+psycopg://postgres:ci-only@127.0.0.1:5432/retail_connect_seed_test
-        run: python -m app.verify_demo_seed
+        run: python -m app.verify_demo_seed --browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -92,7 +92,7 @@ def parse(text:str,language:str='en')->Intent:
     remaining=''.join(residual)
     for m in re.finditer(alternatives(CONNECTORS),remaining):
         if bounded(remaining,*m.span()):residual[m.start():m.end()]=' '*(m.end()-m.start())
-    if any(c.isalnum() or unicodedata.category(c).startswith('M') for c in ''.join(residual)):
+    if any(c.isalnum() or unicodedata.category(c).startswith('M') or c in '-+−–—' for c in ''.join(residual)):
         issues.append('Some words, products or preferences were not understood. Review the request or use the catalogue.')
     if not items:issues.append('Specify each product with a quantity and unit.')
     if len({x.product for x in items})!=len(items):issues.append('Repeated products need clarification.')

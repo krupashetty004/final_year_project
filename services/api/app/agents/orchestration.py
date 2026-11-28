@@ -58,6 +58,7 @@ def validate_revision(row,revision):
 
 def refresh(db,row,reason):
     if row['revision']>=3 or not row['request_snapshot']:
+        run(db,"UPDATE public.shopping_agent_sessions SET status='unavailable',request_snapshot=NULL,proposal_snapshot=NULL,updated_at=now() WHERE id=:id",id=row['id'])
         return {'status':'unavailable','session_id':str(row['id']),'revision':row['revision'],
             'message':'Replanning limit reached or no exact products selected. Generate a new basket.'}
     result=propose_live(db,row['customer_id'],LiveRequest.model_validate(row['request_snapshot']))
@@ -84,9 +85,11 @@ def approve(db,customer_id,sid,revision):
     request=CheckoutRequest(idempotency_key='agent:'+str(sid)+':'+str(revision),items=plan['checkout_items'])
     started=monotonic()
     # Savepoint ensures partial checkout writes are rolled back before any read-only replan.
+    # Expiry releases must survive a conflicting checkout savepoint; otherwise
+    # the subsequent replan would still see the customer's expired holds.
+    expire_stale(db,customer_id=customer_id)
     try:
         with db.begin_nested():
-            expire_stale(db,customer_id=customer_id)
             result=checkout(db,customer_id,request)
     except CommerceError as e:
         if e.code!=409:raise
