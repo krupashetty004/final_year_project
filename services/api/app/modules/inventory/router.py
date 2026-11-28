@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, Query
+from uuid import UUID
+from fastapi import APIRouter, Depends, Query, HTTPException
+from app.modules.auth.router import current_user
+from app.models.entities import User
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -32,12 +35,15 @@ def list_products(
 
 
 @router.get("/stores/{store_id}/summary")
-def get_store_inventory_summary(store_id: str, db: Session = Depends(get_db)) -> dict:
+def get_store_inventory_summary(store_id: UUID, db: Session = Depends(get_db), user: User = Depends(current_user)) -> dict:
+    store = db.get(Store, store_id)
+    if store is None or (user.role != 'admin' and (user.role != 'owner' or store.owner_id != user.id)):
+        raise HTTPException(status_code=404, detail='Store not found')
     rows = list(db.scalars(select(StoreInventory).where(StoreInventory.store_id == store_id)).all())
     low_stock = sum(1 for r in rows if r.available_qty > 0 and r.available_qty <= r.reorder_point_qty)
     out_of_stock = sum(1 for r in rows if r.available_qty == 0)
     return {
-        "store_id": store_id,
+        "store_id": str(store_id),
         "total_products": len(rows),
         "low_stock_products": low_stock,
         "out_of_stock_products": out_of_stock,

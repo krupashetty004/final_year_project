@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from typing import Literal
 
 ALIASES={'rice':['rice','akki','ಅಕ್ಕಿ','चावल','బియ్యం'], 'oil':['oil','enne','ಎಣ್ಣೆ','तेल','నూనె'], 'milk':['milk','haalu','ಹಾಲು','दूध','పాలు'], 'sugar':['sugar','sakkare','ಸಕ್ಕರೆ','चीनी','పంచదార']}
-NUMBERS={'one':'1','two':'2','three':'3','four':'4','five':'5','ondu':'1','eradu':'2','mooru':'3','ek':'1','do':'2','तीन':'3','ಒಂದು':'1','ಎರಡು':'2','ఒకటి':'1','రెండు':'2'}
+NUMBERS={'one':'1','two':'2','three':'3','four':'4','five':'5','ondu':'1','eradu':'2','mooru':'3','ek':'1','do':'2','एक':'1','दो':'2','तीन':'3','ಒಂದು':'1','ಎರಡು':'2','ఒకటి':'1','రెండు':'2'}
 UNITS={'kg':'kg','kilo':'kg','kilogram':'kg','ಕೆಜಿ':'kg','किलो':'kg','కిలో':'kg','l':'l','litre':'l','liter':'l','ಲೀಟರ್':'l','लीटर':'l','లీటర్':'l','packet':'pcs','packets':'pcs','pcs':'pcs','piece':'pcs'}
 
 class Item(BaseModel):

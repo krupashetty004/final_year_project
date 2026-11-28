@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import model_validator
 
 
 class Settings(BaseSettings):
@@ -27,6 +28,15 @@ class Settings(BaseSettings):
     VISION_SERVICE_URL: str = "http://localhost:8001"
     GEMINI_API_KEY: str = ""
     SYNTHETIC_SEED: int = 42
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173"
+
+    @model_validator(mode="after")
+    def validate_production(self):
+        if self.API_ENV.lower() == "production" and (len(self.JWT_SECRET.encode("utf-8")) < 32 or self.JWT_SECRET.lower().startswith("change-me")):
+            raise ValueError("Production requires a unique JWT_SECRET of at least 32 bytes")
+        if "*" in [origin.strip() for origin in self.CORS_ORIGINS.split(",")]:
+            raise ValueError("Wildcard CORS origins are not permitted")
+        return self
 
 
 @lru_cache

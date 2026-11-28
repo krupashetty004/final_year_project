@@ -27,3 +27,7 @@
 - [ ] T7a Expand and evaluate limited multilingual text parser; add actual speech inference and audio tests.
 - [ ] T8a Replace straight-line rider estimate with verified road routing and assignment lifecycle.
 - [ ] T9a Expand read-only proposal graph to authorized, self-correcting five-agent workflow; add persistence and human approval integration.
+
+- [ ] T2a Complete secure auth migration, distributed rate limits, staff permissions and cross-store isolation across all endpoints; tests currently use fake DB.
+- [ ] T8b Integrate multi-stop routing with road network and transactional rider assignment; straight-line OR-Tools route exists.
+- [ ] T9b Integrate merchant proactive graph with authorization, persistent execution history and approval; current graph uses supplied data only.

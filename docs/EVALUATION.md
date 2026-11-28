@@ -13,3 +13,5 @@ Vision: one actual ONNX inference on a CC BY-SA 4.0 shelf image by Alexander Dav
 Shopping: ml/experiments/shopping_snapshot.json records one reproducible synthetic three-item scenario. Cheapest solution 93818 paise versus greedy 95415 and nearest single-store 94700, under hypothetical straight-line delivery charges. This is not a real-world delivery or general recommendation evaluation. OCR and CLIP experiments are smoke tests, not accuracy benchmarks; photo references and licensing details are recorded in IMPLEMENTATION_STATE.md.
 
 Language/delivery/coordinator: nine focused unit tests passed. These validate selected text patterns, rider filtering and a proposal graph, not speech recognition, route accuracy, transactional consistency or real-world task success. No new model metrics have been measured.
+
+Ten focused tests for mocked auth, owner isolation, route planning and read-only merchant intelligence passed. No PostgreSQL, live routing or end-to-end commerce testing has been performed.
