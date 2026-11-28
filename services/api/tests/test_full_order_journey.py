@@ -271,6 +271,27 @@ def test_authenticated_order_journey(monkeypatch):
         assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
         assert sql("SELECT status FROM public.commerce_payments WHERE order_id=:id",id=order4).scalar_one()=='cancelled'
         assert sql("SELECT stage FROM public.delivery_incidents WHERE id=:id",id=paid['resolution_id']).scalar_one()=='cash_return_cancelled'
+        # Advisory batch preview: two prepared orders, common pickup store,
+        # exact capacity and deadlines; no live assignment or stock mutation.
+        monkeypatch.setattr('app.modules.delivery.batch_live.get_settings',lambda: type('LocalSettings',(),{'OSRM_BASE_URL':''})())
+        pair=[]
+        for _ in range(2):
+            p=call('customer','POST','/shopping/proposal',{**loc,'items':[{'product_id':str(product),'quantity_milli':1000,'unit_type':'kg'}],'budget_paise':15000})
+            oid=call('customer','POST','/shopping/sessions/'+p['session_id']+'/approve',{'revision':1})['order_id']
+            call('customer','POST','/commerce/orders/'+oid+'/confirm-delivery-quote',{**loc,'address':'Batch fixture destination','expected_fee_paise':2000})
+            call('owner','POST','/commerce/orders/'+oid+'/stores/'+str(store)+'/prepare')
+            pair.append({'order_id':oid,'verified_load_kg':'1','max_minutes':60})
+        call('delivery_partner','PUT','/commerce/rider/profile',{**loc,'capacity_kg':'10','available':True})
+        preview={'rider_id':str(actors['delivery_partner']),'orders':pair}
+        before=stock()
+        call('customer','POST','/commerce/delivery/batch-preview',preview,403)
+        call('admin','POST','/commerce/delivery/batch-preview',{**preview,'orders':[pair[0],pair[0]]},422)
+        plan=call('admin','POST','/commerce/delivery/batch-preview',preview)
+        assert plan['status']=='feasible' and len(plan['stops'])==4 and plan['distance_type']=='straight_line'
+        assert call('admin','POST','/commerce/delivery/batch-preview',{**preview,'orders':[{**p,'verified_load_kg':'6'} for p in pair]})['status']=='capacity_exceeded'
+        assert stock()==before==(Decimal(2),Decimal(2))
+        for p in pair:
+            assert sql('SELECT status,rider_id FROM public.commerce_deliveries WHERE order_id=:id',id=p['order_id']).one()==('awaiting_assignment',None)
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:

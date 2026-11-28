@@ -10,6 +10,7 @@ from app.models.entities import User
 from app.modules.auth.router import current_user
 from .router import transact
 from . import lifecycle as service
+from app.modules.delivery.batch_live import preview as preview_batch
 
 router=APIRouter(prefix='/commerce',tags=['fulfillment'])
 
@@ -34,6 +35,19 @@ class RiderProfile(Location):
 class Assignment(BaseModel):
     verified_load_kg:Decimal=Field(gt=0,le=100,decimal_places=3,allow_inf_nan=False)
     max_route_minutes:int|None=Field(default=None,ge=1,le=1440,strict=True)
+
+class BatchOrder(BaseModel):
+    order_id:UUID
+    verified_load_kg:Decimal=Field(gt=0,le=100,decimal_places=3,allow_inf_nan=False)
+    max_minutes:int=Field(ge=1,le=1440,strict=True)
+
+class BatchPreview(BaseModel):
+    rider_id:UUID
+    orders:list[BatchOrder]=Field(min_length=2,max_length=2)
+    @model_validator(mode='after')
+    def distinct(self):
+        if self.orders[0].order_id==self.orders[1].order_id:raise ValueError('Two distinct orders required')
+        return self
 
 class CashReport(BaseModel):
     collected_paise:int=Field(gt=0)
@@ -179,6 +193,11 @@ def incidents(user:User=Depends(current_user),db:Session=Depends(get_db)):
     require(user,'admin')
     return [dict(r) for r in service.rows(db,"""SELECT id,order_id,stage,reason,created_at
         FROM public.delivery_incidents ORDER BY created_at DESC LIMIT 100""")]
+
+@router.post('/delivery/batch-preview')
+def batch_preview(payload:BatchPreview,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return transact(db,lambda:preview_batch(db,payload))
 
 @router.get('/delivery/metrics')
 def metrics(user:User=Depends(current_user),db:Session=Depends(get_db)):
