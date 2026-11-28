@@ -114,3 +114,6 @@
 - [x] Verify 0014 isolated migration, approved budget and pricing rule regressions, actual seeded proactive worker and customer Chromium smoke (46141337439).
 - [x] Apply verified 0014 delta and confirm hosted permissions.
 - [ ] Re-run independent four-role browser tests, merchant offline synchronization and reload; diagnose remaining failures. Actual model and OSRM checks remain pending.
+
+- [x] All four real Chromium portal tests and offline IndexedDB reconnect/replay/reload verified (46141649275).
+- [ ] Verify actual pinned local semantic encoder/pgvector CI report; independent multilingual relevance, speech, vision and road-network validation remain outstanding. Hosted seed and Windows startup still require local execution.

@@ -33,3 +33,5 @@ Stage 13 introduces no new AI models. Portal analytics uses recorded sales and e
 Stage 14 research-only trained ridge regressors: one-day demand per unit, pooled log(1+sales) response and simulated ETA. Dependency-free full-batch optimization with train-only scaling and validation-selected L2 penalty; coefficients in stage14_synthetic_benchmark.json. No deployment or artifact promotion. Existing model registry and real evaluation requirements unchanged.
 
 Stage 15 does not alter AI model artifacts or accuracy evidence.
+
+Stage 17 part 7: selected sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 revision e8f8c211226b894fcb81acc59f3b34ba3efd5f42 (Apache-2.0 per upstream model metadata, https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2). CPU-only smoke workflow explicitly acquires safe weights; no hosted model or trained checkpoint. English/Hindi listed, Kannada/Telugu not explicitly listed; exploratory fixture queries only. Model execution and metrics pending.

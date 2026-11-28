@@ -43,3 +43,5 @@
 - Stage 17 part 4: terminal replanning invalidates stale approval; expiry releases remain outside conflict savepoint. Browser smoke uses disposable seeded DB and in-memory randomized passwords, no hosted writes. No credit for unexecuted CI.
 
 - Approved shopping budget is durable order data, not a transient proposal snapshot. Final delivery tariff cannot exceed it. Competitive pricing uses only recent verified nearby exact-SKU observations with matching synthetic provenance; no personalized price or causal elasticity claim.
+
+- Stage 17 part 7: public model download is explicit only in isolated CI or local operator command, using safe files and pinned revision, no API auto-download or network inference. Actual model evaluation is a small synthetic fixture; no scores claimed before run.

@@ -21,3 +21,5 @@ Next verify new CI. Fix actual failures. Do not claim real model results from te
 Stage 17 part 5: budget and nearby competitor pricing code added; validation and hosted 0014 upgrade pending. Signed grammar and stale-price recovery checks passed. Browser runner compatibility corrected; actual Chromium and worker validation remain pending.
 
 Stage 17 part 6: budget and competitor rule tests, seeded proactive worker and customer Chromium passed. Hosted 0014 migration verified. Remaining role/browser/offline and real model evidence pending; selector correction awaits CI.
+
+Stage 17 part 7: real browser role and offline synchronization gate passed. New actual CPU semantic model/pgvector fixture CI pending; remaining independent data/model evaluations, Windows setup/seed, road routing, and advanced functionality still open.
