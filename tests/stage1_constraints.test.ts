@@ -145,3 +145,21 @@ describe('Stage 1 API Endpoints & Business Rule Validation', () => {
     }
   });
 });
+
+
+import {languages,translate} from '../src/lib/portalTranslations.ts';
+describe('Live portal translations', () => {
+  it('covers account, cash reconciliation and dispatch labels across all four languages', () => {
+    const keys=["Review command","Batch code","Cost per unit (rupees)","Expiry date (if applicable)","Cash actually collected (rupees)","Two-order batch dispatch","Rider","Completed COD refunds","Operator-verified parcel weight (kg)","Optional maximum estimated route minutes (1–1440)","Get confirmed fee","Interpret voice command","Register and sign in","Already registered? Sign in","Checking session…","Merchant, rider and admin accounts are provisioned by an administrator. Public signup creates a customer account only.","Legacy preview","Live PostgreSQL workspace","Interface language","Workspace navigation"];
+    for (const key of keys) {
+      assert.equal(translate(key, 'en'), key);
+      for (const lang of languages.slice(1)) {
+        const value=translate(key, lang);
+        assert.ok(value.trim() && value!==key, 'Missing '+lang+' translation: '+key);
+      }
+    }
+  });
+  it('preserves unknown server messages instead of inventing translations', () => {
+    for (const lang of languages) assert.equal(translate('unrecognized server status',lang),'unrecognized server status');
+  });
+});
