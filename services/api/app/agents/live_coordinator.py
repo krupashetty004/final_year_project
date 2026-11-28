@@ -50,7 +50,7 @@ class State(TypedDict,total=False):
     tool_calls:list[dict[str,Any]]
     intent_draft:dict[str,Any]
 
-def build_live_graph(db,customer_id,request):
+def build_live_graph(db,customer_id,request,*,allow_refresh=True):
     # Data is kept inside the request-scoped closure, not in a shared agent cache.
     selected_offers=[]; facts={}
     def language(s):
@@ -144,7 +144,7 @@ def build_live_graph(db,customer_id,request):
 
     def after_pricing(s):
         if s['status']=='basket_ready':return 'delivery'
-        if not s.get('refresh_count') and s.get('basket',{}).get('status') in ('unavailable','infeasible','solver_timeout'):
+        if allow_refresh and not s.get('refresh_count') and s.get('basket',{}).get('status') in ('unavailable','infeasible','solver_timeout'):
             return 'refresh'
         return 'stop'
 

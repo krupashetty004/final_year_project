@@ -161,6 +161,17 @@ def test_authenticated_order_journey(monkeypatch):
         assert stock()==(Decimal(2),Decimal(0))
         assert sql('SELECT available_qty,reserved_qty FROM public.store_inventory WHERE id=:id',id=inv2).one()==(Decimal(4),Decimal(0))
         assert sql('SELECT sum(total_revenue_paise) FROM public.sales WHERE store_id=:id',id=store2).scalar_one()==8000
+        # Exact earliest-expiry advice and cost exposure on known quantities.
+        sql("UPDATE public.stock_batches SET expiry_date=(now() AT TIME ZONE 'Asia/Kolkata')::date+1 WHERE id=:id",id=batch)
+        db.commit()
+        advice=call('owner','GET','/intelligence/stores/'+str(store)+'/summary')['advisor']
+        assert advice['listings']==1 and advice['consistent_listings']==1
+        assert advice['expiry_risk_listings']==1 and int(advice['expiry_cost_paise'])==12000
+        action=advice['actions'][0]
+        assert action['id']==str(inv) and action['priority']==3
+        assert action['next_expiry']==sql("SELECT ((now() AT TIME ZONE 'Asia/Kolkata')::date+1)::text").scalar_one()
+        call('owner2','GET','/intelligence/stores/'+str(store)+'/summary',status=404)
+        assert stock()==(Decimal(2),Decimal(0))
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:

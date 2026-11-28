@@ -34,7 +34,7 @@ SQL="""WITH batch AS (
  (i.available_qty=COALESCE(t.on_hand,0) AND i.reserved_qty=COALESCE(t.reserved,0)
  AND NOT COALESCE(t.overreserved,false)) AS consistent,
  COALESCE(t.expired_cost,0) AS expired_cost,COALESCE(t.expiry_cost,0) AS expiry_cost,
- COALESCE(t.expired_qty,0) AS expired_qty,COALESCE(t.expiry_qty,0) AS expiry_qty
+ COALESCE(t.expired_qty,0) AS expired_qty,COALESCE(t.expiry_qty,0) AS expiry_qty,t.next_expiry
  FROM public.store_inventory i JOIN public.products p ON p.id=i.product_id
  LEFT JOIN totals t ON t.store_inventory_id=i.id WHERE i.store_id=:store
 ), ranked AS (
@@ -49,7 +49,7 @@ SELECT count(*) AS listings,count(*) FILTER(WHERE consistent) AS consistent_list
  count(*) FILTER(WHERE is_listed AND (free<=0 OR free<reorder_point_qty)) AS low_stock_listings,
  round(COALESCE(sum(expired_cost),0)) AS expired_cost_paise,
  round(COALESCE(sum(expiry_cost),0)) AS expiry_cost_paise,
- COALESCE((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.priority,x.id)
+ COALESCE((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.priority,x.next_expiry ASC NULLS LAST,x.expired_cost_paise+x.expiry_cost_paise DESC,x.id)
  FROM (SELECT id,name,unit_type,free,expired_qty,expiry_qty,round(expired_cost) AS expired_cost_paise,
  round(expiry_cost) AS expiry_cost_paise,next_expiry,priority FROM ranked WHERE priority<5
  ORDER BY priority,next_expiry ASC NULLS LAST,expired_cost+expiry_cost DESC,id LIMIT 20) x),'[]'::jsonb) AS actions

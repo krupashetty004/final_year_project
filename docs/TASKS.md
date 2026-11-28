@@ -132,3 +132,6 @@
 
 - [x] Verify merchant business advisor against seeded disposable PostgreSQL (46142961610).
 - [ ] Verify offline catalogue and collaborative two-owner fulfillment journey plus earliest expiry priority; no cold-start or real stock claim.
+
+- [x] Two independently owned stores complete authenticated multi-store journey (46143229413).
+- [ ] Verify corrected advisor SQL, exact expiry regression, offline catalogue browser and controlled research report. Independent model accuracy and local deployment remain pending.

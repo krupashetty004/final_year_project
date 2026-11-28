@@ -19,7 +19,7 @@ If existing Python venv is elsewhere, pass -ApiVenv with its full path each time
 
 ## 2. Database
 
-Hosted project has now been upgraded and verified at 0013_security_sessions; application data is still empty. Run Check first. For this hosted target skip Upgrade when head is confirmed. Stop API/worker and take an appropriate backup before upgrading. Check output identifies target and counts without printing credentials. Canonical upgrade is:
+Hosted project has now been upgraded and verified at 0014_order_budget; application data is still empty. Run Check first. For this hosted target skip Upgrade when head is confirmed. Stop API/worker and take an appropriate backup before upgrading. Check output identifies target and counts without printing credentials. Canonical upgrade is:
     .\scripts\windows\retail.ps1 -Action Upgrade
 
 Explicit confirmation is required. Hosted upgrade only accepts the reviewed project, TLS, base revision and empty core tables; unexpected targets or counts stop. Never stamp or manually recreate tables. Once head is reached:
@@ -81,3 +81,5 @@ Hosted status: Actions run 46140607124 on 6ebfa9c: 107 backend tests passed in 6
 **Stage 17 part 6:** hosted migration 0014_order_budget is verified and applied. Run Check to confirm head, then Seed with private passwords, followed by Api and Web. Browser smoke for merchant, rider and admin remains pending.
 
 Actions run 46141337439 on 0153e4c: frontend frozen install, TypeScript, build, five tests passed; isolated migration to 0014 and 114 backend tests passed (6.53s, two warnings), including final delivery budget enforcement and competitor pricing rule. Chromium installed; actual seeded import and four API logins passed; proactive worker checked five listings, zero failures/partials, unchanged stock/price/version snapshot; real customer browser role (mobile viewport, Kannada, catalogue, logout) passed. Merchant browser timed out locating the Your store dropdown; rider/admin browser and IndexedDB checks did not execute. Explicit translated accessible label, robust option readiness and independent role failure collection now committed, awaiting CI. Applied only the CI-verified canonical 0013→0014 SQL delta through Supabase migration transport with empty-target/revision/security guards on 2026-11-28. Direct hosted verification: 0014_order_budget, approved_budget_paise bigint exists, 46/46 application relations RLS, zero Data API role grants, zero users/orders. Hosted seed not applied. Existing extension advisories remain.
+
+Stage 17 part 13: hosted migration head remains 0014; latest full application green run 46142961610 predates offline catalogue/expiry changes. Wait for corrected CI before final local demonstration. Hosted seed/private passwords and actual Windows runtime are still pending.
