@@ -1,0 +1,108 @@
+{
+  "scope": "Six held-out viewer test images, class-agnostic shelf localization, confidence cutoff .25; AP is truncated pilot AP, not official benchmark mAP. Third-party test overlap not independently audited. No Indian SKU identity or field accuracy, no model promotion.",
+  "provenance": {
+    "dataset": "finedet/sku110k",
+    "hub_revision_at_acquisition": "7ea75d4356712a28d86d8000598d68467ebb1b9b",
+    "viewer_export_revision_pinned": false,
+    "source_split": "test",
+    "model": "chistopat/sku110k-yolo11-object-detector",
+    "model_revision": "ee1b8ac34eb3b68969ffa8165e50c43457fe4e35",
+    "model_sha256": "5810269bf9687ca93b0d4e1bc91cb83ac4311cd48d91c4f6091777721ba083c5",
+    "generic_url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt",
+    "generic_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+    "license": "Academic/non-commercial research only; https://github.com/eg4000/SKU110K_CVPR19#dataset"
+  },
+  "samples": [
+    {
+      "row_idx": 17,
+      "sha256": "78851d8e13f06c1a3c64ea8d3f78a044a792b1a97c5fa42c60806daa32ae491c",
+      "annotation_sha256": "fa03a9f89b1575d2b61d62a6f5dab85ca1cb547aa9be614b2b5609f15dbfe2bb",
+      "width": 2448,
+      "height": 3264,
+      "ground_truth_count": 144
+    },
+    {
+      "row_idx": 281,
+      "sha256": "ec9f010acaa4869cc56f97ed28e769e241c9ea13794cf49b99a020ee12740356",
+      "annotation_sha256": "c51d6f9eae6976236d79c4df635c36bda5619bd794620ff6b6007248bb60ea7a",
+      "width": 2448,
+      "height": 3264,
+      "ground_truth_count": 140
+    },
+    {
+      "row_idx": 607,
+      "sha256": "8601f67b4250b72c57d711a2b6be1ffda018fade09b98148c09f49a421f27608",
+      "annotation_sha256": "0632c3c88b9f88a4a0e3865466fee56e7b8d19a190a1dd87d3794fcd1f47711e",
+      "width": 2448,
+      "height": 3264,
+      "ground_truth_count": 98
+    },
+    {
+      "row_idx": 1031,
+      "sha256": "d11369d952bff888fc5e4e227ae44d4a7193f5e792af7ef8424902df4a75fdfc",
+      "annotation_sha256": "a6487607ba8f1329d85900ea2e891ecf02bd3abe8191976b5c76939da5dc0a17",
+      "width": 2560,
+      "height": 1920,
+      "ground_truth_count": 36
+    },
+    {
+      "row_idx": 1741,
+      "sha256": "d54b19c45b2cfb1cd8da2acc2ab3edc9b0b98fc79d6af51c4bafbb9c9f5fbb57",
+      "annotation_sha256": "2ffec2122709b6dab3206a6c0ea55f59dc4b2da41e196e7d9f4cc5a34a910ee4",
+      "width": 4160,
+      "height": 2336,
+      "ground_truth_count": 126
+    },
+    {
+      "row_idx": 2593,
+      "sha256": "3f0c7c16b8b1d3a344f61d169067ed6078682f248e8cd6050f58a596d1d493d9",
+      "annotation_sha256": "d6ed17e1ffb8c57a58a3564030300e65fc4c6688482ba1f856d0e750e4bbca4c",
+      "width": 2448,
+      "height": 3264,
+      "ground_truth_count": 117
+    }
+  ],
+  "metrics": {
+    "existing_generic_50": {
+      "tp": 44,
+      "fp": 17,
+      "fn": 617,
+      "precision": 0.7213114754098361,
+      "recall": 0.06656580937972768,
+      "ap101": 0.057851549860868434,
+      "mean_ap101_50_95": 0.03375426274028487,
+      "visible_count_mae": 100,
+      "predictions": 61,
+      "mean_seconds": 0.0883492113333304
+    },
+    "research_shelf_50": {
+      "tp": 252,
+      "fp": 21,
+      "fn": 409,
+      "precision": 0.9230769230769231,
+      "recall": 0.3812405446293495,
+      "ap101": 0.3845688761958685,
+      "mean_ap101_50_95": 0.25533061363017445,
+      "visible_count_mae": 64.66666666666667,
+      "predictions": 273,
+      "mean_seconds": 0.06196678299999784
+    },
+    "research_shelf_300": {
+      "tp": 521,
+      "fp": 213,
+      "fn": 140,
+      "precision": 0.7098092643051771,
+      "recall": 0.7881996974281392,
+      "ap101": 0.7543350290662346,
+      "mean_ap101_50_95": 0.4442730585710743,
+      "visible_count_mae": 22.833333333333332,
+      "predictions": 734,
+      "mean_seconds": 0.05206485516666722
+    }
+  },
+  "verification": {
+    "github_actions_run": 46166221014,
+    "commit": "9c749d32f83ab10c85d0728ca26284692b3c7a4e",
+    "metric_tests_passed": 5
+  }
+}

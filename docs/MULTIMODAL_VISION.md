@@ -11,3 +11,7 @@ Live PostgreSQL catalogue matching considers exact barcodes, Unicode alias token
 The live portal displays normalized boxes, OCR, barcode and evidence scores. No automatic inventory count, sale or stock adjustment. Generic detector can miss products; use smaller shelf photographs or manual stock controls. Stage 7 adds reviewed detections, correction queue and reference management. Do not claim completed recognition evaluation until independent photos and actual model runs exist.
 
 Tests: from services/api run python -m pytest tests/test_live_vision.py; from services/vision run python -m pytest tests/test_pipeline.py. Test real shelf and independently photographed labeled SKU reference data separately. Hosted database untouched; no runtime tests executed in connector session.
+
+## Bounded research comparison (not deployed)
+
+Run `python verify_public_shelf.py --work-dir <new-directory>` from services/vision with the dependencies in `.github/workflows/public-shelf-pilot.yml`. Academic/noncommercial SKU-110K test-viewer subset, source and model hash verification; no automatic model promotion. Actual six-image results are in `ml/experiments/public_shelf_detection_pilot.json`. The stronger model is one-class localization, not SKU identity. Review all crops and independently verify inventory; live cap remains eight reviewed crops. No source image or checkpoint is checked into Git.

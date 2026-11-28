@@ -214,3 +214,7 @@
 - [x] Four-role seeded browser integration and core CI restored (46163604257); 420 backend and eight frontend tests.
 - [x] Supporting portal localization lint/build and nine frontend tests (141043835378).
 - [ ] Public annotated shelf detector pilot inference, current full core workflow, operator-local healthy startup/seed, native-speaker/field review and managed extension security.
+
+- [x] Actual public annotated shelf detection pilot; five metric tests and paired real model inference (46166221014).
+- [x] Current real speech and OCR smoke (46166220849).
+- [ ] Independent local SKU identity/field validation, native-language review, actual measured ETA and user-machine hosted acceptance; managed extension advisories remain open.
