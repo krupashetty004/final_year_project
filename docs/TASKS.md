@@ -141,3 +141,6 @@
 
 - [x] Execute chronological recommendation and paired pricing simulation (46144372913).
 - [ ] Verify fresh Compose container startup, proxy logins, seed and Windows parser. Windows runtime and independent accuracy remain pending.
+
+- [x] Verify prior application, speech/OCR and Windows parser (46144672905, 46144673066, 46144673040).
+- [ ] Verify corrected Compose build/runtime role, numerical grammar, regional alias and dispatch comparisons. Hosted and actual Windows runtime remain unchanged.

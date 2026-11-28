@@ -59,3 +59,5 @@
 - Policy research is offline only: chronological frozen synthetic sales ranking and paired synthetic pricing simulation; no deployment or causal claims. Preserve all safety bounds and compare policies even if learned performance is worse.
 
 - Separate local Docker database, no hosted connection, no automatic migration of unexpected existing revisions, new PG17 volume and explicit seed. Legacy routes disabled only for Docker build. No live model promotion based on synthetic policy outcomes.
+
+- Docker API/worker use separate non-superuser role with server-side ownership checks and BYPASSRLS. No hosted role alteration. Regional alias ablation compares actual parser against restricted English lexicon on authored text; dispatch comparison uses same solver/candidates and explicitly labelled straight-line fallback.
