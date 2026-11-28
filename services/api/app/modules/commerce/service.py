@@ -77,6 +77,9 @@ def cancel(db:Session,customer_id:uuid.UUID,order_id:uuid.UUID):
         delivery=db.execute(text("SELECT rider_id FROM public.commerce_deliveries WHERE order_id=:id FOR UPDATE"),{'id':order_id}).mappings().one_or_none()
         db.execute(text("UPDATE public.commerce_deliveries SET status='cancelled',updated_at=now() WHERE order_id=:id"),{'id':order_id})
         db.execute(text("UPDATE public.commerce_payments SET status='cancelled' WHERE order_id=:id"),{'id':order_id})
+        if db.execute(text("SELECT to_regclass('public.delivery_assignment_history')")).scalar_one() is not None:
+            db.execute(text("""UPDATE public.delivery_assignment_history SET status='cancelled',ended_at=now(),
+                release_reason='Customer cancellation' WHERE order_id=:id AND status IN ('assigned','accepted')"""),{'id':order_id})
         from .lifecycle import notify
         notify(db,customer_id,order_id,'cancelled')
         if delivery and delivery['rider_id']: notify(db,delivery['rider_id'],order_id,'cancelled')

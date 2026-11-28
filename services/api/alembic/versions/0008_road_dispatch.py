@@ -10,7 +10,7 @@ def upgrade():
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
       order_id uuid NOT NULL REFERENCES public.commerce_deliveries(order_id),
       rider_id uuid NOT NULL REFERENCES public.commerce_riders(user_id),
-      status varchar(24) NOT NULL CHECK(status IN ('assigned','accepted','declined','released','arrived','delivered')),
+      status varchar(24) NOT NULL CHECK(status IN ('assigned','accepted','declined','released','arrived','delivered','cancelled')),
       route jsonb NOT NULL, assigned_at timestamptz NOT NULL DEFAULT now(),
       accepted_at timestamptz, arrived_at timestamptz, ended_at timestamptz,
       release_reason text)""")
