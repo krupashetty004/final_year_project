@@ -18,3 +18,6 @@
 Core academic commerce and AI orchestration are implemented and verified in isolated CI. Local Windows startup/private hosted seed cannot be certified remotely. All cash reconciliation is operator attestation only, no payment gateway. Missing parcels or unknown physical custody remain manual by design; no invented stock. Independent local retail speech, handwritten shopping lists, shelf SKU labels and observed delivery times remain necessary for real-world accuracy. Public benchmarks are limited; actual price elasticity remains unidentifiable from the synthetic sales history. Full native localization and extension security review remain outstanding. Optional RL/digital twin/federated experiments are not core release gates. No production readiness claim.
 
 Current weighted engineering estimate: **99.15%**. This is not test coverage, model accuracy or an independently certified completion percentage.
+
+## Verified visual pilot results
+Run 46162117783: IAM handwriting 32 English lines, WER 90.12%, CER 53.30%; grocery 16 held-out whole images in eight classes, top-1 81.25%, top-5 100%, unknown rejection 10/16. Review remains mandatory. These are not field retail accuracy. Original regional road acquisition failed HTTP 502; archived-road pilot is a separate experiment. Exact reports: ml/experiments/public_visual_pilots.json.
