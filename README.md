@@ -1,61 +1,29 @@
-# AI Powered Retail Connect (Objectives O1 & O2)
+# AI Powered Retail Connect
 
-Agentic AI-Powered Hyperlocal Commerce Platform connecting customers with verified Kirana stores.
+Agentic AI-powered hyperlocal commerce platform connecting customers with verified Kirana stores, including inventory forecasting and vision, constrained pricing, customer shopping, multilingual assistance and delivery allocation.
 
-> **Current Phase:** Stage 1 — Project Foundation (Frontend PWA, Express + SQLite Local Preview Runtime, FastAPI + SQLAlchemy 2 + Alembic Backend, Vision Service Boundary, 18-Table PostgreSQL/Supabase Schema, Deterministic Synthetic Seeder `SEED=42`).
+**Authoritative runtime:** React/TypeScript Vite PWA, FastAPI, PostgreSQL/Supabase, LangGraph and OR-Tools. The original Express/SQLite preview remains isolated. Start with [Windows deployment and demonstration guide](docs/FINAL_DEMO.md). The last verified core CI run (46140061958) passed 107 backend and 5 frontend tests on disposable PostgreSQL through revision 0013. Hosted database upgrade and demo seed, local browser/device and optional model validation require separate evidence.
 
-## Architecture Overview
+- [Enhanced project specification](docs/PROJECT_SPEC.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Progress and remaining gaps](docs/PROGRESS.md)
+- [Implementation state](docs/IMPLEMENTATION_STATE.md)
+- [Research evaluation](docs/EVALUATION.md)
+- [Security hardening](docs/SECURITY_HARDENING.md)
 
-- **Frontend PWA (`src/`, `apps/web/`)**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Recharts, `react-i18next` (`en`, `hi`, `kn`), and `vite-plugin-pwa`.
-- **Integrated Preview Server (`server.ts`)**: Express + Node 22 `node:sqlite` + Vite middleware on port `3000`, plus server-side `@google/genai` (`gemini-4-hydrogen`) with deterministic fallback.
-- **Python Backend (`services/api/`)**: FastAPI, Pydantic v2, SQLAlchemy 2, Alembic migrations targeting Supabase PostgreSQL (`pgvector`, `pg_trgm`, `PostGIS`).
-- **Computer Vision Service (`services/vision/`)**: Separate FastAPI boundary reserved for RT-DETR, YOLO11 baseline, DINOv2/CLIP embeddings, and EasyOCR (Stage 3).
-- **ML Workspace (`ml/`)**: Reserved for demand forecasting (Seasonal Naive, Moving Average, Croston/TSB, LightGBM) and Smart Pricing (elasticity, expiry markdown, competition, stock pressure) in Stages 4–5.
+## Quick start (Windows, from repository root)
 
-## Windows PowerShell Commands
-
-### Option A: Integrated Full-Stack Runtime (Node 22+ & Python 3.10+)
 ```powershell
-Copy-Item .env.example .env
-npm install
-python database\seed\generate_synthetic_data.py
-npm run dev
+.\scripts\windows\retail.ps1 -Action Setup
+.\scripts\windows\retail.ps1 -Action Check
 ```
-Open: `http://localhost:3000`
 
-### Option B: Docker Compose (PostgreSQL pgvector + FastAPI + Vision + Web)
+Preserve existing private services/api/.env or create it from services/api/env.local.example. Follow the explicit migration and one-time seed steps in FINAL_DEMO.md. In separate terminals use -Action Api and -Action Web, then open http://127.0.0.1:5173. Optional local models and worker are separate. No paid services required by the core demo. Do not expose loopback services publicly.
+
+## Validation
+
 ```powershell
-Copy-Item .env.example .env
-docker compose up --build -d
-docker compose exec api alembic upgrade head
-```
-- Frontend: `http://localhost:3000`
-- FastAPI Backend: `http://localhost:8000/docs`
-- Vision Service: `http://localhost:8001/docs`
-
-### Option C: Local Python FastAPI & Vision Virtual Environments (Windows PowerShell)
-```powershell
-python -m venv .venv-api
-.\.venv-api\Scripts\Activate.ps1
-pip install -r services\api\requirements.txt
-cd services\api
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+.\scripts\windows\retail.ps1 -Action Validate
 ```
 
-## Linux / macOS Commands
-
-```bash
-cp .env.example .env
-npm install
-python3 database/seed/generate_synthetic_data.py
-npm run dev
-```
-
-## Verification & Tests
-
-```bash
-npm run lint
-npm run build
-npm test
-```
+GitHub Actions runs full isolated PostgreSQL integration tests, including the authenticated order journey. Never point integration tests at the hosted database. No real-world AI accuracy or production readiness is claimed.

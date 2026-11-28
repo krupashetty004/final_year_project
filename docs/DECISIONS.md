@@ -35,3 +35,5 @@
 - Stage 15 uses application-owned session records, not Supabase Auth identity; deny browser-role database grants and keep authorization in FastAPI. No blanket schema/extension mutation. JWTs issued before 0013 require re-login. Per-account fixed hourly HMAC bucket and per-process IP limiter are initial limits; not distributed IP protection. Auth maintenance explicit, no raw secrets/inputs in security logs. Production requires trusted reverse proxy with access logs disabled/redacted and TLS.
 
 - Stage 16 CI uses disposable loopback retail_connect_test only, no hosted credentials or DDL; public repository standard Linux runner. Store pickup limit aligned between basket and checkout. Keep progress unchanged until executed checks support an increase.
+
+- Stage 17 keeps Alembic as sole schema authority; CI renders 0003:head offline SQL and applies it to an isolated database to verify the exact upgrade. No hosted migration attempted before verification. Windows script never replaces private env, installs optional model weights, resets database or exposes services beyond loopback. Seed passwords generated only in disposable CI; hosted passwords entered privately.

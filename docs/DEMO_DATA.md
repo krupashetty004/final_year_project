@@ -17,3 +17,5 @@ The importer uses one transaction, verifies exact row counts and inventory/batch
 Merchant inventory now supports receiving physical batches and recording offline sales. Confirm the actual quantity and batch details. The service locks stock, rejects stale versions, consumes only unexpired and unreserved batches in FEFO order, records sales, and stores operation IDs for retry deduplication. It does not yet support arbitrary correction, product creation, returns or offline IndexedDB synchronization. See /docs for API contracts.
 
 No import has been executed through the connector; run the dry run and integration tests before relying on it.
+
+Stage 17: use guarded Windows -Action Seed -Rebase after verified head. CI now checks actual tracked SQLite import, stock reconciliation, all four role logins and duplicate import refusal in a separate disposable database. Results pending; no hosted import yet.

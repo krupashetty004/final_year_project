@@ -9,3 +9,5 @@ Extensions: vector, pg_trgm and PostGIS are in public; pgcrypto and uuid-ossp ar
 Storage buckets, all privileges, detailed constraint/default drift and authentication users have not been exhaustively inspected. Revision 0003 adds commerce orders, order items and batch reservations. Payment completion, rider assignment and complete commerce tables remain absent. No synthetic data has been seeded into the hosted database.
 
 Revision 0003_commerce_core created three new commerce tables with RLS enabled and public/anon/authenticated access revoked; existing application RLS was not changed. Privileged-role and advisor concerns above remain outstanding.
+
+2026-11-28 Stage 17 recheck: hosted Alembic remains 0003_commerce_core; users, stores, products, sales and commerce_orders counts all zero. Canonical 0003→head upgrade SQL and seed verification added to CI; no hosted mutation yet. See FINAL_DEMO.md.

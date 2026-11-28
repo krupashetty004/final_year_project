@@ -1,0 +1,31 @@
+"""CI-only import of actual tracked SQLite snapshot and login smoke. Never hosted."""
+from secrets import token_urlsafe
+from sqlalchemy import text
+from app.database.session import engine
+from app.demo_seed import ROOT,DEMO_ROLES,read_snapshot,prepare,import_snapshot
+from app.core.security import hash_password
+from app.main import app
+from fastapi.testclient import TestClient
+
+def main():
+    assert engine.url.host in ('localhost','127.0.0.1','::1') and engine.url.database=='retail_connect_seed_test'
+    data=read_snapshot(ROOT/'database'/'retail_connect.sqlite')
+    passwords={role:token_urlsafe(24) for role in DEMO_ROLES}
+    _,store,shift=prepare(data,{role:hash_password(pw) for role,pw in passwords.items()},True)
+    import_snapshot(engine,data,shift)
+    with engine.connect() as c:
+        assert c.execute(text('SELECT count(*) FROM public.users WHERE is_active')).scalar_one()==4
+        assert c.execute(text('SELECT count(*) FROM public.store_inventory WHERE reserved_qty<>0')).scalar_one()==0
+    client=TestClient(app)
+    for role,pw in passwords.items():
+        r=client.post('/api/v1/auth/login',json={'email':'demo-'+role+'@example.invalid','password':pw})
+        assert r.status_code==200, 'Demo login failed: '+role
+        me=client.get('/api/v1/auth/me',headers={'Authorization':'Bearer '+r.json()['access_token']})
+        assert me.status_code==200 and me.json()['role']==role
+    try:import_snapshot(engine,data,shift)
+    except ValueError:pass
+    else:raise AssertionError('Second import must fail')
+    print('Verified synthetic import, stock conservation, four role logins, repeat import rejection.')
+    print('Imported counts:',{k:len(v) for k,v in data.items()})
+    print('Demo store:',store['name'])
+if __name__=='__main__':main()

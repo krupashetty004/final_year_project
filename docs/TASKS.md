@@ -95,3 +95,7 @@
 
 - [x] Stage 16 latest CI: full authenticated order journey, stock/household integration and pickup-lock change passed on disposable PostgreSQL (run 46140061958).
 - [ ] Stage 17 validate deployment instructions and local bootstrap, canonical hosted migration strategy, seed, actual browser and optional model setup/evaluation. Retain open scope gaps and avoid unverified completion claims.
+
+- [x] Stage 17 prepare Windows setup/start/check scripts, reviewed upgrade and seed procedure, current README and final demo guide.
+- [ ] Verify new CI upgrade SQL and actual snapshot import/login results; only then consider hosted canonical upgrade. Confirm hosted head and permissions afterward. Seed via private locally entered passwords; never commit passwords.
+- [ ] Run Windows smoke, browser and optional model/OSRM setup, confirm all remaining acceptance criteria.
