@@ -1,0 +1,58 @@
+name: Validate local container deployment
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - 'docker-compose.yml'
+      - '.dockerignore'
+      - '**/Dockerfile'
+      - 'apps/web/nginx.conf'
+      - '.github/workflows/docker-smoke.yml'
+      - 'services/api/app/docker_migrate.py'
+      - 'services/api/app/verify_docker.py'
+      - 'services/api/app/main.py'
+      - 'src/App.tsx'
+      - 'scripts/windows/**'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: retail-container-ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create ephemeral local secrets
+        run: |
+          echo "RETAIL_DOCKER_DB_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          echo "RETAIL_DOCKER_JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Build local-only images and start fresh PostgreSQL, API and web
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait
+          curl -fsS http://127.0.0.1:3000/ready
+          curl -fsS http://127.0.0.1:3000/ | grep -q 'AI Powered Retail Connect'
+          curl -fsS http://127.0.0.1:3000/live | grep -q 'AI Powered Retail Connect'
+      - name: Verify actual seed and HTTP proxy
+        run: docker compose run --rm --no-deps -e RETAIL_DISPOSABLE_COMPOSE_CI=1 -v "$PWD/database/retail_connect.sqlite:/fixture/retail_connect.sqlite:ro" api python -m app.verify_docker
+      - name: Verify idempotent migration and private ports
+        run: |
+          docker compose run --rm --no-deps migrate
+          test -z "$(docker compose port postgres 5432 2>/dev/null || true)"
+          test -z "$(docker compose port api 8000 2>/dev/null || true)"
+      - if: always()
+        run: docker compose down -v --remove-orphans
+  windows-script:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Windows PowerShell script syntax
+        shell: pwsh
+        run: |
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'scripts/windows/retail.ps1').Path,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List; throw 'Invalid PowerShell syntax' }
+          Write-Host 'Windows PowerShell parser passed (not full local startup).'

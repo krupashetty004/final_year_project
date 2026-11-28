@@ -31,6 +31,8 @@ const queryClient = new QueryClient({
 });
 
 export default function App() {
+  const liveOnly=import.meta.env.VITE_LIVE_ONLY==='true';
+  if(liveOnly)return <QueryClientProvider client={queryClient}><BrowserRouter><Routes><Route path="/" element={<LivePortal/>}/><Route path="/live" element={<LivePortal/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></BrowserRouter></QueryClientProvider>;
   return (
     <QueryClientProvider client={queryClient}>
         <BrowserRouter>

@@ -35,7 +35,7 @@ app = FastAPI(
     redoc_url=None if settings.API_ENV.lower()=="production" else "/redoc",
     openapi_url=None if settings.API_ENV.lower()=="production" else "/openapi.json",
     version="0.1.0",
-    description="Modular Monolith API for Objectives O1 (Inventory Agent) and O2 (Smart Pricing Agent).",
+    description="Live retail commerce and specialized multi-agent API.",
 )
 
 app.add_middleware(
@@ -86,7 +86,18 @@ def health_check(db: Session = Depends(get_db)) -> HealthResponse:
     return HealthResponse(
         status="ok" if db_ok else "degraded",
         service="retail-connect-api",
-        stage="stage-1-foundation",
+        stage="live-agent-platform",
         database_connected=db_ok,
         timestamp_utc=datetime.now(timezone.utc),
     )
+
+
+@app.get("/ready", tags=["system"])
+def readiness(db: Session = Depends(get_db)):
+    from app.deploy import HEAD
+    try:
+        current=db.execute(text("SELECT version_num FROM public.alembic_version")).scalar_one()
+        if current==HEAD:return {"status":"ready","schema_revision":HEAD}
+    except Exception:
+        pass
+    return JSONResponse({"status":"not_ready"},status_code=503)

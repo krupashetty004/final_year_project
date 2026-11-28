@@ -85,3 +85,5 @@ Actions run 46141337439 on 0153e4c: frontend frozen install, TypeScript, build, 
 Stage 17 part 13: hosted migration head remains 0014; latest full application green run 46142961610 predates offline catalogue/expiry changes. Wait for corrected CI before final local demonstration. Hosted seed/private passwords and actual Windows runtime are still pending.
 
 Current acceptance matrix: docs/ACCEPTANCE_MATRIX.md. Hosted head 0014, private seed and Windows startup pending. Docker deployment must be repaired and verified separately.
+
+Optional separate local Docker path: docs/DOCKER_DEMO.md. Fresh Compose CI is pending; do not confuse Docker data with hosted Supabase.

@@ -138,3 +138,6 @@
 
 - [x] Corrected advisor and offline catalogue verified; controlled agent/fusion comparison executed (46143489546).
 - [ ] Verify chronological recommendation and simulated pricing report; repair and execute reproducible Docker deployment; remaining independent evidence and Windows hosted seed/startup pending.
+
+- [x] Execute chronological recommendation and paired pricing simulation (46144372913).
+- [ ] Verify fresh Compose container startup, proxy logins, seed and Windows parser. Windows runtime and independent accuracy remain pending.
