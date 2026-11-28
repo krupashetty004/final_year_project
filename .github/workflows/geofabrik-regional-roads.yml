@@ -1,0 +1,99 @@
+name: Evaluate regional road extract from Geofabrik
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths: ['.github/workflows/geofabrik-regional-roads.yml']
+permissions:
+  contents: read
+concurrency:
+  group: geofabrik-regional-roads
+  cancel-in-progress: true
+jobs:
+  regional-road:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OSRM_IMAGE: ghcr.io/project-osrm/osrm-backend:v5.27.1
+      SOURCE_URL: https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Acquire licensed extract and clip Bengaluru graph
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y osmium-tool
+          d="$RUNNER_TEMP/geofabrik-roads"
+          mkdir -p "$d"
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 420 --max-filesize 850000000 "$SOURCE_URL" -o "$d/southern-zone-latest.osm.pbf"
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 60 "$SOURCE_URL.md5" -o "$d/source.md5"
+          expected="$(awk 'NR == 1 {print $1}' "$d/source.md5")"
+          [[ "$expected" =~ ^[0-9a-fA-F]{32}$ ]]
+          printf '%s  %s\n' "$expected" "$d/southern-zone-latest.osm.pbf" | md5sum --check --status
+          sha256sum "$d/southern-zone-latest.osm.pbf" | cut -d ' ' -f1 > "$d/source.sha256"
+          osmium fileinfo -g header.option.osmosis_replication_timestamp "$d/southern-zone-latest.osm.pbf" > "$d/source.timestamp"
+          osmium extract --strategy smart --bbox 77.54,12.93,77.64,13.01 --output "$d/region.osm.pbf" "$d/southern-zone-latest.osm.pbf"
+          osmium check-refs "$d/region.osm.pbf"
+          rm "$d/southern-zone-latest.osm.pbf"
+      - name: Build local OSRM graph
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/geofabrik-roads"
+          docker run --rm -v "$d:/data" "$OSRM_IMAGE" osrm-extract -p /opt/car.lua /data/region.osm.pbf
+          docker run --rm -v "$d:/data" "$OSRM_IMAGE" osrm-partition /data/region.osrm
+          docker run --rm -v "$d:/data" "$OSRM_IMAGE" osrm-customize /data/region.osrm
+          docker run -d --name retail-geofabrik-osrm -p 127.0.0.1:5000:5000 -v "$d:/data" "$OSRM_IMAGE" osrm-routed --algorithm mld /data/region.osrm
+          for i in $(seq 1 45); do
+            if curl -fsS 'http://127.0.0.1:5000/route/v1/driving/77.5946,12.9716;77.59,12.976' >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs retail-geofabrik-osrm
+          exit 1
+      - name: Evaluate actual road graph versus straight line
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          from app.modules.delivery.routing import Stop, RouteRequest, plan_route, straight_matrix
+          from app.modules.delivery.osrm import road_matrix
+          d = Path(os.environ["RUNNER_TEMP"]) / "geofabrik-roads"
+          req = RouteRequest(start=Stop(id="rider", lat=12.9716, lon=77.5946),
+              pickups=[Stop(id="shop-a", lat=12.976, lon=77.59, service_min=5),
+                       Stop(id="shop-b", lat=12.965, lon=77.58, service_min=5)],
+              destination=Stop(id="customer", lat=12.961, lon=77.595))
+          nodes = [req.start, *req.pickups, req.destination]
+          road = plan_route(req, road_matrix("http://127.0.0.1:5000", nodes))
+          if road["status"] != "feasible" or road["distance_type"] != "road_network":
+              raise ValueError("No feasible actual road-network route")
+          report = {
+              "scope": "Public Bengaluru road extract; hypothetical stops, no measured travel time or field ETA accuracy.",
+              "source": os.environ["SOURCE_URL"],
+              "source_sha256": (d / "source.sha256").read_text().strip(),
+              "source_replication_timestamp": (d / "source.timestamp").read_text().strip() or None,
+              "bbox_lonlat": [77.54, 12.93, 77.64, 13.01],
+              "attribution": "OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright; extract by Geofabrik",
+              "graph_sha256": hashlib.sha256((d / "region.osm.pbf").read_bytes()).hexdigest(),
+              "osrm_image": os.environ["OSRM_IMAGE"],
+              "road": road,
+              "straight_line": plan_route(req, straight_matrix(nodes, 15)),
+          }
+          (d / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print("GEOFABRIK_REGIONAL_REPORT " + json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geofabrik-regional-road-report
+          path: ${{ runner.temp }}/geofabrik-roads/report.json
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f retail-geofabrik-osrm || true
