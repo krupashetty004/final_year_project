@@ -109,7 +109,7 @@ def update_rider(db, user_id, payload):
         id=user_id,lat=payload.latitude,lon=payload.longitude,capacity=payload.capacity_kg,available=payload.available)
     return {'rider_id':str(user_id),'available':payload.available}
 
-def assign(db, order_id, load_kg):
+def assign(db, order_id, load_kg, max_route_minutes=None):
     order = order_lock(db, order_id)
     delivery = delivery_lock(db, order_id)
     if order['status']!='prepared' or delivery['status']!='awaiting_assignment':
@@ -129,7 +129,7 @@ def assign(db, order_id, load_kg):
         ORDER BY ((r.latitude-:lat)*(r.latitude-:lat)+(r.longitude-:lon)*(r.longitude-:lon)),r.user_id
         LIMIT 30 FOR UPDATE OF r SKIP LOCKED""",load=load_kg,order=order_id,
         lat=stops[0]['latitude'],lon=stops[0]['longitude'])
-    for _,_,_,r,route in rank_routes(eligible,stops,delivery,get_settings().OSRM_BASE_URL):
+    for _,_,_,r,route in rank_routes(eligible,stops,delivery,get_settings().OSRM_BASE_URL,max_route_minutes):
         busy=one(db,"""SELECT order_id FROM public.commerce_deliveries WHERE rider_id=:id
             AND status IN ('assigned','accepted','picking_up','picked_up','arrived') LIMIT 1""",id=r['user_id'])
         if busy:continue

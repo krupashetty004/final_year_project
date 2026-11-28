@@ -37,3 +37,15 @@ def test_osrm_no_segment():
 def test_fallback_label():
     result=plan_route(req())
     assert result['distance_type']=='straight_line'
+
+def test_dispatch_duration_constraint():
+    from app.modules.delivery.dispatch import rank_routes
+    riders=[{'user_id':'r','latitude':12.,'longitude':77.,'recent_assignments':0}]
+    stores=[{'id':'s','latitude':12.001,'longitude':77.}]
+    delivery={'latitude':12.002,'longitude':77.}
+    assert rank_routes(riders,stores,delivery,'',1)==[]
+    route=rank_routes(riders,stores,delivery,'',30)[0][-1]
+    assert route['max_route_minutes']==30
+    assert route['estimated_travel_and_wait_minutes']<=30
+    assert route['stops'][0]['arrival_min']==0
+    assert route['distance_type']=='straight_line'

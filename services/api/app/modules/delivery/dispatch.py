@@ -2,15 +2,17 @@
 from app.core.config import get_settings
 from .routing import Stop,RouteRequest,plan_route,straight_matrix
 from .osrm import road_matrix,RouterUnavailable,Unreachable
+from .dispatch_window import window_fields,meets_limit
 from app.modules.shopping.snapshot import distance_km
 
-def rank_routes(profiles,stores,delivery,base_url):
+def rank_routes(profiles,stores,delivery,base_url,max_route_minutes=None):
+    start_window,destination_window=window_fields(max_route_minutes)
     # A bounded shortlist limits the matrix request and solver cost.
     if not profiles:return []
     pickups=[Stop(id=str(s['id']),lat=s['latitude'],lon=s['longitude'],service_min=5) for s in stores]
-    destination=Stop(id='customer',lat=delivery['latitude'],lon=delivery['longitude'])
+    destination=Stop(id='customer',lat=delivery['latitude'],lon=delivery['longitude'],**destination_window)
     profiles=sorted(profiles,key=lambda r:(min(distance_km(r['latitude'],r['longitude'],s.lat,s.lon) for s in pickups),str(r['user_id'])))[:5]
-    starts=[Stop(id='rider',lat=r['latitude'],lon=r['longitude']) for r in profiles]
+    starts=[Stop(id='rider',lat=r['latitude'],lon=r['longitude'],**start_window) for r in profiles]
     nodes=[*starts,*pickups,destination]
     fallback=None
     try:matrix=road_matrix(base_url,nodes)
@@ -23,7 +25,8 @@ def rank_routes(profiles,stores,delivery,base_url):
     common=list(range(len(starts),len(nodes)))
     for i,r in enumerate(profiles):
         result=plan_route(RouteRequest(start=starts[i],pickups=pickups,destination=destination),matrix.subset([i,*common]))
-        if result['status']!='feasible':continue
+        if not meets_limit(result,max_route_minutes):continue
+        if max_route_minutes is not None:result['max_route_minutes']=max_route_minutes
         result['fallback_reason']=fallback
         result['shortlist_size']=len(profiles)
         jobs=int(r.get('recent_assignments',0))

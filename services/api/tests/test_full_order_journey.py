@@ -85,7 +85,12 @@ def test_authenticated_order_journey(monkeypatch):
         call('customer','POST',base+'/confirm-delivery-quote',{**loc,'address':'Fixture destination','expected_fee_paise':2000})
         call('owner','POST',base+'/stores/'+str(store)+'/prepare')
         call('delivery_partner','PUT','/commerce/rider/profile',{**loc,'capacity_kg':'10','available':True})
-        assigned=call('admin','POST',base+'/assign-rider',{'verified_load_kg':'2'})
+        call('admin','POST',base+'/assign-rider',{'verified_load_kg':'2','max_route_minutes':True},422)
+        call('admin','POST',base+'/assign-rider',{'verified_load_kg':'2','max_route_minutes':1},409)
+        assigned=call('admin','POST',base+'/assign-rider',{'verified_load_kg':'2','max_route_minutes':120})
+        assert assigned['route']['max_route_minutes']==120
+        assert assigned['route']['stops'][0]['arrival_min']==0
+        assert assigned['route']['estimated_travel_and_wait_minutes']<=120
         assert assigned['rider_id']==str(actors['delivery_partner'])
         assert assigned['route']['distance_type']=='straight_line'
         rider_orders=call('delivery_partner','GET','/commerce/orders')

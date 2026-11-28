@@ -33,6 +33,7 @@ class RiderProfile(Location):
 
 class Assignment(BaseModel):
     verified_load_kg:Decimal=Field(gt=0,le=100,decimal_places=3,allow_inf_nan=False)
+    max_route_minutes:int|None=Field(default=None,ge=1,le=1440,strict=True)
 
 class CashReport(BaseModel):
     collected_paise:int=Field(gt=0)
@@ -58,7 +59,7 @@ def profile(payload:RiderProfile,user:User=Depends(current_user),db:Session=Depe
 @router.post('/orders/{order_id}/assign-rider')
 def assign(order_id:UUID,payload:Assignment,user:User=Depends(current_user),db:Session=Depends(get_db)):
     require(user,'admin')
-    return transact(db,lambda:service.assign(db,order_id,payload.verified_load_kg))
+    return transact(db,lambda:service.assign(db,order_id,payload.verified_load_kg,payload.max_route_minutes))
 
 @router.post('/orders/{order_id}/rider/accept')
 def accept(order_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):

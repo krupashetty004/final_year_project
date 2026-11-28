@@ -12,6 +12,10 @@ on:
       - 'services/api/app/docker_migrate.py'
       - 'services/api/app/verify_docker.py'
       - 'services/api/app/main.py'
+      - 'services/api/app/release_check.py'
+      - 'services/api/app/modules/commerce/**'
+      - 'services/api/app/modules/delivery/**'
+      - 'src/routes/LivePortal.tsx'
       - 'src/App.tsx'
       - 'scripts/windows/**'
 permissions:
@@ -38,6 +42,8 @@ jobs:
           curl -fsS http://127.0.0.1:3000/ready
           curl -fsS http://127.0.0.1:3000/ | grep -q 'AI Powered Retail Connect'
           curl -fsS http://127.0.0.1:3000/live | grep -q 'AI Powered Retail Connect'
+      - name: Verify credential-free runtime acceptance through host loopback
+        run: python services/api/app/release_check.py --mode docker
       - name: Verify actual seed and HTTP proxy
         run: docker compose run --rm --no-deps -e RETAIL_DISPOSABLE_COMPOSE_CI=1 -v "$PWD/database/retail_connect.sqlite:/fixture/retail_connect.sqlite:ro" api python -m app.verify_docker
       - name: Verify idempotent migration and private ports
