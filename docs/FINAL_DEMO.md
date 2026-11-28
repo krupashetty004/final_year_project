@@ -1,6 +1,6 @@
 # Final local demonstration — Windows
 
-The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Latest verified complete core CI: 238 backend tests, five frontend tests, four Chromium portals, seeded waste advisor and migration head 0014 passed in run 46148863608. Separate model fixture evidence is documented in EVALUATION.md. Windows runtime and hosted seed remain unverified.
+The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Latest verified application CI 46161646151: 404 backend tests, five frontend tests, four Chromium portals, migration head 0018. Windows runtime and hosted seed remain unverified.
 
 ## 1. Pull without losing existing local files
 
@@ -19,7 +19,7 @@ If existing Python venv is elsewhere, pass -ApiVenv with its full path each time
 
 ## 2. Database
 
-Hosted project has now been upgraded and verified at 0014_order_budget; application data is still empty. Run Check first. For this hosted target skip Upgrade when head is confirmed. Stop API/worker and take an appropriate backup before upgrading. Check output identifies target and counts without printing credentials. Canonical upgrade is:
+Hosted project has now been upgraded and verified at 0018_partial_damage; application data is still empty. Run Check first. For this hosted target skip Upgrade when head is confirmed. Stop API/worker and take an appropriate backup before upgrading. Check output identifies target and counts without printing credentials. Canonical upgrade is:
     .\scripts\windows\retail.ps1 -Action Upgrade
 
 Explicit confirmation is required. Hosted upgrade only accepts the reviewed project, TLS, base revision and empty core tables; unexpected targets or counts stop. Never stamp or manually recreate tables. Once head is reached:
@@ -72,31 +72,9 @@ OSRM: use a local region graph and OSRM_BASE_URL=http://127.0.0.1:5000. See ROAD
 
 ## 6. Verification and remaining gaps
 
+After Api and Web start, run:
+
+    .\scripts\windows\retail.ps1 -Action Accept
     .\scripts\windows\retail.ps1 -Action Validate
 
-This runs frontend checks and non-DB pytest; disposable database integrations are CI-only unless separately configured. No hosted test fixtures. Corrected Actions run 46140607124 passed actual import and exact upgrade. Hosted schema has been applied and verified; local seed and startup remain. Browser/device smoke, all optional models and road routing, real-world independent model evaluation, full translations, complete post-pickup incident recovery, multi-order batching and advanced extensions remain open. See PROGRESS.md and TASKS.md. Do not deploy the local demo publicly; production requires TLS, trusted proxy, least-privilege database role, independent security review, backups and operational monitoring. No production-readiness claim.
-
-Hosted status: Actions run 46140607124 on 6ebfa9c: 107 backend tests passed in 6.28s (2 warnings), 5 frontend tests passed; corrected canonical 0003→0013 offline SQL, schema permission checks, actual tracked SQLite snapshot import, stock conservation, duplicate import rejection and four demo logins passed. Isolated import counts: users 81, stores 20, products 800, aliases 800, suppliers 20, inventory listings 975, batches 975, sales 44160, price history 975, competitor prices 855. On 2026-11-28 applied the exact CI-generated Alembic SQL body via Supabase migration transport `alembic_0003_to_0013_verified_ci_46140607124` with transaction guards for base revision, empty application tables and post-migration security. Direct hosted verification: head 0013_security_sessions, 46/46 application relations including alembic_version have RLS, zero table grants to anon/authenticated/service_role, zero users/stores/products/sales. Hosted seed not applied; user enters private passwords locally. Supabase transport records deployment history; Alembic remains authoritative schema revision. PostGIS extension advisories remain; no production readiness claim.
-
-**Stage 17 part 6:** hosted migration 0014_order_budget is verified and applied. Run Check to confirm head, then Seed with private passwords, followed by Api and Web. Browser smoke for merchant, rider and admin remains pending.
-
-Actions run 46141337439 on 0153e4c: frontend frozen install, TypeScript, build, five tests passed; isolated migration to 0014 and 114 backend tests passed (6.53s, two warnings), including final delivery budget enforcement and competitor pricing rule. Chromium installed; actual seeded import and four API logins passed; proactive worker checked five listings, zero failures/partials, unchanged stock/price/version snapshot; real customer browser role (mobile viewport, Kannada, catalogue, logout) passed. Merchant browser timed out locating the Your store dropdown; rider/admin browser and IndexedDB checks did not execute. Explicit translated accessible label, robust option readiness and independent role failure collection now committed, awaiting CI. Applied only the CI-verified canonical 0013→0014 SQL delta through Supabase migration transport with empty-target/revision/security guards on 2026-11-28. Direct hosted verification: 0014_order_budget, approved_budget_paise bigint exists, 46/46 application relations RLS, zero Data API role grants, zero users/orders. Hosted seed not applied. Existing extension advisories remain.
-
-Stage 17 part 13: hosted migration head remains 0014; latest full application green run 46142961610 predates offline catalogue/expiry changes. Wait for corrected CI before final local demonstration. Hosted seed/private passwords and actual Windows runtime are still pending.
-
-Current acceptance matrix: docs/ACCEPTANCE_MATRIX.md. Hosted head 0014, private seed and Windows startup pending. Earlier Docker run 46146611122 passed full order journey and private ports; latest revision rebuild remains separate.
-
-Optional separate local Docker path: docs/DOCKER_DEMO.md. Earlier Compose CI passed; do not confuse Docker data with hosted Supabase.
-
-Independent field evaluation: see ml/datasets/collection_templates.md; no field data or credentials should be committed.
-
-Current operator acceptance: see FINAL_HANDOVER.md. After Api and Web start, run ` .\scripts\windows\retail.ps1 -Action Accept` from repository root. This is a credential-free read-only smoke, not a login or model check.
-
-Current verified baseline: Core CI 46149262494 at b8628f8 passed 249 backend tests (8.14s, two warnings), five frontend tests/build, four browser roles, real seed, worker, waste on 16 listings, and all four credential-free loopback readiness checks. Docker 46149262391 at same commit passed full restricted-role container order journey, seed, Nginx proxy, migration replay, private bindings and Windows parser. Windows operator runtime remains unverified.
-Optional admin dispatch duration limit is added; new integration pending. It bounds the estimate from dispatch, not promised arrival or live traffic.
-
-Current migration gate: development targets 0015_delivery_batches (pending isolated CI); hosted remains 0014. Do not start the new API against hosted until 0015 is verified and applied. Do not automatically upgrade an existing nonempty Docker volume.
-
-Current migration gate: hosted 0015 verified, development 0016 pending CI; use verified e9dbf63 only against hosted until 0016 is reviewed and applied.
-
-Latest canonical migration 0016_refund_reconciliation is verified in isolated CI and applied to the empty hosted project. Current startup instructions: FINAL_HANDOVER.md. Older migration-gate entries above are historical.
+Accept is read-only runtime checks; Validate runs frontend and non-disposable backend tests. Never run disposable DB integration against hosted. CI verifies four roles, batching, partial/full COD refunds and exact damaged quantity write-offs. No actual cash transfers or guaranteed delivery times. See FINAL_HANDOVER.md for current evidence and remaining field/Windows limitations. Older historical checkpoint notes remain in IMPLEMENTATION_STATE.md and PROGRESS.md.

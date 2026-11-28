@@ -1,0 +1,705 @@
+{
+  "scope": "Same 32 public read-speech recordings; no retail intent labels or model training",
+  "runs": {
+    "tiny": 46160192102,
+    "small": 46161370027
+  },
+  "reports": {
+    "tiny": {
+      "scope": "External human read-speech pilot; derived MTEB train split not official FLEURS test split, never used for project training. Pretraining overlap unknown. Not retail intent, handwriting or SKU evidence.",
+      "source": "mteb/sib-fleurs-multilingual-mini",
+      "dataset_revision": "186b61175fbd77059f769b6bf1110d449a2ff311",
+      "upstream": [
+        "https://huggingface.co/datasets/google/fleurs",
+        "https://huggingface.co/datasets/WueNLP/sib-fleurs"
+      ],
+      "license": "Upstream FLEURS CC-BY-4.0; SIB-FLEURS CC-BY-SA-4.0. No audio or transcript redistribution.",
+      "model": "Systran/faster-whisper-tiny",
+      "model_revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "selection_seed": 31,
+      "languages": {
+        "en": {
+          "config": "eng_Latn",
+          "source_split": "train",
+          "parquet_sha256": "5c722e8c0c4b7202f77a4d4d7340e2ee7a592469b0d3bb041690ee404e643c3a",
+          "unique_speakers": 8,
+          "sample_ids": [
+            {
+              "row_index": 88,
+              "audio_sha256": "7ead703e93e4ca4f7ab3d4cab249bfe13d7e169e0411669beb38d426bea99d85",
+              "fleurs_id": 1011
+            },
+            {
+              "row_index": 22,
+              "audio_sha256": "4cd29135a5cac444427c6496ee0e10d8622d87316289b00e169cbccde4806de6",
+              "fleurs_id": 1481
+            },
+            {
+              "row_index": 82,
+              "audio_sha256": "20f4fdbb317f24c8933681a96dbdf6bdb636dd3b2382c05425cf6a2efcedd7f5",
+              "fleurs_id": 668
+            },
+            {
+              "row_index": 32,
+              "audio_sha256": "9d8c56fbff834cde979b47c06ae907fbb59f9e905b9d18907e2dcc3051dd2e34",
+              "fleurs_id": 1121
+            },
+            {
+              "row_index": 38,
+              "audio_sha256": "fc12d95aec6b075d85e4c5c728251961b2157df1764dfb1a458784d3a51c3b6b",
+              "fleurs_id": 55
+            },
+            {
+              "row_index": 34,
+              "audio_sha256": "063ae9c22d78708225f6aa9467f137921244c67da5949cf6cb511fadb4760f04",
+              "fleurs_id": 303
+            },
+            {
+              "row_index": 8,
+              "audio_sha256": "27c59a059c975e26a4bf32599ff12751b38e30a07c7500a4bff6ada9d9730988",
+              "fleurs_id": 601
+            },
+            {
+              "row_index": 56,
+              "audio_sha256": "849a813584e17d96a243402f85566aa8bfc6228b18bb7ed1d3020ddcd7863a81",
+              "fleurs_id": 530
+            }
+          ],
+          "metrics": {
+            "auto": {
+              "samples": 8,
+              "word_errors": 13,
+              "words": 160,
+              "char_errors": 38,
+              "chars": 778,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 0.08125,
+              "cer_no_spaces": 0.04884318766066838,
+              "language_accuracy": 1,
+              "mean_latency_s": 0.46409598474999925
+            },
+            "explicit": {
+              "samples": 8,
+              "word_errors": 13,
+              "words": 160,
+              "char_errors": 38,
+              "chars": 778,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 0.08125,
+              "cer_no_spaces": 0.04884318766066838,
+              "language_accuracy": 1,
+              "mean_latency_s": 0.29656075137499904
+            }
+          }
+        },
+        "hi": {
+          "config": "hin_Deva",
+          "source_split": "train",
+          "parquet_sha256": "0e5883ff05a6b06065a9ffbd0cdb095c19b16c4a42faa67f82b0cac78685b8ab",
+          "unique_speakers": 8,
+          "sample_ids": [
+            {
+              "row_index": 88,
+              "audio_sha256": "0e23bc3e8c067439fe2d57757eab1e90dccd8771520d3bd7cf717a7617b2d54c",
+              "fleurs_id": 1443
+            },
+            {
+              "row_index": 22,
+              "audio_sha256": "c337d9885761965b031abf51bbf3e498b8bda877a6e49b57d1a28ac27e2d0f98",
+              "fleurs_id": 1410
+            },
+            {
+              "row_index": 82,
+              "audio_sha256": "c20fc8c208a4cda90a0d54a46bcb512d693e29a1e146248db57567550d9e7f6e",
+              "fleurs_id": 1077
+            },
+            {
+              "row_index": 32,
+              "audio_sha256": "17b15ed254666a324e3aa2d7e5bc93a2e21a577555b0a7602beba411a4bcc141",
+              "fleurs_id": 298
+            },
+            {
+              "row_index": 38,
+              "audio_sha256": "32607455ef3837e1c7e6fabc87ac60e6157217045c65caa98508f2d840ece30d",
+              "fleurs_id": 1470
+            },
+            {
+              "row_index": 34,
+              "audio_sha256": "6a263e5e6733628cf414c62ae230501a0f8f66c98288b877433d1d044169c692",
+              "fleurs_id": 1486
+            },
+            {
+              "row_index": 8,
+              "audio_sha256": "4871283836105e6385f0e327f1751a0c9e42c64f5298452106ad31a7cdeb1e53",
+              "fleurs_id": 586
+            },
+            {
+              "row_index": 56,
+              "audio_sha256": "bd8cb7d2009d86495ec077dae50ae0c6b26cc9f9685cbb53f8212a1f81934079",
+              "fleurs_id": 79
+            }
+          ],
+          "metrics": {
+            "auto": {
+              "samples": 8,
+              "word_errors": 536,
+              "words": 150,
+              "char_errors": 1413,
+              "chars": 642,
+              "failures": 0,
+              "language_correct": 6,
+              "wer": 3.5733333333333333,
+              "cer_no_spaces": 2.2009345794392523,
+              "language_accuracy": 0.75,
+              "mean_latency_s": 0.8160487016250038
+            },
+            "explicit": {
+              "samples": 8,
+              "word_errors": 534,
+              "words": 150,
+              "char_errors": 1415,
+              "chars": 642,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 3.56,
+              "cer_no_spaces": 2.20404984423676,
+              "language_accuracy": 1,
+              "mean_latency_s": 0.6329409166249977
+            }
+          }
+        },
+        "kn": {
+          "config": "kan_Knda",
+          "source_split": "train",
+          "parquet_sha256": "386bb5a3f3d8ab0052269fa99abb36aa18d62f7b531ddc09ed0978e76fab70b6",
+          "unique_speakers": 7,
+          "sample_ids": [
+            {
+              "row_index": 88,
+              "audio_sha256": "3e1e0c69223389885434e09524e0d110f2cbc5bb634dfb40d0c8bc2b43c821fa",
+              "fleurs_id": 127
+            },
+            {
+              "row_index": 82,
+              "audio_sha256": "589593b93eb02dff43603474a23e87118508685c8cb0b44b9149264c55198ed0",
+              "fleurs_id": 128
+            },
+            {
+              "row_index": 38,
+              "audio_sha256": "11dae458d9be7127001ba99c63d5e92b8013df1d194dc530022ec02d4efbc114",
+              "fleurs_id": 93
+            },
+            {
+              "row_index": 34,
+              "audio_sha256": "c1f87231a35c414e72dda6cb1b29447999d2796e6f76e96f552ffd036d77b8f1",
+              "fleurs_id": 23
+            },
+            {
+              "row_index": 69,
+              "audio_sha256": "ff660a164aa460e3f14241646c671d89d1cdea676414928fca4ff0b75a5bf44b",
+              "fleurs_id": 866
+            },
+            {
+              "row_index": 40,
+              "audio_sha256": "047283bf8ae65bbe551b9522fa708697991632a7250b97afcbe5ab5be4428d40",
+              "fleurs_id": 393
+            },
+            {
+              "row_index": 49,
+              "audio_sha256": "3386c1a97a2e5287c3ee9bb511618a71e7ff428948f1f001c33abd66e57a2cd3",
+              "fleurs_id": 1315
+            },
+            {
+              "row_index": 22,
+              "audio_sha256": "2acbb739c0056beca901071a3bcd76cace771613c09e40294398ea2e1edfc644",
+              "fleurs_id": 829
+            }
+          ],
+          "metrics": {
+            "auto": {
+              "samples": 8,
+              "word_errors": 168,
+              "words": 134,
+              "char_errors": 1173,
+              "chars": 976,
+              "failures": 0,
+              "language_correct": 6,
+              "wer": 1.2537313432835822,
+              "cer_no_spaces": 1.201844262295082,
+              "language_accuracy": 0.75,
+              "mean_latency_s": 0.6842702667500014
+            },
+            "explicit": {
+              "samples": 8,
+              "word_errors": 175,
+              "words": 134,
+              "char_errors": 1125,
+              "chars": 976,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 1.3059701492537314,
+              "cer_no_spaces": 1.1526639344262295,
+              "language_accuracy": 1,
+              "mean_latency_s": 0.48755160199999636
+            }
+          }
+        },
+        "te": {
+          "config": "tel_Telu",
+          "source_split": "train",
+          "parquet_sha256": "e2605024b8e07572b4c27705d509a02e9932e10aeddf69a38d10dea76f460c31",
+          "unique_speakers": 8,
+          "sample_ids": [
+            {
+              "row_index": 88,
+              "audio_sha256": "d8ba4bbe2dc626850463f9c53fc8e00eba3cdb37218b4061d373c87f60332171",
+              "fleurs_id": 71
+            },
+            {
+              "row_index": 22,
+              "audio_sha256": "3a0fb47ee245524d93081107ed7ad90f03a81cc8b4dc3041c438d34a6b5ee2fb",
+              "fleurs_id": 961
+            },
+            {
+              "row_index": 82,
+              "audio_sha256": "56802202bbddb1a5edc61759a1db03c4e804da699126a4c22e08ffefc37036a0",
+              "fleurs_id": 125
+            },
+            {
+              "row_index": 32,
+              "audio_sha256": "caadd1edd56834720e71cc6dfc4fdbfb3357d95f3ed97bd7affef3f1ae80c087",
+              "fleurs_id": 182
+            },
+            {
+              "row_index": 38,
+              "audio_sha256": "fae22620aff7538f0c18426580fa085781b243062c4d2fea612f59a3e6e277af",
+              "fleurs_id": 1279
+            },
+            {
+              "row_index": 34,
+              "audio_sha256": "d999ce9e69ca46cad1c73fe8a02585370b7c0fb0eae6690ba13bded7bbe6ff86",
+              "fleurs_id": 434
+            },
+            {
+              "row_index": 8,
+              "audio_sha256": "f34281fa0ea4443c5155456494685d5461ed8fd75db3928d661510b09dd3dfac",
+              "fleurs_id": 1328
+            },
+            {
+              "row_index": 56,
+              "audio_sha256": "5681cd76470e31359e0012b4fd67bda0790ad078eb5b9cdd487813915056b61f",
+              "fleurs_id": 24
+            }
+          ],
+          "metrics": {
+            "auto": {
+              "samples": 8,
+              "word_errors": 340,
+              "words": 133,
+              "char_errors": 961,
+              "chars": 874,
+              "failures": 0,
+              "language_correct": 6,
+              "wer": 2.556390977443609,
+              "cer_no_spaces": 1.09954233409611,
+              "language_accuracy": 0.75,
+              "mean_latency_s": 0.7489454747499984
+            },
+            "explicit": {
+              "samples": 8,
+              "word_errors": 334,
+              "words": 133,
+              "char_errors": 954,
+              "chars": 874,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 2.511278195488722,
+              "cer_no_spaces": 1.091533180778032,
+              "language_accuracy": 1,
+              "mean_latency_s": 0.6183464663750016
+            }
+          }
+        }
+      },
+      "weights_sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1",
+      "all": {
+        "auto": {
+          "samples": 32,
+          "word_errors": 1057,
+          "words": 577,
+          "char_errors": 3585,
+          "chars": 3270,
+          "failures": 0,
+          "language_correct": 26,
+          "wer": 1.831889081455806,
+          "cer_no_spaces": 1.0963302752293578,
+          "language_accuracy": 0.8125,
+          "mean_latency_s": 0.6783401069687507
+        },
+        "explicit": {
+          "samples": 32,
+          "word_errors": 1056,
+          "words": 577,
+          "char_errors": 3532,
+          "chars": 3270,
+          "failures": 0,
+          "language_correct": 32,
+          "wer": 1.830155979202773,
+          "cer_no_spaces": 1.0801223241590214,
+          "language_accuracy": 1,
+          "mean_latency_s": 0.5088499340937487
+        }
+      }
+    },
+    "small": {
+      "scope": "External human read-speech pilot; derived MTEB train split not official FLEURS test split, never used for project training. Pretraining overlap unknown. Not retail intent, handwriting or SKU evidence.",
+      "source": "mteb/sib-fleurs-multilingual-mini",
+      "dataset_revision": "186b61175fbd77059f769b6bf1110d449a2ff311",
+      "upstream": [
+        "https://huggingface.co/datasets/google/fleurs",
+        "https://huggingface.co/datasets/WueNLP/sib-fleurs"
+      ],
+      "license": "Upstream FLEURS CC-BY-4.0; SIB-FLEURS CC-BY-SA-4.0. No audio or transcript redistribution.",
+      "model": "Systran/faster-whisper-small",
+      "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+      "selection_seed": 31,
+      "languages": {
+        "en": {
+          "config": "eng_Latn",
+          "source_split": "train",
+          "parquet_sha256": "5c722e8c0c4b7202f77a4d4d7340e2ee7a592469b0d3bb041690ee404e643c3a",
+          "unique_speakers": 8,
+          "sample_ids": [
+            {
+              "row_index": 88,
+              "audio_sha256": "7ead703e93e4ca4f7ab3d4cab249bfe13d7e169e0411669beb38d426bea99d85",
+              "fleurs_id": 1011
+            },
+            {
+              "row_index": 22,
+              "audio_sha256": "4cd29135a5cac444427c6496ee0e10d8622d87316289b00e169cbccde4806de6",
+              "fleurs_id": 1481
+            },
+            {
+              "row_index": 82,
+              "audio_sha256": "20f4fdbb317f24c8933681a96dbdf6bdb636dd3b2382c05425cf6a2efcedd7f5",
+              "fleurs_id": 668
+            },
+            {
+              "row_index": 32,
+              "audio_sha256": "9d8c56fbff834cde979b47c06ae907fbb59f9e905b9d18907e2dcc3051dd2e34",
+              "fleurs_id": 1121
+            },
+            {
+              "row_index": 38,
+              "audio_sha256": "fc12d95aec6b075d85e4c5c728251961b2157df1764dfb1a458784d3a51c3b6b",
+              "fleurs_id": 55
+            },
+            {
+              "row_index": 34,
+              "audio_sha256": "063ae9c22d78708225f6aa9467f137921244c67da5949cf6cb511fadb4760f04",
+              "fleurs_id": 303
+            },
+            {
+              "row_index": 8,
+              "audio_sha256": "27c59a059c975e26a4bf32599ff12751b38e30a07c7500a4bff6ada9d9730988",
+              "fleurs_id": 601
+            },
+            {
+              "row_index": 56,
+              "audio_sha256": "849a813584e17d96a243402f85566aa8bfc6228b18bb7ed1d3020ddcd7863a81",
+              "fleurs_id": 530
+            }
+          ],
+          "metrics": {
+            "auto": {
+              "samples": 8,
+              "word_errors": 10,
+              "words": 160,
+              "char_errors": 17,
+              "chars": 778,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 0.0625,
+              "cer_no_spaces": 0.021850899742930592,
+              "language_accuracy": 1,
+              "mean_latency_s": 4.454377474125
+            },
+            "explicit": {
+              "samples": 8,
+              "word_errors": 10,
+              "words": 160,
+              "char_errors": 17,
+              "chars": 778,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 0.0625,
+              "cer_no_spaces": 0.021850899742930592,
+              "language_accuracy": 1,
+              "mean_latency_s": 2.589812598500002
+            }
+          }
+        },
+        "hi": {
+          "config": "hin_Deva",
+          "source_split": "train",
+          "parquet_sha256": "0e5883ff05a6b06065a9ffbd0cdb095c19b16c4a42faa67f82b0cac78685b8ab",
+          "unique_speakers": 8,
+          "sample_ids": [
+            {
+              "row_index": 88,
+              "audio_sha256": "0e23bc3e8c067439fe2d57757eab1e90dccd8771520d3bd7cf717a7617b2d54c",
+              "fleurs_id": 1443
+            },
+            {
+              "row_index": 22,
+              "audio_sha256": "c337d9885761965b031abf51bbf3e498b8bda877a6e49b57d1a28ac27e2d0f98",
+              "fleurs_id": 1410
+            },
+            {
+              "row_index": 82,
+              "audio_sha256": "c20fc8c208a4cda90a0d54a46bcb512d693e29a1e146248db57567550d9e7f6e",
+              "fleurs_id": 1077
+            },
+            {
+              "row_index": 32,
+              "audio_sha256": "17b15ed254666a324e3aa2d7e5bc93a2e21a577555b0a7602beba411a4bcc141",
+              "fleurs_id": 298
+            },
+            {
+              "row_index": 38,
+              "audio_sha256": "32607455ef3837e1c7e6fabc87ac60e6157217045c65caa98508f2d840ece30d",
+              "fleurs_id": 1470
+            },
+            {
+              "row_index": 34,
+              "audio_sha256": "6a263e5e6733628cf414c62ae230501a0f8f66c98288b877433d1d044169c692",
+              "fleurs_id": 1486
+            },
+            {
+              "row_index": 8,
+              "audio_sha256": "4871283836105e6385f0e327f1751a0c9e42c64f5298452106ad31a7cdeb1e53",
+              "fleurs_id": 586
+            },
+            {
+              "row_index": 56,
+              "audio_sha256": "bd8cb7d2009d86495ec077dae50ae0c6b26cc9f9685cbb53f8212a1f81934079",
+              "fleurs_id": 79
+            }
+          ],
+          "metrics": {
+            "auto": {
+              "samples": 8,
+              "word_errors": 80,
+              "words": 150,
+              "char_errors": 134,
+              "chars": 642,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 0.5333333333333333,
+              "cer_no_spaces": 0.2087227414330218,
+              "language_accuracy": 1,
+              "mean_latency_s": 6.428423707249998
+            },
+            "explicit": {
+              "samples": 8,
+              "word_errors": 80,
+              "words": 150,
+              "char_errors": 134,
+              "chars": 642,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 0.5333333333333333,
+              "cer_no_spaces": 0.2087227414330218,
+              "language_accuracy": 1,
+              "mean_latency_s": 4.58461488875
+            }
+          }
+        },
+        "kn": {
+          "config": "kan_Knda",
+          "source_split": "train",
+          "parquet_sha256": "386bb5a3f3d8ab0052269fa99abb36aa18d62f7b531ddc09ed0978e76fab70b6",
+          "unique_speakers": 7,
+          "sample_ids": [
+            {
+              "row_index": 88,
+              "audio_sha256": "3e1e0c69223389885434e09524e0d110f2cbc5bb634dfb40d0c8bc2b43c821fa",
+              "fleurs_id": 127
+            },
+            {
+              "row_index": 82,
+              "audio_sha256": "589593b93eb02dff43603474a23e87118508685c8cb0b44b9149264c55198ed0",
+              "fleurs_id": 128
+            },
+            {
+              "row_index": 38,
+              "audio_sha256": "11dae458d9be7127001ba99c63d5e92b8013df1d194dc530022ec02d4efbc114",
+              "fleurs_id": 93
+            },
+            {
+              "row_index": 34,
+              "audio_sha256": "c1f87231a35c414e72dda6cb1b29447999d2796e6f76e96f552ffd036d77b8f1",
+              "fleurs_id": 23
+            },
+            {
+              "row_index": 69,
+              "audio_sha256": "ff660a164aa460e3f14241646c671d89d1cdea676414928fca4ff0b75a5bf44b",
+              "fleurs_id": 866
+            },
+            {
+              "row_index": 40,
+              "audio_sha256": "047283bf8ae65bbe551b9522fa708697991632a7250b97afcbe5ab5be4428d40",
+              "fleurs_id": 393
+            },
+            {
+              "row_index": 49,
+              "audio_sha256": "3386c1a97a2e5287c3ee9bb511618a71e7ff428948f1f001c33abd66e57a2cd3",
+              "fleurs_id": 1315
+            },
+            {
+              "row_index": 22,
+              "audio_sha256": "2acbb739c0056beca901071a3bcd76cace771613c09e40294398ea2e1edfc644",
+              "fleurs_id": 829
+            }
+          ],
+          "metrics": {
+            "auto": {
+              "samples": 8,
+              "word_errors": 141,
+              "words": 134,
+              "char_errors": 872,
+              "chars": 976,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 1.0522388059701493,
+              "cer_no_spaces": 0.8934426229508197,
+              "language_accuracy": 1,
+              "mean_latency_s": 9.33132750975
+            },
+            "explicit": {
+              "samples": 8,
+              "word_errors": 141,
+              "words": 134,
+              "char_errors": 872,
+              "chars": 976,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 1.0522388059701493,
+              "cer_no_spaces": 0.8934426229508197,
+              "language_accuracy": 1,
+              "mean_latency_s": 7.501852940999999
+            }
+          }
+        },
+        "te": {
+          "config": "tel_Telu",
+          "source_split": "train",
+          "parquet_sha256": "e2605024b8e07572b4c27705d509a02e9932e10aeddf69a38d10dea76f460c31",
+          "unique_speakers": 8,
+          "sample_ids": [
+            {
+              "row_index": 88,
+              "audio_sha256": "d8ba4bbe2dc626850463f9c53fc8e00eba3cdb37218b4061d373c87f60332171",
+              "fleurs_id": 71
+            },
+            {
+              "row_index": 22,
+              "audio_sha256": "3a0fb47ee245524d93081107ed7ad90f03a81cc8b4dc3041c438d34a6b5ee2fb",
+              "fleurs_id": 961
+            },
+            {
+              "row_index": 82,
+              "audio_sha256": "56802202bbddb1a5edc61759a1db03c4e804da699126a4c22e08ffefc37036a0",
+              "fleurs_id": 125
+            },
+            {
+              "row_index": 32,
+              "audio_sha256": "caadd1edd56834720e71cc6dfc4fdbfb3357d95f3ed97bd7affef3f1ae80c087",
+              "fleurs_id": 182
+            },
+            {
+              "row_index": 38,
+              "audio_sha256": "fae22620aff7538f0c18426580fa085781b243062c4d2fea612f59a3e6e277af",
+              "fleurs_id": 1279
+            },
+            {
+              "row_index": 34,
+              "audio_sha256": "d999ce9e69ca46cad1c73fe8a02585370b7c0fb0eae6690ba13bded7bbe6ff86",
+              "fleurs_id": 434
+            },
+            {
+              "row_index": 8,
+              "audio_sha256": "f34281fa0ea4443c5155456494685d5461ed8fd75db3928d661510b09dd3dfac",
+              "fleurs_id": 1328
+            },
+            {
+              "row_index": 56,
+              "audio_sha256": "5681cd76470e31359e0012b4fd67bda0790ad078eb5b9cdd487813915056b61f",
+              "fleurs_id": 24
+            }
+          ],
+          "metrics": {
+            "auto": {
+              "samples": 8,
+              "word_errors": 149,
+              "words": 133,
+              "char_errors": 907,
+              "chars": 874,
+              "failures": 0,
+              "language_correct": 6,
+              "wer": 1.1203007518796992,
+              "cer_no_spaces": 1.0377574370709381,
+              "language_accuracy": 0.75,
+              "mean_latency_s": 7.124741231750008
+            },
+            "explicit": {
+              "samples": 8,
+              "word_errors": 142,
+              "words": 133,
+              "char_errors": 901,
+              "chars": 874,
+              "failures": 0,
+              "language_correct": 8,
+              "wer": 1.0676691729323309,
+              "cer_no_spaces": 1.0308924485125859,
+              "language_accuracy": 1,
+              "mean_latency_s": 4.996046701374986
+            }
+          }
+        }
+      },
+      "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "all": {
+        "auto": {
+          "samples": 32,
+          "word_errors": 380,
+          "words": 577,
+          "char_errors": 1930,
+          "chars": 3270,
+          "failures": 0,
+          "language_correct": 30,
+          "wer": 0.658578856152513,
+          "cer_no_spaces": 0.5902140672782875,
+          "language_accuracy": 0.9375,
+          "mean_latency_s": 6.834717480718751
+        },
+        "explicit": {
+          "samples": 32,
+          "word_errors": 373,
+          "words": 577,
+          "char_errors": 1924,
+          "chars": 3270,
+          "failures": 0,
+          "language_correct": 32,
+          "wer": 0.6464471403812825,
+          "cer_no_spaces": 0.5883792048929664,
+          "language_accuracy": 1,
+          "mean_latency_s": 4.918081782406247
+        }
+      }
+    }
+  }
+}
