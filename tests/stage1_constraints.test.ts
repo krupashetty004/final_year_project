@@ -163,3 +163,14 @@ describe('Live portal translations', () => {
     for (const lang of languages) assert.equal(translate('unrecognized server status',lang),'unrecognized server status');
   });
 });
+
+
+describe('Expanded live action localization', () => {
+  it('translates static controls and sensitive confirmations for every supported non-English language', () => {
+    const keys=["Search","Add","Remove","All","View order items","Resume delivery confirmation","Read request aloud","Use editable draft","Select exact SKU","Read approval guidance","Refresh basket availability","Agent execution trace","Start another basket","Receive stock","Record offline sale","Voice stock command (selected product only)","Stock history","Select store","Previous page","Next page","Analyze","Stock actions","Approve price","Reject","Load history","Available for delivery","Update availability and location","Refresh assignments","Collected","Report arrival and cash","Report incident","Refresh overview","Select prepared order","Select rider","Preview feasibility","Confirm batch assignment","Load incident reports","Record verified return and cancel","Record cash refund","Release for reassignment","Optimize and assign rider","Refresh notifications","No notifications.","Mark read","No orders returned.","No active assignments.","No inventory returned.","Waiting for customer receipt confirmation.","Search catalogue","Filter inventory","Find inventory by product or brand","2 kg rice and 1 litre oil","Account security","Current password","New password (12 characters minimum, 72 UTF-8 bytes maximum)","Change password and sign out all sessions","Change password and revoke all sessions?","Use","Save current coordinates and address","Refresh sales","30-day recorded revenue","Estimated gross profit","Daily data table","Date","Revenue","Gross profit","Select exact product","Create listing","Submit unverified store","Merchant","Delivery partner","Provision","Open map","Cancel this order and release reserved stock?","Confirm that all groceries were received and the stated COD amount was paid?","Confirm physical stock operation?","Apply this price recommendation?","Confirm all products from this store collected?","Report actual cash collected and arrival at destination?","Assign both orders to this rider? Both must be accepted before pickups; first delivery must be settled before the second. The route is an estimate.","Location permission unavailable. Enter coordinates manually.","No matching offline system voice installed.","Check that the rewrite preserves every product, quantity and budget. Use it as editable text?"];
+    for(const key of keys){
+      assert.equal(translate(key,'en'),key);
+      for(const lang of languages.slice(1)) assert.notEqual(translate(key,lang),key);
+    }
+  });
+});
