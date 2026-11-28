@@ -185,3 +185,7 @@
 
 - [x] Execute ten ledger consistency helper tests with 1,000 randomized cases; correct conflicting legacy pricing test.
 - [ ] Verify corrected pricing/history and merchant ledger integration in CI; paid/damaged returns, cross-order batching, actual Windows/private seed and independent field evaluation remain open.
+
+- [x] Verify 299 backend pytest cases, including merchant ledger recovery, in 46150222759; offline pricing research gate failed.
+- [x] Execute 15 cash-return eligibility helper tests; update exact-paise simulation policy.
+- [ ] Verify revised pricing experiment, full cash-return HTTP/portal regression and Docker; damaged/completed-sale returns, cross-order batching, Windows/private seed and independent field evaluation remain open.
