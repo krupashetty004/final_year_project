@@ -6,7 +6,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 |---|---:|---:|
 | Project foundation and architecture | 5% | 100% |
 | Database, authentication and authorization | 8% | 100% |
-| Transactional commerce and checkout | 8% | 98% |
+| Transactional commerce and checkout | 8% | 99% |
 | Data engineering and dataset preparation | 7% | 90% |
 | Demand forecasting and replenishment | 7% | 90% |
 | Smart pricing and merchant approvals | 7% | 90% |
@@ -17,8 +17,8 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Multimodal inventory and active learning | 7% | 84% |
 | Multi-agent orchestration and self-correction | 7% | 95% |
 | Advanced enhanced features | 6% | 86% |
-| Security and reliability hardening | 4% | 95% |
-| System testing, evaluation and deployment | 6% | 97% |
+| Security and reliability hardening | 4% | 97% |
+| System testing, evaluation and deployment | 6% | 98% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -89,3 +89,5 @@ Stage 17 part 16: core run 46144672905 passed 119 backend tests (7.46s, two warn
 Stage 17 part 16 verified checkpoint: run 46145002079 completed 133 backend tests (6.97s, two warnings) and frontend tests before newer commit superseded browser step; 14 new numeric parser tests passed. Prior full core 46144672905 and speech/OCR 46145001993 passed; Windows PowerShell parser passed. Corrected Bun 1.4.5 lockfile build passed; fresh migration exposed missing local anon role in 46145002022. Fixed with inert NOLOGIN compatibility roles in 5e744a0. Corrected Compose run 46145168351 status: in_progress/null; latest core 46145168366: in_progress/null. Additional regional/dispatch report pending. Docker non-superuser runtime role not yet verified. Hosted unchanged. Weighted estimate 92.14% (+0.24 points), only executed improvements credited; 1-point target not automatic.
 
 Stage 17 part 17: 93.17% (+1.03 points from 92.14%). Full core run 46145168366 passed 133 backend tests (7.59s, 2 warnings), five frontend tests, four Chromium roles, actual seed, worker and offline regressions. Controlled research report: English-only 6/14 vs regional aliases 14/14 correct authored outcomes; 24 synthetic dispatch scenarios, 14 changed rider, mean combined score 48.25→45, mean minutes 43.1667→43.5 and km 6.58554→6.65, so workload-aware score improves but distance/time do not. Docker 46145168351 actually passed image build, startup, 0014 migration, seeded data and all four Nginx proxy logins, non-superuser role and real denial of DDL/temp/version edit/truncate, and repeated migration. Final compose port assertion failed despite ps showing unpublished DB/API ports; replaced with inspection of configured/active bindings and exact web loopback binding. Added actual HTTP full container order journey under restricted role with unique synthetic SKU. These new checks await CI; no green Docker workflow claim yet. Progress credit reflects executed regional/dispatch comparisons and Docker role/HTTP verification, not new unexecuted checks. Hosted schema/data untouched; BYPASSRLS remains backend-enforced, hosted least privilege, private seed, actual Windows and independent field evaluation still open.
+
+Stage 17 part 18: Docker run 46146611122 fully green: actual container order journey, restricted DB role, Nginx proxy, seeded logins, migration replay and inspected private ports passed; Windows parser passed. Added admin-only verified post-pickup return cancellation using existing tables, no schema change: exact collected store attestation, no cash, sellable condition, incident and idempotency audit, locked reservation release without on-hand increase or sales, notifications, UI and isolated partial multi-store return regression. Damaged/missing/expired/paid returns are blocked for manual reconciliation; no real refund or payment. New changes await CI. Hosted untouched. Verified weighted estimate 93.39%; no credit for pending return validation.

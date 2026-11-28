@@ -2,7 +2,7 @@
 from decimal import Decimal
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator, StrictBool
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database.session import get_db
@@ -134,6 +134,33 @@ class ReleaseReason(BaseModel):
 
 class Incident(ReleaseReason):
     incident_id:UUID
+
+class ReturnedCancellation(BaseModel):
+    incident_id:UUID
+    resolution_id:UUID
+    returned_store_ids:list[UUID]=Field(min_length=1,max_length=10)
+    reason:str=Field(min_length=5,max_length=350)
+    all_goods_sellable:StrictBool
+    no_cash_collected:StrictBool
+    @model_validator(mode='after')
+    def attest(self):
+        self.reason=self.reason.strip()
+        if len(self.reason)<5 or not self.all_goods_sellable or not self.no_cash_collected:
+            raise ValueError('Explicit sellable physical return and no cash attestations required')
+        return self
+
+@router.post('/orders/{order_id}/cancel-returned')
+def cancel_returned(order_id:UUID,payload:ReturnedCancellation,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return transact(db,lambda:service.cancel_returned_order(db,user,order_id,payload))
+
+@router.get('/orders/{order_id}/return-check')
+def return_check(order_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    result=service.rows(db,"""SELECT p.store_id,s.name AS store_name FROM public.commerce_pickups p
+        JOIN public.stores s ON s.id=p.store_id WHERE p.order_id=:id AND p.collected_at IS NOT NULL ORDER BY p.store_id""",id=order_id)
+    return [dict(r) for r in result]
+
 
 @router.post('/orders/{order_id}/release-assignment')
 def release(order_id:UUID,payload:ReleaseReason,user:User=Depends(current_user),db:Session=Depends(get_db)):

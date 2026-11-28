@@ -244,6 +244,70 @@ def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None)
     notify(db,order['customer_id'],order_id,next_state)
     return {'order_id':str(order_id),'status':next_state,'replayed':False}
 
+def cancel_returned_order(db, user, order_id, payload):
+    """Only verified complete physical return before cash collection.
+    Release reservations without increasing on-hand inventory or recording sales.
+    Damaged, missing, expired or paid parcels require manual reconciliation.
+    """
+    if user.role!='admin':
+        raise CommerceError(403,'Administrator role required')
+    order=order_lock(db,order_id)
+    delivery=delivery_lock(db,order_id)
+    import hashlib
+    fingerprint=hashlib.sha256(json.dumps([str(payload.incident_id),sorted(map(str,payload.returned_store_ids)),payload.reason]).encode()).hexdigest()
+    event_reason='Verified return; no cash; '+fingerprint+': '+payload.reason
+    prior=one(db,'SELECT * FROM public.delivery_incidents WHERE id=:id',id=payload.resolution_id)
+    if prior:
+        if (prior['order_id']==order_id and prior['actor_id']==user.id and
+            prior['stage']=='returned_cancelled' and prior['reason']==event_reason and order['status']=='cancelled'):
+            return {'status':'cancelled','replayed':True}
+        raise CommerceError(409,'Resolution identifier already used')
+    if order['status'] not in ('picking_up','picked_up') or delivery['status']!=order['status']:
+        raise CommerceError(409,'Return cancellation only after pickup and before COD report')
+    payment=one(db,'SELECT * FROM public.commerce_payments WHERE order_id=:id FOR UPDATE',id=order_id)
+    if not payment or payment['status']!='pending' or payment['collected_at'] is not None:
+        raise CommerceError(409,'Cash reconciliation required')
+    incident=one(db,"SELECT id FROM public.delivery_incidents WHERE id=:id AND order_id=:order AND stage IN ('picking_up','picked_up')",id=payload.incident_id,order=order_id)
+    if not incident:
+        raise CommerceError(409,'A post-pickup incident report is required')
+    pickups=rows(db,'SELECT store_id,collected_at FROM public.commerce_pickups WHERE order_id=:id ORDER BY store_id FOR UPDATE',id=order_id)
+    collected={p['store_id'] for p in pickups if p['collected_at'] is not None}
+    if not collected or collected!=set(payload.returned_store_ids) or len(payload.returned_store_ids)!=len(collected):
+        raise CommerceError(409,'Every collected store parcel must be verified returned')
+    items=rows(db,'SELECT * FROM public.commerce_order_items WHERE order_id=:id ORDER BY inventory_id FOR UPDATE',id=order_id)
+    if not items or any(i['status']!='prepared' for i in items):
+        raise CommerceError(409,'Unexpected item state')
+    today=datetime.now(ZoneInfo('Asia/Kolkata')).date()
+    for item in items:
+        inv=one(db,'SELECT * FROM public.store_inventory WHERE id=:id FOR UPDATE',id=item['inventory_id'])
+        if not inv or inv['reserved_qty']<item['quantity'] or inv['available_qty']<item['quantity']:
+            raise CommerceError(409,'Inventory reconciliation required')
+        batches=rows(db,"""SELECT r.id,r.quantity,b.store_inventory_id,b.remaining_qty,b.status,b.expiry_date
+          FROM public.commerce_batch_reservations r JOIN public.stock_batches b ON b.id=r.batch_id
+          WHERE r.order_item_id=:id AND r.status='reserved' ORDER BY b.id FOR UPDATE OF b,r""",id=item['id'])
+        if sum((b['quantity'] for b in batches),Decimal(0))!=item['quantity']:
+            raise CommerceError(409,'Batch reconciliation required')
+        if any(b['store_inventory_id']!=item['inventory_id'] or b['remaining_qty']<b['quantity']
+               or b['status'] not in ('active','expiring_soon') or (b['expiry_date'] and b['expiry_date']<today) for b in batches):
+            raise CommerceError(409,'Expired or unavailable batch requires manual reconciliation')
+        run(db,"UPDATE public.store_inventory SET reserved_qty=reserved_qty-:qty,version=version+1,updated_at_utc=now() WHERE id=:id",qty=item['quantity'],id=item['inventory_id'])
+        run(db,"UPDATE public.commerce_batch_reservations SET status='released' WHERE order_item_id=:id AND status='reserved'",id=item['id'])
+    found=run(db,"""INSERT INTO public.delivery_incidents(id,order_id,actor_id,stage,reason)
+      VALUES(:id,:order,:actor,'returned_cancelled',:reason) ON CONFLICT(id) DO NOTHING RETURNING id""",
+      id=payload.resolution_id,order=order_id,actor=user.id,reason=event_reason).scalar_one_or_none()
+    if not found:raise CommerceError(409,'Resolution identifier already used')
+    run(db,"UPDATE public.commerce_order_items SET status='cancelled' WHERE order_id=:id",id=order_id)
+    run(db,"UPDATE public.commerce_orders SET status='cancelled' WHERE id=:id",id=order_id)
+    run(db,"UPDATE public.commerce_deliveries SET status='cancelled',updated_at=now() WHERE order_id=:id",id=order_id)
+    run(db,"UPDATE public.commerce_payments SET status='cancelled' WHERE order_id=:id",id=order_id)
+    run(db,"UPDATE public.delivery_assignment_history SET status='cancelled',ended_at=now(),release_reason=:reason WHERE order_id=:id AND status='accepted'",id=order_id,reason=event_reason)
+    run(db,"UPDATE public.commerce_riders SET available=false WHERE user_id=:id",id=delivery['rider_id'])
+    notify(db,order['customer_id'],order_id,'returned_cancelled')
+    notify(db,delivery['rider_id'],order_id,'returned_cancelled')
+    for s in stores_for_order(db,order_id):notify(db,s['owner_id'],order_id,'returned_cancelled')
+    return {'status':'cancelled','replayed':False}
+
+
 def split_revenue(total, quantities):
     """Allocate exact integer paise across FEFO batches using cumulative floor."""
     if not quantities or any(q<=0 for q in quantities) or total<0:

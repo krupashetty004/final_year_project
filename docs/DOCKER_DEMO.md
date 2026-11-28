@@ -21,3 +21,5 @@ The import refuses nonempty data. Never use the CI-only verification module on o
 Stop with docker compose --env-file .env.docker down (preserves data). Do not use down -v on an operator database. CI uses its own disposable project and deletes only its test volumes. This is local demo isolation, not a hardened production deployment.
 
 CI evidence: run 46145168351 passed build/startup, synthetic seed, four role logins through Nginx, restricted-role negative permissions, repeated migration; final compose port assertion failed. A more direct binding inspection and full authenticated container order journey have been added; await successful run before treating overall Docker gate as green.
+
+Full Docker workflow 46146611122 passed, including actual order journey and private host bindings. Windows parser passed; Windows operator runtime remains untested.

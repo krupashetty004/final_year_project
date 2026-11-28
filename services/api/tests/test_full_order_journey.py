@@ -172,6 +172,40 @@ def test_authenticated_order_journey(monkeypatch):
         assert action['next_expiry']==sql("SELECT ((now() AT TIME ZONE 'Asia/Kolkata')::date+1)::text").scalar_one()
         call('owner2','GET','/intelligence/stores/'+str(store)+'/summary',status=404)
         assert stock()==(Decimal(2),Decimal(0))
+        # Post-pickup returned cancellation: partial multi-store pickup,
+        # exact custody attestation, no sale or phantom stock and replay safety.
+        returned=call('customer','POST','/shopping/proposal',{**loc,'items':[
+            {'product_id':str(product),'quantity_milli':1000,'unit_type':'kg'},
+            {'product_id':str(product2),'quantity_milli':1000,'unit_type':'l'}],'budget_paise':22000})
+        order3=call('customer','POST','/shopping/sessions/'+returned['session_id']+'/approve',{'revision':1})['order_id']
+        ret='/commerce/orders/'+order3
+        call('customer','POST',ret+'/confirm-delivery-quote',{**loc,'address':'Fixture destination','expected_fee_paise':4000})
+        call('owner','POST',ret+'/stores/'+str(store)+'/prepare')
+        call('owner2','POST',ret+'/stores/'+str(store2)+'/prepare')
+        call('delivery_partner','PUT','/commerce/rider/profile',{**loc,'capacity_kg':'10','available':True})
+        call('admin','POST',ret+'/assign-rider',{'verified_load_kg':'2'})
+        call('delivery_partner','POST',ret+'/rider/accept')
+        call('delivery_partner','POST',ret+'/rider/pickups/'+str(store))
+        incident_id=str(uuid4())
+        call('delivery_partner','POST',ret+'/incident',{'incident_id':incident_id,'reason':'Fixture customer unavailable'})
+        body={'incident_id':incident_id,'resolution_id':str(uuid4()),'returned_store_ids':[str(store)],
+            'reason':'Merchant confirmed sealed sellable return','all_goods_sellable':True,'no_cash_collected':True}
+        call('customer','POST',ret+'/cancel-returned',body,403)
+        call('admin','POST',ret+'/cancel-returned',{**body,'no_cash_collected':False},422)
+        call('admin','POST',ret+'/cancel-returned',{**body,'returned_store_ids':[str(store2)]},409)
+        call('admin','POST',ret+'/cancel-returned',{**body,'incident_id':str(uuid4())},409)
+        assert stock()==(Decimal(2),Decimal(1))
+        assert call('admin','GET',ret+'/return-check')[0]['store_id']==str(store)
+        assert not call('admin','POST',ret+'/cancel-returned',body)['replayed']
+        assert call('admin','POST',ret+'/cancel-returned',body)['replayed']
+        call('admin','POST',ret+'/cancel-returned',{**body,'reason':'Different return reason'},409)
+        assert stock()==(Decimal(2),Decimal(0))
+        assert sql('SELECT available_qty,reserved_qty FROM public.store_inventory WHERE id=:id',id=inv2).one()==(Decimal(4),Decimal(0))
+        assert sql('SELECT remaining_qty FROM public.stock_batches WHERE id=:id',id=batch).scalar_one()==Decimal(2)
+        assert sql("SELECT status FROM public.commerce_payments WHERE order_id=:id",id=order3).scalar_one()=='cancelled'
+        assert sql("SELECT count(*) FROM public.commerce_batch_reservations r JOIN public.commerce_order_items i ON i.id=r.order_item_id WHERE i.order_id=:id AND r.status='released'",id=order3).scalar_one()==2
+        assert sql('SELECT count(*) FROM public.sales WHERE store_id IN (:a,:b)',a=store,b=store2).scalar_one()==3
+        assert call('customer','GET',ret)['status']=='cancelled'
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:

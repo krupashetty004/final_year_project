@@ -152,3 +152,6 @@
 - [x] Verify full core and actual regional/dispatch experiments (46145168366).
 - [x] Verify local Docker restricted DB role and actual seed/proxy role logins, repeated migration (46145168351 steps passed).
 - [ ] Verify corrected actual port binding checks and full container order journey in next CI; hosted seed and actual Windows runtime remain pending.
+
+- [x] Full Docker order journey and private ports verified (46146611122).
+- [ ] Verify guarded return cancellation API and UI regression in latest CI; paid/damaged/missing returns require manual handling.
