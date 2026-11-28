@@ -4,6 +4,8 @@ The user never supplies prices, stock, store verification or rider availability.
 No LLM-generated SQL, stock reservation or automatic substitutions.
 """
 from decimal import Decimal
+from time import monotonic
+from .intent_draft import draft_intent,DraftUnavailable
 from typing import Any, Literal, TypedDict
 from uuid import UUID
 from pydantic import BaseModel, Field, model_validator
@@ -14,6 +16,7 @@ from app.modules.shopping.basket import BasketItem,BasketRequest,optimize_basket
 from app.modules.shopping.live import matching_products,offers
 
 class LiveRequest(BaseModel):
+    allow_local_llm:bool=False
     text:str|None=Field(default=None,min_length=1,max_length=2000)
     language:Literal['en','kn','hi','te']='en'
     items:list[BasketItem]=Field(default_factory=list,max_length=30)
@@ -43,6 +46,9 @@ class State(TypedDict,total=False):
     checkout_items:list[dict[str,Any]]
     message:str
     budget_paise:int|None
+    refresh_count:int
+    tool_calls:list[dict[str,Any]]
+    intent_draft:dict[str,Any]
 
 def build_live_graph(db,customer_id,request):
     # Data is kept inside the request-scoped closure, not in a shared agent cache.
@@ -56,15 +62,23 @@ def build_live_graph(db,customer_id,request):
             return {'status':'clarification','message':'Please provide valid quantities and units.',
                 'trace':['language:invalid_input']}
         budgets=[b for b in (intent.budget_paise,request.budget_paise) if b is not None]
-        return {'intent':intent.model_dump(mode='json'),'status':'clarification' if intent.clarification else 'parsed',
+        result={'intent':intent.model_dump(mode='json'),'status':'clarification' if intent.clarification else 'parsed',
             'budget_paise':min(budgets) if budgets else None,'trace':['language:structured_text']}
+        if intent.clarification and request.allow_local_llm:
+            try:
+                result['intent_draft']=draft_intent(request.text,request.language)
+                result['trace'].append('language:local_llm_draft_review_required')
+                result['message']='Review the suggested rewrite against your original request. It is not an approved intent.'
+            except DraftUnavailable:
+                result['trace'].append('language:deterministic_clarification_fallback')
+        return result
 
     def shopping(s):
         if request.items: return {'status':'resolved','trace':s['trace']+['shopping:exact_products']}
         items=[]; choices={}
         for entry in s['intent']['items']:
             canonical=entry['product']; unit=entry['unit']; quantity=Decimal(entry['quantity'])*1000
-            if quantity!=quantity.to_integral_value() or (unit=='pcs' and quantity%1000):
+            if quantity!=quantity.to_integral_value() or (unit in ('pcs','pack') and quantity%1000):
                 return {'status':'clarification','message':'Use whole pieces and at most three decimal places.',
                     'trace':s['trace']+['shopping:invalid_quantity']}
             matches=matching_products(db,customer_id,canonical,ALIASES.get(canonical,[]),unit)
@@ -115,15 +129,36 @@ def build_live_graph(db,customer_id,request):
             'message':'Review the selected products, current price and estimated charges before checkout.',
             'trace':s['trace']+['delivery:estimated_fee','approval:customer_required']}
 
+    def refresh(s):
+        return {'refresh_count':s.get('refresh_count',0)+1,
+            'trace':s['trace']+['coordinator:refresh_same_constraints']}
+
+    def instrument(name,fn):
+        def call(state):
+            started=monotonic()
+            result=fn(state)
+            result['tool_calls']=state.get('tool_calls',[])+[{'tool_name':name,
+                'outcome':result.get('status','refreshed'),'duration_ms':max(0,round((monotonic()-started)*1000))}]
+            return result
+        return call
+
+    def after_pricing(s):
+        if s['status']=='basket_ready':return 'delivery'
+        if not s.get('refresh_count') and s.get('basket',{}).get('status') in ('unavailable','infeasible','solver_timeout'):
+            return 'refresh'
+        return 'stop'
+
     g=StateGraph(State)
-    for name,fn in [('language',language),('shopping',shopping),('inventory',inventory),('pricing',pricing),('delivery',delivery)]: g.add_node(name,fn)
+    for name,fn in [('language',language),('shopping',shopping),('inventory',inventory),('pricing',pricing),('delivery',delivery),('refresh',refresh)]:
+        g.add_node(name,instrument(name,fn))
     g.add_edge(START,'language')
-    for node,status,target in [('language','parsed','shopping'),('shopping','resolved','inventory'),
-        ('inventory','stock_checked','pricing'),('pricing','basket_ready','delivery')]:
+    for node,status,target in [('language','parsed','shopping'),('shopping','resolved','inventory'),('inventory','stock_checked','pricing')]:
         g.add_conditional_edges(node,lambda s,expected=status: 'continue' if s['status']==expected else 'stop',
             {'continue':target,'stop':END})
+    g.add_conditional_edges('pricing',after_pricing,{'delivery':'delivery','refresh':'refresh','stop':END})
+    g.add_edge('refresh','inventory')
     g.add_edge('delivery',END)
     return g.compile()
 
 def propose_live(db,customer_id,request):
-    return build_live_graph(db,customer_id,request).invoke({},config={'recursion_limit':12})
+    return build_live_graph(db,customer_id,request).invoke({},config={'recursion_limit':16})

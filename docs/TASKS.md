@@ -67,3 +67,6 @@
 
 - [ ] Stage 9 validate 0008 and local OSRM using actual OSM region graph; test directed/unreachable paths, fallback, concurrency, release and cancellation audit consistency. Real ETA error and workload evaluation pending.
 - [ ] Implement safe multi-order batching only with per-order custody, capacity and cancellation invariants; collect delivery time windows and real delivery data. Post-pickup incident resolution remains manual; do not silently release reserved goods.
+
+- [ ] Stage 10 validate 0009, concurrent session approval, savepoint rollback, stale-stock/price conflict and same-constraint replan, expired revision denial, optional local model failure and draft validation. No tests executed.
+- [ ] Stage 11 global session snapshot retention sweep, proactive event workflows and unified operational audit coverage.

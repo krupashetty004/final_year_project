@@ -21,3 +21,5 @@ Stage 7 adds store-scoped CLIP reference registration with existing model SHA-25
 Stage 8 candidate: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, 384-dimensional normalized sentence vectors, local CPU, explicit artifact fingerprint. Model download, actual language coverage assessment (especially Kannada/Telugu), revision/license verification and retrieval evaluation pending. No model training claims.
 
 Stage 9: OSRM deterministic OSM road-duration/distance baseline with OR-Tools mandatory pickup routing and workload penalty; no learned ETA model trained. Record OSM extract date, profile and OSRM version during local deployment. No real delivery labels available yet.
+
+Stage 10 optional local Ollama instruction model (operator-selected checkpoint; small multilingual model candidate), structured JSON rewrite only. No checkpoint selected/downloaded or inference executed. Record exact license, model ID and evaluation before use. Deterministic grammar fallback is default.

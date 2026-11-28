@@ -37,3 +37,5 @@ Stage 7: review validation tests added; no executed runtime or actual training/e
 Stage 8 adds Precision@K, Recall@K, NDCG@K metric functions and ranking/consent contract tests. No human relevance labels, inference, runtime results or accuracy metrics available yet.
 
 Stage 9: added mocked OSRM matrix tests, unreachable and fallback checks; not executed. Observed dispatch-to-arrival error endpoint requires actual timestamps and includes acceptance/wait, not GPS-confirmed travel error. No observed road route, on-time rate, assignment latency, workload balance or learned ETA metrics claimed.
+
+Stage 10 adds deterministic mocked refresh and draft schema tests, sanitized tool-call timing and aggregate counts. Tests not executed; no observed agent success, recovery rate, model accuracy or latency claimed.

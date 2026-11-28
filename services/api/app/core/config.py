@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
+    OLLAMA_BASE_URL: str = ""
+    OLLAMA_MODEL: str = ""
     OSRM_BASE_URL: str = ""
     TEXT_EMBEDDING_MODEL_DIR: str = ""
     SPEECH_MODEL_DIR: str = ""

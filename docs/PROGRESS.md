@@ -6,7 +6,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 |---|---:|---:|
 | Project foundation and architecture | 5% | 100% |
 | Database, authentication and authorization | 8% | 85% |
-| Transactional commerce and checkout | 8% | 80% |
+| Transactional commerce and checkout | 8% | 85% |
 | Data engineering and dataset preparation | 7% | 65% |
 | Demand forecasting and replenishment | 7% | 80% |
 | Smart pricing and merchant approvals | 7% | 80% |
@@ -15,7 +15,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Four frontend portals | 8% | 65% |
 | Rural language and speech recognition | 6% | 65% |
 | Multimodal inventory and active learning | 7% | 75% |
-| Multi-agent orchestration and self-correction | 7% | 45% |
+| Multi-agent orchestration and self-correction | 7% | 75% |
 | Advanced enhanced features | 6% | 15% |
 | Security and reliability hardening | 4% | 40% |
 | System testing, evaluation and deployment | 6% | 15% |
@@ -29,3 +29,5 @@ Stage 7 implementation: 64.35% (64.4% rounded), up 1.40 percentage points from 6
 Stage 8 implementation: 65.35% (65.4% rounded), up 1.00 percentage point from 64.35%. Hybrid catalogue discovery, optional semantic encoder/index, opt-in preferences and grounded nearby recommendations added. Actual model/index, migrations and retrieval tests pending. Next Stage 9: road-network routing and intelligent delivery optimization.
 
 Stage 9 implementation: 66.40% (66.4% rounded), up 1.05 percentage points from 65.35%. Road-matrix routing, shortlist optimization, reassignment and incident audit added. OSRM setup, migration/runtime validation, multi-order batching and real ETA evaluation pending. Next Stage 10: full multi-agent orchestration and bounded self-correction.
+
+Stage 10 implementation: 68.90% (68.9% rounded), up 2.50 percentage points from 66.40%. Versioned approval, persisted traces, bounded replanning, savepoint checkout and optional local LLM draft added. Runtime tests, proactive events and unified operational tracing pending. Next Stage 11: proactive inventory, expiry and pricing intelligence.
