@@ -32,6 +32,8 @@ def upgrade():
       event varchar(40) NOT NULL CHECK(event IN ('login','logout','password_change')),
       created_at timestamptz NOT NULL DEFAULT now())""")
     op.execute('CREATE INDEX idx_security_events_actor ON public.security_events(actor_id,created_at DESC)')
+    # chr(37) prevents psycopg/Alembic offline SQL percent escaping from
+    # changing PostgreSQL format placeholders to literal double-percent signs.
     # Revoke grants on every existing public application-owned table (including inventory event table
     # if present under either historical name). Avoid touching extensions or unrelated tables.
     op.execute("""DO $$ DECLARE item text; roles text; seq record; BEGIN
@@ -39,13 +41,13 @@ def upgrade():
         WHERE rolname IN ('anon','authenticated','service_role');
       roles := 'PUBLIC' || COALESCE(', '||roles,'');
       FOREACH item IN ARRAY ARRAY["""+','.join("'"+t+"'" for t in (*TABLES,'inventory_events','commerce_inventory_events','application_sessions','auth_rate_windows','security_events'))+"""] LOOP
-        IF to_regclass(format('public.%I',item)) IS NOT NULL THEN
-          EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',item);
-          EXECUTE format('REVOKE ALL PRIVILEGES ON TABLE public.%I FROM %s',item,roles);
+        IF to_regclass(format('public.'||chr(37)||'I',item)) IS NOT NULL THEN
+          EXECUTE format('ALTER TABLE public.'||chr(37)||'I ENABLE ROW LEVEL SECURITY',item);
+          EXECUTE format('REVOKE ALL PRIVILEGES ON TABLE public.'||chr(37)||'I FROM '||chr(37)||'s',item,roles);
           FOR seq IN SELECT ns.nspname AS schema_name,c.relname AS sequence_name
             FROM pg_depend d JOIN pg_class c ON c.oid=d.objid JOIN pg_namespace ns ON ns.oid=c.relnamespace
-            WHERE d.refobjid=to_regclass(format('public.%I',item)) AND d.deptype IN ('a','i') AND c.relkind='S'
-          LOOP EXECUTE format('REVOKE ALL PRIVILEGES ON SEQUENCE %I.%I FROM %s',seq.schema_name,seq.sequence_name,roles); END LOOP;
+            WHERE d.refobjid=to_regclass(format('public.'||chr(37)||'I',item)) AND d.deptype IN ('a','i') AND c.relkind='S'
+          LOOP EXECUTE format('REVOKE ALL PRIVILEGES ON SEQUENCE '||chr(37)||'I.'||chr(37)||'I FROM '||chr(37)||'s',seq.schema_name,seq.sequence_name,roles); END LOOP;
         END IF;
       END LOOP;
     END $$""")

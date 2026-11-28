@@ -99,3 +99,5 @@
 - [x] Stage 17 prepare Windows setup/start/check scripts, reviewed upgrade and seed procedure, current README and final demo guide.
 - [ ] Verify new CI upgrade SQL and actual snapshot import/login results; only then consider hosted canonical upgrade. Confirm hosted head and permissions afterward. Seed via private locally entered passwords; never commit passwords.
 - [ ] Run Windows smoke, browser and optional model/OSRM setup, confirm all remaining acceptance criteria.
+
+- [ ] Verify repaired offline SQL security loop and actual snapshot import in fresh CI; do not deploy failing prior artifact.

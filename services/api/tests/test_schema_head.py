@@ -20,5 +20,6 @@ def test_schema_head_and_private_tables():
               WHERE n.nspname='public' AND c.relkind='r' AND c.relname<>'spatial_ref_sys'
               AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.deptype='e')""")).all()
             assert len(tables)>=40
-            assert all(rls and not anon and not auth for _,rls,anon,auth in tables)
+            bad=[(name,rls,anon,auth) for name,rls,anon,auth in tables if not rls or anon or auth]
+            assert not bad, f'Unprotected application tables: {bad}'
     finally:engine.dispose()

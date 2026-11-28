@@ -11,3 +11,5 @@ Storage buckets, all privileges, detailed constraint/default drift and authentic
 Revision 0003_commerce_core created three new commerce tables with RLS enabled and public/anon/authenticated access revoked; existing application RLS was not changed. Privileged-role and advisor concerns above remain outstanding.
 
 2026-11-28 Stage 17 recheck: hosted Alembic remains 0003_commerce_core; users, stores, products, sales and commerce_orders counts all zero. Canonical 0003→head upgrade SQL and seed verification added to CI; no hosted mutation yet. See FINAL_DEMO.md.
+
+Stage 17 part 2: previous offline artifact rejected after schema security test failure. Wait for new verified artifact; hosted 0003 unchanged.

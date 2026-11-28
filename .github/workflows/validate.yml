@@ -67,6 +67,7 @@ jobs:
         run: |
           python -m alembic upgrade 0003_commerce_core
           python -m alembic upgrade 0003_commerce_core:head --sql > /tmp/retail-upgrade.sql
+          if grep -E '%%[Is]' /tmp/retail-upgrade.sql; then echo 'Invalid offline SQL format escaping'; exit 1; fi
           echo 'RETAIL_ALEMBIC_SQL_BEGIN'
           cat /tmp/retail-upgrade.sql
           echo 'RETAIL_ALEMBIC_SQL_END'
