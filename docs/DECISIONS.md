@@ -13,3 +13,5 @@
 - Demo seed is a one-time empty-target import, never a reset. Simulated snapshot reservations have no backing order and are cleared; placeholder references are excluded; only four privately provisioned demo accounts are active. Date rebase is optional and synthetic. Stock receipt and offline sale share checkout inventory locks and retain an append-only operation record.
 
 - Stage 5 uses optional multilingual Faster-Whisper CPU int8 with local model directory and Silero VAD. Audio is transient, authenticated and bounded; no automatic downloading or cloud speech. Transcripts and stock drafts require explicit human review. TTS uses installed local browser/OS voices only.
+
+- Stage 6 live vision uses bounded feature extraction in separate local worker; backend owns catalogue access. Require exact CLIP ONNX SHA-256 compatibility for reference vectors, not dimension alone. No automatic inventory update. Generic detector and heuristic score do not establish SKU accuracy.

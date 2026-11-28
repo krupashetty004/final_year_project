@@ -14,10 +14,12 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Delivery allocation and fulfillment | 7% | 65% |
 | Four frontend portals | 8% | 65% |
 | Rural language and speech recognition | 6% | 65% |
-| Multimodal inventory and active learning | 7% | 30% |
+| Multimodal inventory and active learning | 7% | 55% |
 | Multi-agent orchestration and self-correction | 7% | 45% |
 | Advanced enhanced features | 6% | 10% |
 | Security and reliability hardening | 4% | 40% |
 | System testing, evaluation and deployment | 6% | 15% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
+
+Stage 6 implementation: 62.95% (63.0% rounded), up 1.75 percentage points from 61.2%. Live multimodal scan and scoped vector retrieval added; persistent reference ingestion/review, actual runtime tests and real accuracy evaluation pending. Next Stage 7: merchant detection approval and active learning.

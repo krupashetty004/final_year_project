@@ -56,3 +56,6 @@
 
 - [ ] T7b Install optional speech model and dependencies on D:, run real multilingual/code-mixed consented speech tests, report actual WER/CER and entity/quantity/unit metrics. Local ASR and voice UI code added; no inference executed.
 - [ ] T7c Broaden language grammar, localize all portal UI, evaluate code-mixed speech, merchant drafts and TTS availability.
+
+- [ ] T4f Test live scan gateway and scoped pgvector retrieval with actual labeled reference images, evaluate SKU top-k, unknown rejection, visible count and latency. Code integrated; tests pending.
+- [ ] T4g Stage 7: persistent authorized references, image review records, correction feedback and explicitly confirmed stock workflows.

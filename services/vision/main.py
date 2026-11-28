@@ -5,7 +5,11 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from pipeline import ModelUnavailable, barcode, decode_image, detect, load_catalogue, read_packaging_text, rank_candidates, visual_embedding
 
+from live_features import router as live_features_router
+
 app=FastAPI(title='AI Powered Retail Connect - Vision Service',version='0.2.0')
+
+app.include_router(live_features_router)
 
 class ReviewDecision(BaseModel):
     detection_id: str = Field(min_length=1,max_length=100)

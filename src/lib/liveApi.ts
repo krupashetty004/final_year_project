@@ -41,8 +41,8 @@ export async function liveUpload<T>(path:string,blob:Blob):Promise<T>{
   const data=await response.json().catch(()=>null);
   if(!response.ok){
     if(response.status===401&&token){setLiveToken(null);window.dispatchEvent(new Event('rc-live-session-expired'));}
-    throw new LiveError(response.status,typeof data?.detail==='string'?data.detail:'Audio request failed ('+response.status+')');
+    throw new LiveError(response.status,typeof data?.detail==='string'?data.detail:'Media request failed ('+response.status+')');
   }
-  if(data===null)throw new Error('Invalid speech response');
+  if(data===null)throw new Error('Invalid media response');
   return data as T;
 }

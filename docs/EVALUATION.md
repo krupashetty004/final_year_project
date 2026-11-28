@@ -29,3 +29,5 @@ Live role portal code added; no executed browser, build or end-to-end test resul
 Synthetic import and stock operation contract tests added, not executed. No imported counts, observed sales, model metrics or concurrency outcomes claimed by this session.
 
 Stage 5: real-audio JSONL evaluation harness and mock/grammar tests added. No speech recordings, model inference or evaluation results available in this connector session. WER/CER are calculated on normalized text; code-mixed subgroup is manifest-labeled; exact tuple F1 is not a substitute for separate quantity/unit metrics.
+
+Stage 6 adds fusion/validation tests; not executed in connector session. Hosted public.vector column verified read-only; no actual reference corpus, detector fine-tuning, end-to-end inference, mAP, SKU accuracy, count error or latency metrics claimed.
