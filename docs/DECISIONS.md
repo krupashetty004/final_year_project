@@ -67,3 +67,5 @@
 - Stage 19: fitted weekly fixed effects with regularized pooled trend, eligible only on dense observed history; promote per series only when common chronological MAE improves by >=5%. No untrusted artifacts; no automatic price changes. No-stock price review is deferred and approval expires after 24 hours.
 
 - Explicit pack conflict caps heuristic score, flags barcode contradiction and keeps uncertain identity under merchant review. Product-first normalization only whole fields; no OCR digit guessing. Review agreement is descriptive and limited to recent store regions, not unbiased test accuracy.
+
+- Stage 21: waste projections are read-only seven-day FEFO scenarios using observed sales rates, not calibrated forecast intervals; no incoming stock or hold release assumptions. Block inconsistent ledgers and incompatible units; bound API to 100 listings and 10000 batch rows.

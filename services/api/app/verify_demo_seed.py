@@ -62,6 +62,19 @@ def main():
         assert client.get(path,headers=tokens['admin']).status_code==200
         assert inventory_snapshot()==before
         print('Verified owner-scoped merchant advisor, nonnegative expiry exposure and read-only stock.', {k:v for k,v in a.items() if k not in ('actions','notice')})
+        waste_path='/api/v1/intelligence/stores/'+str(store['id'])+'/waste-plan'
+        waste=client.get(waste_path,headers=tokens['owner'])
+        assert waste.status_code==200,waste.text[:400]
+        assert waste.json()['status']=='ok'
+        assert client.get(waste_path,headers=tokens['customer']).status_code==403
+        assert client.get(waste_path,headers=tokens['admin']).status_code==200
+        for item in waste.json()['items']:
+            if item['status']=='scenario_only':
+                from decimal import Decimal
+                q=[Decimal(item['scenarios'][k]['expired_qty']) for k in ('low','base','high')]
+                assert q[0]>=q[1]>=q[2]>=0
+        assert inventory_snapshot()==before
+        print('Verified read-only waste scenarios, role access and stock preservation:',len(waste.json()['items']))
         from app.verify_browser import start_browser_smoke
         start_browser_smoke(passwords,store)
 if __name__=='__main__':main()

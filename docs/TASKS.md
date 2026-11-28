@@ -161,3 +161,6 @@
 
 - [x] Stage 19 full CI and source audit verified (46147456340); Stage 20 recognition helpers 21 local tests passed.
 - [ ] Stage 20 live fusion, product-first parser and merchant review metrics full CI. Independent speech/handwriting/SKU samples remain pending.
+
+- [x] Execute 11 FEFO waste scenario regressions with 500 randomized cases.
+- [ ] Verify Stage 21 waste API/merchant UI/seed integration. Independent field data, Windows startup and hosted private seed remain pending.

@@ -9,6 +9,7 @@ from app.modules.commerce.router import transact
 from app.modules.commerce.service import CommerceError
 from .proactive import run
 from .business_advisor import report as advisor_report
+from .waste_live import report as waste_report
 
 router=APIRouter(prefix='/intelligence',tags=['proactive intelligence'])
 
@@ -42,6 +43,11 @@ def summary(store_id:UUID,user:User=Depends(current_user),db:Session=Depends(get
     return {'sales_30d':dict(sales),'checks':dict(checks),'unacknowledged_alerts_7d':[dict(c) for c in counts],
         'advisor':advisor_report(db,store_id),
         'notice':'Recorded gross profit before delivery, wastage and operating expenses; synthetic records labelled. Alerts are review prompts, not confirmed losses or savings.'}
+
+@router.get('/stores/{store_id}/waste-plan')
+def waste_plan(store_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    store_scope(db,user,store_id)
+    return waste_report(db,store_id)
 
 @router.get('/admin/alerts')
 def admin_alerts(user:User=Depends(current_user),db:Session=Depends(get_db)):
