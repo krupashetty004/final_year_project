@@ -7,7 +7,7 @@ by the rider and customer, not verified by a payment gateway.
 import json
 import math
 from decimal import Decimal
-from datetime import datetime
+from datetime import datetime,timezone
 from zoneinfo import ZoneInfo
 from uuid import UUID
 from sqlalchemy import text
@@ -64,6 +64,8 @@ def quote(db, customer_id, order_id, lat, lon):
     order = order_lock(db, order_id, customer_id)
     if order['status'] not in ('reserved','prepared'):
         raise CommerceError(409, 'Order cannot be quoted in this state')
+    if order['status']=='reserved' and order['expires_at']<=datetime.now(timezone.utc):
+        raise CommerceError(409,'Reservation expired; review order history')
     existing = one(db, 'SELECT * FROM public.commerce_deliveries WHERE order_id=:id', id=order_id)
     if existing:
         raise CommerceError(409, 'Delivery already confirmed')

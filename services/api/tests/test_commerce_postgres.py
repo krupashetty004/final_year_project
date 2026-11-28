@@ -12,10 +12,10 @@ from app.core.config import Settings
 from app.modules.commerce.contracts import CheckoutRequest
 from app.modules.commerce.service import checkout,cancel,prepare_store,expire_stale,CommerceError
 
-@pytest.mark.skipif(os.environ.get('RUN_SUPABASE_INTEGRATION')!='1',reason='explicit opt-in required')
+@pytest.mark.skipif(os.environ.get('RUN_LOCAL_DB_INTEGRATION')!='1',reason='explicit opt-in required')
 def test_reservation_transaction_and_rollback():
-    url=Settings().DATABASE_URL; parsed=make_url(url); ref='dwkpwriofssxmlgvyfyt'
-    assert parsed.host==f'db.{ref}.supabase.co' or (parsed.host and parsed.host.endswith('.pooler.supabase.com') and parsed.username==f'postgres.{ref}')
+    url=Settings().DATABASE_URL; parsed=make_url(url)
+    assert parsed.host in ('localhost','127.0.0.1','::1') and parsed.database=='retail_connect_test', 'Use disposable local retail_connect_test only'
     engine=create_engine(url,hide_parameters=True,connect_args={'connect_timeout':10})
     conn=engine.connect(); outer=conn.begin(); session=Session(bind=conn,join_transaction_mode='create_savepoint')
     try:

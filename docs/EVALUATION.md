@@ -49,3 +49,5 @@ Stage 13 added address, initial price and provisioning contract tests; no runtim
 Stage 14 executed standalone seed-42 synthetic benchmark (ml/experiments/stage14_synthetic_benchmark.json): 33600 daily observations, 4000 censored days, 2520 delivery scenarios. Held-out one-day MAE kg ridge 1.316671 vs moving average 1.424123; pieces ridge 1.322821 vs moving average 1.398792. Simulated ETA MAE ridge 1.723982 min vs road constant speed 3.966506 min. Exact basket 96/140 budget feasible versus greedy 95/140. Report includes validation-selected parameters and full limitations. Actual standalone function executed; CLI, actual APIs, model weights for other agents, real data, real profit/waste and integration not evaluated.
 
 Stage 15: read-only hosted permission/advisor audit executed. Added security boundary and session claim tests; database migration and full runtime test execution pending. No claim that hosted database vulnerabilities have been resolved. Existing PostGIS advisories remain open.
+
+Stage 16 initial pass adds integration and schema grant checks and enables branch CI. Full CI results pending; no unexecuted pass or hosted migration claim.

@@ -1,4 +1,4 @@
-"""Opt-in hosted integration test. Uses a single outer transaction and rolls it back."""
+"""Opt-in disposable PostgreSQL integration test. Uses a single outer transaction and rolls it back."""
 import os,uuid
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -12,15 +12,14 @@ from app.database.session import get_db
 from app.main import app
 from app.modules.auth import router as auth
 
-@pytest.mark.skipif(os.environ.get('RUN_SUPABASE_INTEGRATION')!='1',reason='explicit opt-in required')
+@pytest.mark.skipif(os.environ.get('RUN_LOCAL_DB_INTEGRATION')!='1',reason='explicit opt-in required')
 def test_authentication_with_rolled_back_real_postgres():
-    url=Settings().DATABASE_URL; parsed=make_url(url); ref='dwkpwriofssxmlgvyfyt'
-    assert parsed.host==f'db.{ref}.supabase.co' or (parsed.host and parsed.host.endswith('.pooler.supabase.com') and parsed.username==f'postgres.{ref}')
+    url=Settings().DATABASE_URL; parsed=make_url(url)
+    assert parsed.host in ('localhost','127.0.0.1','::1') and parsed.database=='retail_connect_test', 'Use disposable local retail_connect_test only'
     engine=create_engine(url,hide_parameters=True,connect_args={'connect_timeout':10})
     email=f'codex-test-{uuid.uuid4().hex}@example.invalid'
     conn=engine.connect(); outer=conn.begin(); session=Session(bind=conn,join_transaction_mode='create_savepoint',expire_on_commit=False)
     try:
-        assert conn.execute(text('select ssl from pg_stat_ssl where pid=pg_backend_pid()')).scalar_one() is True
         app.dependency_overrides[get_db]=lambda:session
         auth._attempts.clear()
         with patch.object(auth,'get_settings',return_value=SimpleNamespace(JWT_SECRET='isolated-test-secret-with-at-least-32-bytes',ACCESS_TOKEN_EXPIRE_MINUTES=30)):
@@ -31,17 +30,19 @@ def test_authentication_with_rolled_back_real_postgres():
             assert login.status_code==200
             me=client.get('/api/v1/auth/me',headers={'Authorization':'Bearer '+login.json()['access_token']})
             assert me.status_code==200 and me.json()['role']=='customer'
+            assert client.post('/api/v1/auth/logout',headers={'Authorization':'Bearer '+login.json()['access_token']}).status_code==200
+            assert client.get('/api/v1/auth/me',headers={'Authorization':'Bearer '+login.json()['access_token']}).status_code==401
     finally:
         app.dependency_overrides.clear(); auth._attempts.clear(); session.close(); outer.rollback(); conn.close()
     with engine.connect() as check:
         assert check.execute(text('select count(*) from public.users where email=:email'),{'email':email}).scalar_one()==0
     engine.dispose()
-@pytest.mark.skipif(os.environ.get('RUN_SUPABASE_INTEGRATION')!='1',reason='explicit opt-in required')
+@pytest.mark.skipif(os.environ.get('RUN_LOCAL_DB_INTEGRATION')!='1',reason='explicit opt-in required')
 def test_forecasting_live_sales_and_owner_isolation():
     from datetime import datetime,timedelta,timezone
     from app.modules.auth.router import current_user
-    url=Settings().DATABASE_URL; parsed=make_url(url); ref='dwkpwriofssxmlgvyfyt'
-    assert parsed.host==f'db.{ref}.supabase.co' or (parsed.host and parsed.host.endswith('.pooler.supabase.com') and parsed.username==f'postgres.{ref}')
+    url=Settings().DATABASE_URL; parsed=make_url(url)
+    assert parsed.host in ('localhost','127.0.0.1','::1') and parsed.database=='retail_connect_test', 'Use disposable local retail_connect_test only'
     engine=create_engine(url,hide_parameters=True,connect_args={'connect_timeout':10})
     user_id,store_id,product_id=uuid.uuid4(),uuid.uuid4(),uuid.uuid4()
     conn=engine.connect(); outer=conn.begin(); session=Session(bind=conn,join_transaction_mode='create_savepoint',expire_on_commit=False)

@@ -84,3 +84,5 @@
 
 - [ ] Stage 15 validate 0013 in disposable PostgreSQL including grants, session cap, revoked/expired token, concurrent login/password change, per-account rate limit, auth retention and role isolation; then review hosted application. Extension advisories unresolved; disable unused Data API via dashboard after operator verification. Dedicated backend role and proxy/TLS hardening pending.
 - [ ] Stage 16 run full frontend/backend CI and disposable PostgreSQL end-to-end tests; fix blockers before deployment.
+
+- [ ] Stage 16 inspect actual CI outcomes and repair failures; verify full customer→merchant→rider→receipt flow, role isolation, migrations, optional workers, browser/PWA and production readiness. CI setup and targeted source fixes committed.

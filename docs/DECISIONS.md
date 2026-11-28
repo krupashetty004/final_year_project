@@ -33,3 +33,5 @@
 - Stage 14 research generator is separate from canonical SQLite and hosted PostgreSQL, explicitly synthetic. Fixed chronological splits, validation-only ridge penalty selection, no mixing kg and pieces errors. No learned prices or ETA promoted to service; synthetic regression coefficient does not establish real elasticity. Exact basket enumeration is independent, not proof of live optimizer correctness.
 
 - Stage 15 uses application-owned session records, not Supabase Auth identity; deny browser-role database grants and keep authorization in FastAPI. No blanket schema/extension mutation. JWTs issued before 0013 require re-login. Per-account fixed hourly HMAC bucket and per-process IP limiter are initial limits; not distributed IP protection. Auth maintenance explicit, no raw secrets/inputs in security logs. Production requires trusted reverse proxy with access logs disabled/redacted and TLS.
+
+- Stage 16 CI uses disposable loopback retail_connect_test only, no hosted credentials or DDL; public repository standard Linux runner. Store pickup limit aligned between basket and checkout. Keep progress unchanged until executed checks support an increase.

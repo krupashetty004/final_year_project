@@ -30,11 +30,13 @@ def checkout(db:Session,customer_id:uuid.UUID,request:CheckoutRequest):
         existing=db.execute(text('SELECT id,request_hash,status,total_paise,expires_at FROM public.commerce_orders WHERE customer_id=:customer AND idempotency_key=:key'),{'customer':customer_id,'key':request.idempotency_key}).mappings().one()
         if existing['request_hash']!=digest: raise CommerceError(409,'Idempotency key was used for a different basket')
         return {'order_id':str(existing['id']),'status':existing['status'],'merchandise_total_paise':existing['total_paise'],'expires_at':existing['expires_at'].isoformat(),'replayed':True}
-    total=0
+    total=0; store_ids=set()
     for item in sorted(request.items,key=lambda x:str(x.inventory_id)):
         inv=db.execute(text('''SELECT i.*,s.is_verified FROM public.store_inventory i JOIN public.stores s ON s.id=i.store_id
           WHERE i.id=:id FOR UPDATE OF i'''),{'id':item.inventory_id}).mappings().one_or_none()
         if inv is None or not inv['is_listed'] or not inv['is_verified']: raise CommerceError(409,'Inventory unavailable')
+        store_ids.add(inv['store_id'])
+        if len(store_ids)>10:raise CommerceError(422,'At most ten stores per order')
         if inv['selling_price_paise']!=item.expected_unit_price_paise: raise CommerceError(409,'Price changed; review basket')
         if inv['unit_type'] in ('pcs','pack') and item.quantity!=item.quantity.to_integral_value(): raise CommerceError(422,'Packaged item quantity must be whole')
         if inv['available_qty']-inv['reserved_qty']<item.quantity: raise CommerceError(409,'Insufficient stock')

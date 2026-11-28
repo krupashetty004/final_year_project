@@ -57,6 +57,8 @@ def optimize_basket(request: BasketRequest):
     delivery_cost=sum(store_info[s][0]*active[s] for s in stores)
     total=product_cost+delivery_cost
     if request.budget_paise is not None: model.Add(total<=request.budget_paise)
+    # Dispatch accepts at most ten mandatory store pickups.
+    model.Add(sum(active.values())<=10)
     if request.strategy=='single_store': model.Add(sum(active.values())==1)
     eta=model.NewIntVar(0,10000,'eta')
     model.AddMaxEquality(eta,[store_info[s][1]*active[s] for s in stores])

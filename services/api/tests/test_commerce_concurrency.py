@@ -10,10 +10,10 @@ from app.core.config import Settings
 from app.modules.commerce.contracts import CheckoutRequest
 from app.modules.commerce.service import checkout,CommerceError
 
-@pytest.mark.skipif(os.environ.get('RUN_SUPABASE_INTEGRATION')!='1',reason='explicit opt-in required')
+@pytest.mark.skipif(os.environ.get('RUN_LOCAL_DB_INTEGRATION')!='1',reason='explicit opt-in required')
 def test_competing_checkouts_do_not_oversell():
-    url=Settings().DATABASE_URL; parsed=make_url(url); ref='dwkpwriofssxmlgvyfyt'
-    assert parsed.host==f'db.{ref}.supabase.co' or (parsed.host and parsed.host.endswith('.pooler.supabase.com') and parsed.username==f'postgres.{ref}')
+    url=Settings().DATABASE_URL; parsed=make_url(url)
+    assert parsed.host in ('localhost','127.0.0.1','::1') and parsed.database=='retail_connect_test', 'Use disposable local retail_connect_test only'
     engine=create_engine(url,hide_parameters=True,connect_args={'connect_timeout':10},pool_size=3,max_overflow=0)
     owner,c1,c2,store,product,inv,batch=[uuid.uuid4() for _ in range(7)]; ids={'owner':owner,'c1':c1,'c2':c2,'store':store,'product':product,'inv':inv,'batch':batch}
     try:
@@ -54,6 +54,7 @@ def test_competing_checkouts_do_not_oversell():
             assert c.execute(text("select count(*) from public.commerce_orders where customer_id=:id and idempotency_key='concurrent-same'"),{'id':c1}).scalar_one()==1
     finally:
         with engine.begin() as c:
+            c.execute(text('delete from public.commerce_notifications where order_id in (select id from public.commerce_orders where customer_id in (:a,:b))'),{'a':c1,'b':c2})
             c.execute(text('delete from public.commerce_batch_reservations where order_item_id in (select id from public.commerce_order_items where order_id in (select id from public.commerce_orders where customer_id in (:a,:b)))'),{'a':c1,'b':c2})
             c.execute(text('delete from public.commerce_order_items where order_id in (select id from public.commerce_orders where customer_id in (:a,:b))'),{'a':c1,'b':c2})
             c.execute(text('delete from public.commerce_orders where customer_id in (:a,:b)'),{'a':c1,'b':c2})
