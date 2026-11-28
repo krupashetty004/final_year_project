@@ -33,4 +33,6 @@ The React/Vite PWA, FastAPI, PostgreSQL/Supabase, LangGraph and OR-Tools runtime
 
 **Current development migration gate:** new code targets `0015_delivery_batches`, pending CI; hosted remains `0014_order_budget`. Do not run the new release against hosted until the migration is reviewed and applied. Existing Docker data requires an explicit backed-up upgrade; fresh disposable CI is separate.
 
-**Current schema:** hosted 0015_delivery_batches verified; new development targets 0016_refund_reconciliation pending CI. Verified e9dbf63 remains compatible with hosted. Do not upgrade a nonempty database automatically.
+**Current schema:** hosted and validated application both at 0016_refund_reconciliation; see current FINAL_HANDOVER.md. Do not upgrade a nonempty database automatically.
+
+Current verified baseline: f41d691, [370 backend tests and five frontend tests](https://github.com/krupashetty004/final_year_project/actions/runs/46159731013), [Docker](https://github.com/krupashetty004/final_year_project/actions/runs/46159731166). See FINAL_HANDOVER.md for the authoritative current operator steps.

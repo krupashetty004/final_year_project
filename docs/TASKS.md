@@ -197,4 +197,7 @@
 - [x] Verify 0015 migration, database guard, full two-order HTTP journey and browser integrations (46159234488); hosted 0015 applied and audited.
 
 - [x] Implement full completed COD refund and whole damaged-parcel write-off; 24 local helper tests.
-- [ ] Validate 0016 migration, refund/write-off integration and current Docker. Then synchronize hosted 0016 only after isolated success. Windows/private seed and independent field validation remain open.
+- [x] Validate 0016 migration, refund/write-off integration and current Docker (46159731013/46159731166); hosted 0016 applied and verified.
+
+- [x] Execute six public speech metric/sample tests.
+- [ ] Obtain actual public human read-speech metrics; independent retail/handwriting/SKU/ETA evidence and local Windows/private seed remain open.

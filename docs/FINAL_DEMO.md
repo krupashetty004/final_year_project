@@ -98,3 +98,5 @@ Optional admin dispatch duration limit is added; new integration pending. It bou
 Current migration gate: development targets 0015_delivery_batches (pending isolated CI); hosted remains 0014. Do not start the new API against hosted until 0015 is verified and applied. Do not automatically upgrade an existing nonempty Docker volume.
 
 Current migration gate: hosted 0015 verified, development 0016 pending CI; use verified e9dbf63 only against hosted until 0016 is reviewed and applied.
+
+Latest canonical migration 0016_refund_reconciliation is verified in isolated CI and applied to the empty hosted project. Current startup instructions: FINAL_HANDOVER.md. Older migration-gate entries above are historical.

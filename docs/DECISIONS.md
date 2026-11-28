@@ -89,3 +89,5 @@
 - Part 30: permit exactly two declared group orders per active rider with guarded schema membership; no unrelated active deliveries. Group lock after own order lock serializes per-order custody; replay locks both order rows first. Require both accepts, all pickups and first delivery settlement before second arrival. Preserve separate COD, fees and inventory; estimates are not guaranteed; batch release/cancellation can change route. New migration not applied hosted pending isolated CI.
 
 - Part 31: completed full COD refunds are separate audit records and payment state; no automatic restock or real payment. Pre-receipt damaged entire returned parcels are explicitly segregated and written off against original reservations; no sale. Other holds preserved. 0015 hosted migration verified, 0016 awaits CI.
+
+- Part 31 acceptance: 0016 tested and hosted synchronized; completed full COD refund preserves gross sales and no automatic restock. Public benchmark uses immutable four-language SIB-FLEURS derivative and reports general WER/CER, not retail intent.
