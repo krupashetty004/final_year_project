@@ -167,3 +167,7 @@
 
 - [x] Stage 22 local 28 tests: independent basket reconciliation, fractional waste conservation and header framing.
 - [ ] Verify repaired seeded waste integration, graph recovery and security middleware in next CI; local Windows, hosted seed and independent field evaluation remain outstanding.
+
+- [x] Verify stage 22 full core CI and corrected waste integration (46148554192).
+- [x] Execute 21 shelf and speech evaluation helper regressions.
+- [ ] Validate new evaluator integration and perform final handover; independent data and operator-local tasks remain open.

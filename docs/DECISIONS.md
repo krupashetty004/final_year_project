@@ -71,3 +71,5 @@
 - Stage 21: waste projections are read-only seven-day FEFO scenarios using observed sales rates, not calibrated forecast intervals; no incoming stock or hold release assumptions. Block inconsistent ledgers and incompatible units; bound API to 100 listings and 10000 batch rows.
 
 - Stage 22: independently reconcile optimizer output before generating checkout lines; one bounded retry for invalid evidence, then fail closed. Quantize scenario demand to thousandths before allocation. Reject duplicate singleton and conflicting framing headers, check declared write body length.
+
+- Stage 23: use fixed-IoU confidence-ordered matching for operational region evaluation, missed truth in end-to-end SKU denominators, null when no denominator. Do not label as mAP. Validate speaker split and byte duplicates before speech inference; report component recall against all expected items.

@@ -1,6 +1,6 @@
 # Final local demonstration — Windows
 
-The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Latest verified complete core CI: 119 backend tests, five frontend tests, four Chromium portals, offline catalogue and receipt, advisor, and migration head 0014 passed in run 46143489546. Separate model fixture evidence is documented in EVALUATION.md. Windows runtime and hosted seed remain unverified.
+The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Latest verified complete core CI: 217 backend tests, five frontend tests, four Chromium portals, seeded waste advisor and migration head 0014 passed in run 46148554192. Separate model fixture evidence is documented in EVALUATION.md. Windows runtime and hosted seed remain unverified.
 
 ## 1. Pull without losing existing local files
 
@@ -87,3 +87,5 @@ Stage 17 part 13: hosted migration head remains 0014; latest full application gr
 Current acceptance matrix: docs/ACCEPTANCE_MATRIX.md. Hosted head 0014, private seed and Windows startup pending. Docker deployment must be repaired and verified separately.
 
 Optional separate local Docker path: docs/DOCKER_DEMO.md. Fresh Compose CI is pending; do not confuse Docker data with hosted Supabase.
+
+Independent field evaluation: see ml/datasets/collection_templates.md; no field data or credentials should be committed.

@@ -11,6 +11,7 @@ from decimal import Decimal
 from pathlib import Path
 from .speech import transcribe,SpeechError,MAX_BYTES
 from .intent import parse,normalize
+from .field_manifest import validate_manifest,component_counts
 
 def distance(a,b):
     row=list(range(len(b)+1))
@@ -28,14 +29,8 @@ def entities(items):
 
 def evaluate(manifest,model_dir):
     groups=defaultdict(Counter)
-    for line in manifest.read_text(encoding='utf-8').splitlines():
-        if not line.strip():continue
-        r=json.loads(line)
-        if r['split']!='test':continue
-        if not all(r.get(k) for k in ('source','license_or_consent','speaker_id','transcript','audio','language')):
-            raise ValueError('Missing provenance or consent')
-        path=(manifest.parent/r['audio']).resolve()
-        if not path.is_relative_to(manifest.parent.resolve()) or path.stat().st_size>MAX_BYTES:raise ValueError('Invalid audio path or size')
+    rows=[json.loads(line) for line in manifest.read_text(encoding='utf-8').splitlines() if line.strip()]
+    for r,path in validate_manifest(rows,manifest.parent,MAX_BYTES):
         expected=entities(r['items']);ref=norm(r['transcript'])
         if not ref:raise ValueError('Empty reference')
         start=time.perf_counter()
@@ -49,10 +44,15 @@ def evaluate(manifest,model_dir):
             c=groups[group];c['samples']+=1;c['word_errors']+=distance(ref.split(),hyp.split());c['words']+=len(ref.split())
             c['char_errors']+=distance(list(ref),list(hyp));c['chars']+=len(ref);c['exact_intent']+=int(pred==expected and not failed)
             c['tp']+=sum((pred&expected).values());c['predicted']+=sum(pred.values());c['expected']+=sum(expected.values())
+            components=component_counts(expected,pred)
+            for key in ('product_tp','quantity_correct','unit_correct'):c[key]+=components[key]
             c['language_correct']+=lang_ok;c['failures']+=failed;c['seconds']+=elapsed
     if not groups:raise ValueError('No test rows; no metrics produced')
     return {g:{'samples':c['samples'],'wer':c['word_errors']/c['words'],'cer':c['char_errors']/c['chars'],
         'intent_exact_match':c['exact_intent']/c['samples'],'entity_f1':2*c['tp']/max(1,c['predicted']+c['expected']),
+        'product_entity_f1':2*c['product_tp']/max(1,c['predicted']+c['expected']),
+        'quantity_accuracy':c['quantity_correct']/c['expected'] if c['expected'] else None,
+        'unit_accuracy':c['unit_correct']/c['expected'] if c['expected'] else None,
         'language_accuracy':c['language_correct']/c['samples'],'failures':c['failures'],'mean_latency_s':c['seconds']/c['samples']} for g,c in groups.items()}
 
 def main():

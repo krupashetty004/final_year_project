@@ -10,14 +10,14 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Data engineering and dataset preparation | 7% | 97% |
 | Demand forecasting and replenishment | 7% | 97% |
 | Smart pricing and merchant approvals | 7% | 96% |
-| Customer shopping and basket optimization | 7% | 97% |
+| Customer shopping and basket optimization | 7% | 99% |
 | Delivery allocation and fulfillment | 7% | 97% |
 | Four frontend portals | 8% | 99% |
-| Rural language and speech recognition | 6% | 91% |
-| Multimodal inventory and active learning | 7% | 93% |
-| Multi-agent orchestration and self-correction | 7% | 98% |
-| Advanced enhanced features | 6% | 93% |
-| Security and reliability hardening | 4% | 98% |
+| Rural language and speech recognition | 6% | 95% |
+| Multimodal inventory and active learning | 7% | 97% |
+| Multi-agent orchestration and self-correction | 7% | 100% |
+| Advanced enhanced features | 6% | 97% |
+| Security and reliability hardening | 4% | 99% |
 | System testing, evaluation and deployment | 6% | 98% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
@@ -99,3 +99,5 @@ Stage 17 part 20: 95.64% (+1.13 points). Core CI 46147456340 green: 144 backend 
 Stage 17 part 21: 96.68% (+1.04 points). Part 20 full core CI 46147831659 passed: 175 passed, 2 warnings in 8.01s; Verified real browser role: customer; Verified real browser role: owner; Verified real browser role: delivery_partner; Verified real browser role: admin. Speech/OCR run 46147831701 passed. Added read-only 7-day FEFO waste projection with low/base/high observed-sales scenarios, strict reservation/cost validation, existing-expired exclusions, expiry-day inclusive allocation, quantity conservation and insufficient-history abstention. 11 focused local tests passed (0.14s), including 500 seeded randomized FEFO/FIFO comparisons and order invariance; exact source/test Git hashes verified. Added role-scoped single-snapshot bounded waste API, ledger/units gates, merchant UI and seeded API checks. New API/UI/seed checks await CI. No independent physical stock or demand accuracy, no automatic changes, no savings claim. Hosted unchanged. Progress credit for executed helper tests and prior verified integration only.
 
 Stage 17 part 22: 96.93% (+0.25 points). CI 46148079044 frontend passed; 186 backend pytest cases passed (7.30s, 2 warnings), but seeded waste integration failed exact Decimal conservation when repeating 28-day rates were allocated. Fixed daily rate/scenario demand rounding to thousandths before allocation; 500 randomized fractional cases conserve stock and maintain ordered scenarios. Added independent basket reconciliation against exact requested items, live offers, prices/fees, quantities, budget, store limit, ETA and unique inventory IDs; 15 local tests including 500 randomized tamper cases. Added singleton HTTP header/framing checks and length validation; 12 local helper tests. Total 28 focused local tests passed (0.18s); exact six helper/test Git blobs verified. Integrated guards into graph and middleware; added bounded invalid-evidence recovery tests and HTTP boundary integration test pending full CI. No credit for unexecuted integration, no hosted changes. Full previous CI red; corrected waste integration and current graph/browser validation still required. Target +1 point not met; do not inflate tracker.
+
+Stage 17 part 23: 98.01% (+1.08 points). Full core CI 46148554192 passed 217 backend tests (10.37s, 2 warnings), frontend build/5 tests, four Chromium roles, real tracked synthetic seed, worker and read-only waste API on 16 listings; stock preservation and role access confirmed. Independent basket validation, invalid-output recovery and HTTP boundary tests passed. Added fixed-IoU confidence-ordered one-to-one shelf evaluation with end-to-end SKU ranking/unknown recall/count errors, and speech manifest speaker split, duplicate/audio hash/path checks and product/quantity/unit component metrics. Executed 21 focused local tests (0.07s); four exact Git blobs verified. New evaluator integration and CLI await CI; no new human/shelf accuracy or actual detector mAP. Progress credits tested evaluation infrastructure and verified prior live integration, not independent field performance. Hosted untouched. Windows actual startup, private hosted seed, independent labels/audio, real regional road graph and remaining non-core limitations open.

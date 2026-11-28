@@ -10,3 +10,9 @@ Collect only with documented consent, permitted purpose, approved retention and 
 - Agent task evaluation: scenario_id, fixture_version, intended_skus, constraints, expected_state, observed_state, recovery_attempts, duration_ms, approval_required, outcome. Measure actual execution on isolated fixtures; never use real checkout/payment.
 
 Existing SKU-110K converter and speech manifest template are retained. Public dataset candidates in PROJECT_SPEC require separate licence, access, size and revision verification before any download. No external dataset was acquired in Stage 14.
+
+## Stage 23 evaluation commands
+
+From services/api with the API environment active, use `python -m app.modules.language.evaluate D:/retail-field/speech.jsonl --model-dir D:/dev-cache/models/whisper-small --output D:/retail-field/speech-metrics.json`. Include all train/validation/test rows in the manifest for speaker-disjoint checks; each audio path is relative to the manifest, and optional audio_sha256 is verified. Keep the data outside Git.
+
+Shelf evaluation: `python -m app.modules.inventory.evaluate_regions D:/retail-field/shelf.jsonl --output D:/retail-field/shelf-metrics.json`. Each row contains image_id, image_sha256, capture_session, permission_id, source_kind (consented_field/licensed_public/synthetic_fixture), split (reference/train/validation/test); test rows contain truth (list of bbox normalized xyxy and sku, null for out-of-catalogue) and predictions (list of bbox, confidence, ranked_skus up to five, unknown boolean). Include reference and other split metadata for leakage checks. Predictions must come from actual inference, never labels; verify image hash and permissions independently. Fixed-IoU confidence-ordered matching is not mAP; no new field samples supplied. Keep source types separate for interpretation.
