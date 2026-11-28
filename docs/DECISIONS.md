@@ -79,3 +79,5 @@
 - Optional admin dispatch duration constraint uses solver time zero and destination deadline with independent post-solver verification. It is an estimate only, no promise of arrival, no persisted customer scheduling or cross-order batching.
 
 - Part 26: whole-rupee price rounding is optional, never reverses proposal direction, and falls back to exact valid paise when necessary. Pre-first-positive-sale days are unknown rather than zero observations; later zero recorded sales are not evidence of zero demand. No new schema or learned price-response promotion.
+
+- Part 27: merchant recommendations and approval fail closed on batch/hold discrepancies or mismatched store/product IDs; no automatic stock correction and no claim of physical accuracy. Legacy pricing rounding tests must not permit reversing a recommendation's direction.

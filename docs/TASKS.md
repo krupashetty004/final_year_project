@@ -182,3 +182,6 @@
 - [x] Verify route limit, current Docker and artificial OSRM integration (46149624313/46149624349/46149624316).
 - [x] Execute 21 pricing direction and observed-history helper tests.
 - [ ] Verify updated live forecasting and pricing integration in CI; operator Windows/private seed and independent field validation remain open.
+
+- [x] Execute ten ledger consistency helper tests with 1,000 randomized cases; correct conflicting legacy pricing test.
+- [ ] Verify corrected pricing/history and merchant ledger integration in CI; paid/damaged returns, cross-order batching, actual Windows/private seed and independent field evaluation remain open.
