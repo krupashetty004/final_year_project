@@ -25,3 +25,5 @@ Delivery lifecycle: added focused tariff, revenue allocation, validation and rol
 Live agents: added request validation, clarification, mocked server-offer and rounding tests; not executed. Read-only stock query returned no rows on empty hosted catalogue; no retrieval accuracy, checkout or pricing evaluation established.
 
 Live role portal code added; no executed browser, build or end-to-end test results. A seeded database and migration 0004 are necessary for exercising fulfillment.
+
+Synthetic import and stock operation contract tests added, not executed. No imported counts, observed sales, model metrics or concurrency outcomes claimed by this session.

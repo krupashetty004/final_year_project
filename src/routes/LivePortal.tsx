@@ -43,7 +43,7 @@ function Auth({onLogin}:{onLogin:(user:Account)=>void}){
     })}}>
       {register&&<Field label="Full name"><input className={field} required value={name} onChange={e=>setName(e.target.value)}/></Field>}
       <Field label="Email"><input className={field} type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></Field>
-      <Field label="Password"><input className={field} type="password" autoComplete={register?'new-password':'current-password'} required minLength={register?8:1} maxLength={72} value={password} onChange={e=>setPassword(e.target.value)}/></Field>
+      <Field label="Password"><input className={field} type="password" autoComplete={register?'new-password':'current-password'} required minLength={register?12:1} maxLength={72} value={password} onChange={e=>setPassword(e.target.value)}/></Field>
       <Button type="submit" disabled={w.busy} className="w-full">{register?'Register and sign in':'Sign in'}</Button>
     </form>
     <Button variant="ghost" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create customer account'}</Button>
@@ -147,9 +147,31 @@ function Customer(){
 type Store={id:string;name:string;city:string;is_verified:boolean};
 type Inventory={id:string;product_id:string;name:string;brand:string;unit_type:string;available_qty:string;reserved_qty:string;selling_price_paise:number;version:number};
 type Analysis={recommendation_id:string|null;inventory_version:number;rounded_price_paise:number|null;forecast:number[];inventory:{order_quantity:string;low_stock:boolean;expiry_alert:boolean};pricing:{explanation:string[]};limitations:string[]};
+function StockActions({item,onSaved}:{item:Inventory;onSaved:()=>Promise<void>}){
+  const w=useWork(),[kind,setKind]=useState<'receive'|'offline-sale'>('receive'),[qty,setQty]=useState(''),[batch,setBatch]=useState(''),[cost,setCost]=useState(''),[expiry,setExpiry]=useState(''),[operationId,setOperationId]=useState(''),[history,setHistory]=useState<{id:string;operation:string;quantity_delta:string;created_at:string}[]>([]);
+  const submit=()=>void w.work(async()=>{
+    if(!qty.trim()||Number(qty)<=0)throw new Error('Enter a positive quantity.');
+    const id=operationId||crypto.randomUUID();setOperationId(id);
+    const body={operation_id:id,expected_version:item.version,quantity:qty};
+    if(kind==='receive'){
+      if(!batch.trim()||!cost.trim()||Number(cost)<0)throw new Error('Batch and cost are required.');
+      await live('/merchant/inventory/'+item.id+'/receive','POST',{...body,batch_code:batch,cost_price_paise:Math.round(Number(cost)*100),expiry_date:expiry||null});
+    }else{
+      await live('/merchant/inventory/'+item.id+'/offline-sale','POST',{...body,expected_unit_price_paise:item.selling_price_paise});
+    }
+    setOperationId('');setQty('');await onSaved();w.setNotice('Stock operation committed.');
+  });
+  return <div className="rounded-lg border p-3 space-y-2"><Feedback {...w}/><div className="flex flex-wrap gap-2"><Button size="sm" variant={kind==='receive'?'primary':'secondary'} disabled={w.busy} onClick={()=>{setKind('receive');setOperationId('')}}>Receive stock</Button><Button size="sm" variant={kind==='offline-sale'?'primary':'secondary'} disabled={w.busy} onClick={()=>{setKind('offline-sale');setOperationId('')}}>Record offline sale</Button></div>
+    <Field label={'Quantity ('+item.unit_type+')'}><input className={field} type="number" min=".001" step=".001" value={qty} disabled={w.busy} onChange={e=>{setQty(e.target.value);setOperationId('')}}/></Field>
+    {kind==='receive'&&<><Field label="Batch code"><input className={field} value={batch} disabled={w.busy} onChange={e=>{setBatch(e.target.value);setOperationId('')}}/></Field><Field label="Cost per unit (rupees)"><input className={field} type="number" min="0" step=".01" value={cost} disabled={w.busy} onChange={e=>{setCost(e.target.value);setOperationId('')}}/></Field><Field label="Expiry date (if applicable)"><input className={field} type="date" value={expiry} disabled={w.busy} onChange={e=>{setExpiry(e.target.value);setOperationId('')}}/></Field></>}
+    <Button disabled={w.busy} onClick={()=>{if(window.confirm('Confirm physical stock operation?'))submit()}}>Confirm {kind==='receive'?'receipt':'offline sale'}</Button>
+    <Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>setHistory(await live('/merchant/inventory/'+item.id+'/stock-history')))}>Stock history</Button>
+    {history.map(h=><p className={small} key={h.id}>{h.operation} · {h.quantity_delta} · {new Date(h.created_at).toLocaleString()}</p>)}
+  </div>
+}
 function Merchant(){
   const w=useWork();
-  const [stores,setStores]=useState<Store[]>([]),[store,setStore]=useState(''),[items,setItems]=useState<Inventory[]>([]),[selected,setSelected]=useState<Inventory|null>(null),[analysis,setAnalysis]=useState<Analysis|null>(null);
+  const [stores,setStores]=useState<Store[]>([]),[store,setStore]=useState(''),[items,setItems]=useState<Inventory[]>([]),[selected,setSelected]=useState<Inventory|null>(null),[analysis,setAnalysis]=useState<Analysis|null>(null),[stockSelected,setStockSelected]=useState('');
   const [runs,setRuns]=useState<{id:string;agent_type:string;status:string;model_name:string;latency_ms:number}[]>([]);
   const list=(id:string)=>live<Inventory[]>('/portal/merchant/stores/'+id+'/inventory').then(setItems);
   useEffect(()=>{void w.work(async()=>{const s=await live<Store[]>('/portal/merchant/stores');setStores(s);if(s.length){setStore(s[0].id);await list(s[0].id)}})},[]);
@@ -161,10 +183,10 @@ function Merchant(){
   });
   return <div className="grid xl:grid-cols-[1.25fr_1fr] gap-5"><div className="space-y-5">
     <Section title="Merchant inventory and AI intelligence"><Feedback {...w}/>
-      <Field label="Your store"><select className={field} value={store} disabled={w.busy} onChange={e=>{const id=e.target.value;setStore(id);setAnalysis(null);setItems([]);if(id)void w.work(()=>list(id))}}><option value="">Select store</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name} · {s.is_verified?'Verified':'Awaiting verification'}</option>)}</select></Field>
+      <Field label="Your store"><select className={field} value={store} disabled={w.busy} onChange={e=>{const id=e.target.value;setStore(id);setAnalysis(null);setStockSelected('');setItems([]);if(id)void w.work(()=>list(id))}}><option value="">Select store</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name} · {s.is_verified?'Verified':'Awaiting verification'}</option>)}</select></Field>
       {store&&<Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(()=>list(store))}>Refresh inventory</Button>}
       {!items.length&&<p className={small}>No inventory returned.</p>}
-      {items.map(i=><div className="border-b pb-3 space-y-1" key={i.id}><div className="flex justify-between gap-2"><div><p className="font-medium">{i.name}</p><p className={small}>{i.brand} · on hand {i.available_qty} {i.unit_type} · reserved {i.reserved_qty}</p><p className="text-sm">{money(i.selling_price_paise)}</p></div><Button size="sm" disabled={w.busy} onClick={()=>analyze(i)}>Analyze</Button></div></div>)}
+      {items.map(i=><div className="border-b pb-3 space-y-1" key={i.id}><div className="flex justify-between gap-2"><div><p className="font-medium">{i.name}</p><p className={small}>{i.brand} · on hand {i.available_qty} {i.unit_type} · reserved {i.reserved_qty}</p><p className="text-sm">{money(i.selling_price_paise)}</p></div><div className="flex flex-wrap gap-2"><Button size="sm" disabled={w.busy} onClick={()=>analyze(i)}>Analyze</Button><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>setStockSelected(stockSelected===i.id?'':i.id)}>Stock actions</Button></div></div>{stockSelected===i.id&&<StockActions key={i.id} item={i} onSaved={async()=>{setAnalysis(null);await list(store)}}/>}</div>)}
       {analysis&&<div className="bg-slate-50 p-4 rounded-lg space-y-2"><h3 className="font-semibold">{selected?.name} — AI recommendations</h3><p>Suggested replenishment: {analysis.inventory.order_quantity}</p><p>Expiry alert: {analysis.inventory.expiry_alert?'Yes':'No'}</p><p className="text-sm">Forecast: {analysis.forecast.map(x=>x.toFixed(2)).join(', ')}</p><p className="text-sm">Proposed price: {money(analysis.rounded_price_paise)}</p>{analysis.pricing.explanation.map((x,i)=><p key={i} className="text-sm">{x}</p>)}{analysis.limitations.map((x,i)=><p className={small} key={i}>{x}</p>)}{analysis.recommendation_id&&<div className="flex gap-2"><Button disabled={w.busy} onClick={()=>{if(window.confirm('Apply this price recommendation?'))decide('approve')}}>Approve price</Button><Button variant="secondary" disabled={w.busy} onClick={()=>decide('reject')}>Reject</Button></div>}</div>}
     </Section>
     <Section title="Agent execution history"><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>setRuns(await live('/portal/merchant/agent-runs')))}>Load history</Button>{runs.map(r=><p key={r.id} className="text-sm">{r.agent_type} · {r.model_name} · {r.status} · {r.latency_ms} ms</p>)}</Section>

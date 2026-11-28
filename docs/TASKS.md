@@ -50,3 +50,6 @@
 
 - [ ] T9d Run frontend TypeScript/build and four-role browser journey against seeded PostgreSQL with 0004 migrated; initial live portals implemented but unverified.
 - [ ] T9e Complete merchant stock editing, admin role provisioning and audits, catalogue moderation, maps, advanced localization, voice and image workflows.
+
+- [ ] T3d Validate 0005, stock receipt and offline sales with concurrent checkout and duplicate operation tests.
+- [ ] T4e Execute synthetic snapshot dry run and empty-target import; verify counts, demo logins and stock invariants. Data acquisition and real samples still pending.
