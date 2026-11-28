@@ -77,3 +77,5 @@
 - Part 24: credential-free release check uses fixed loopback addresses, no redirects/proxies, bounded responses and no secret output; reports failed readiness rather than claiming full deployment. Preserve extension objects pending compatibility/security review.
 
 - Optional admin dispatch duration constraint uses solver time zero and destination deadline with independent post-solver verification. It is an estimate only, no promise of arrival, no persisted customer scheduling or cross-order batching.
+
+- Part 26: whole-rupee price rounding is optional, never reverses proposal direction, and falls back to exact valid paise when necessary. Pre-first-positive-sale days are unknown rather than zero observations; later zero recorded sales are not evidence of zero demand. No new schema or learned price-response promotion.

@@ -178,3 +178,7 @@
 - [x] Verify latest release-check integration and Docker rebuild (46149262494/46149262391).
 - [x] Execute 18 optional dispatch window helper tests.
 - [ ] Verify route limit API and actual Docker release check; local Windows/seed and independent field evaluation remain outstanding.
+
+- [x] Verify route limit, current Docker and artificial OSRM integration (46149624313/46149624349/46149624316).
+- [x] Execute 21 pricing direction and observed-history helper tests.
+- [ ] Verify updated live forecasting and pricing integration in CI; operator Windows/private seed and independent field validation remain open.
