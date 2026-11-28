@@ -1,6 +1,6 @@
 # Final local demonstration — Windows
 
-The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Latest verified application CI 46161646151: 404 backend tests, five frontend tests, four Chromium portals, migration head 0018. The current uncommitted working tree adds migration 0019 and role approval; it has passed local unit/build checks but not disposable PostgreSQL or browser integration. Windows runtime and hosted seed remain unverified.
+The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Verified application CI 46163604257: 420 backend tests, eight frontend tests, four Chromium portals, migration head 0018; native Windows fail-closed smoke 46163004687 passed. Expanded localization frontend job 141043835378 passed nine tests. The current feature branch adds migration 0019 and role approval; local tests pass, but disposable PostgreSQL migration testing and the live approval browser journey remain pending. The hosted database is still at 0018 with existing data; do not apply 0019 before isolated validation and explicit approval.
 
 ## 1. Pull without losing existing local files
 
