@@ -23,3 +23,5 @@ Stage 8 candidate: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, 
 Stage 9: OSRM deterministic OSM road-duration/distance baseline with OR-Tools mandatory pickup routing and workload penalty; no learned ETA model trained. Record OSM extract date, profile and OSRM version during local deployment. No real delivery labels available yet.
 
 Stage 10 optional local Ollama instruction model (operator-selected checkpoint; small multilingual model candidate), structured JSON rewrite only. No checkpoint selected/downloaded or inference executed. Record exact license, model ID and evaluation before use. Deterministic grammar fallback is default.
+
+Stage 11 reuses existing TSB and rule-constrained pricing services. Expiry and discrepancy detection are deterministic rules; no new trained model. Six-hour review cadence and 7-day expiry window are initial demo thresholds, not calibrated performance claims.

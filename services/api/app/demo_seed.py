@@ -95,7 +95,7 @@ def import_snapshot(engine,data,shift):
     with engine.begin() as conn:
         if conn.dialect.name!='postgresql':raise ValueError('PostgreSQL required')
         revision=conn.execute(text('SELECT version_num FROM public.alembic_version')).scalar_one()
-        if revision not in ('0004_delivery_lifecycle','0005_inventory_ops','0006_vision_review','0007_semantic_shopping','0008_road_dispatch','0009_agent_orchestration'):
+        if revision not in ('0004_delivery_lifecycle','0005_inventory_ops','0006_vision_review','0007_semantic_shopping','0008_road_dispatch','0009_agent_orchestration','0010_proactive_intelligence'):
             raise ValueError('Upgrade to the expected Alembic revision first')
         # Lock all affected core tables before checking emptiness to avoid races.
         conn.execute(text('LOCK TABLE '+','.join('public.'+n for n in TABLES)+

@@ -70,3 +70,6 @@
 
 - [ ] Stage 10 validate 0009, concurrent session approval, savepoint rollback, stale-stock/price conflict and same-constraint replan, expired revision denial, optional local model failure and draft validation. No tests executed.
 - [ ] Stage 11 global session snapshot retention sweep, proactive event workflows and unified operational audit coverage.
+
+- [ ] Stage 11 validate migration 0010, concurrent worker execution, due-queue fairness, alert deduplication, scoped acknowledgement, proposal limits, retention cleanup, prepared-order custody and actual scheduled run. No tests executed.
+- [ ] Evaluate alert precision/recall, false alerts, simulated stockout/waste effects and worker latency on labelled/reproducible data; no measured business benefits yet.
