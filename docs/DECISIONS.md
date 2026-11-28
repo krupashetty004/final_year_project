@@ -41,3 +41,5 @@
 - Stage 17 part 3: Supabase migration transport applied the exact verified canonical Alembic SQL body plus empty-target and security guards; the recorded Supabase migration is a delivery receipt, not a competing schema definition. Alembic head verified at 0013; no seed until user chooses private passwords locally.
 
 - Stage 17 part 4: terminal replanning invalidates stale approval; expiry releases remain outside conflict savepoint. Browser smoke uses disposable seeded DB and in-memory randomized passwords, no hosted writes. No credit for unexecuted CI.
+
+- Approved shopping budget is durable order data, not a transient proposal snapshot. Final delivery tariff cannot exceed it. Competitive pricing uses only recent verified nearby exact-SKU observations with matching synthetic provenance; no personalized price or causal elasticity claim.

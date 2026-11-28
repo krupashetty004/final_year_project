@@ -26,6 +26,7 @@ class MerchantSnapshot(BaseModel):
     min_margin_bps:int=Field(ge=0,le=100000)
     days_to_expiry:int|None=None
     price_already_changed_today:bool=False
+    nearby_median_price_paise:int|None=Field(default=None,gt=0)
     @model_validator(mode='after')
     def valid(self):
         import math
@@ -54,7 +55,7 @@ def inventory_node(state:State):
 
 def pricing_node(state:State):
     s=MerchantSnapshot.model_validate(state['snapshot']); daily=Decimal(str(sum(state['forecast'])/len(state['forecast'])))
-    proposal=propose(PricingInput(cost_paise=s.cost_paise,current_paise=s.current_paise,mrp_paise=s.mrp_paise,min_margin_bps=s.min_margin_bps,sellable_qty=s.on_hand-s.reserved,forecast_daily_qty=daily,days_to_expiry=s.days_to_expiry,price_already_changed_today=s.price_already_changed_today))
+    proposal=propose(PricingInput(cost_paise=s.cost_paise,current_paise=s.current_paise,mrp_paise=s.mrp_paise,min_margin_bps=s.min_margin_bps,sellable_qty=s.on_hand-s.reserved,forecast_daily_qty=daily,days_to_expiry=s.days_to_expiry,price_already_changed_today=s.price_already_changed_today,nearby_median_price_paise=s.nearby_median_price_paise))
     return {'pricing':proposal.model_dump(mode='json'),'trace':state['trace']+['pricing:constraint_check','merchant:review'],'approval_required':proposal.approval_required or Decimal(state['inventory']['order_quantity'])>0}
 
 

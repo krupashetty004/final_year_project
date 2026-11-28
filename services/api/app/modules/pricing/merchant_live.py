@@ -7,7 +7,8 @@ import json
 import uuid
 from datetime import datetime,timedelta,timezone
 from decimal import Decimal,ROUND_CEILING
-from statistics import pstdev
+from statistics import pstdev,median
+from app.modules.shopping.snapshot import distance_km
 from time import monotonic
 from zoneinfo import ZoneInfo
 from sqlalchemy import text
@@ -27,6 +28,23 @@ def authorized_inventory(db,user,inventory_id,lock=False):
        id=inventory_id,admin=user.role=='admin',owner=user.id)
     if user.role not in ('owner','admin') or inv is None: raise CommerceError(404,'Inventory not found')
     return inv
+
+def competitor_signal(db,inv):
+    # Latest verified observation per other verified nearby store.
+    # Keep synthetic and real data separate; require two distinct competitors.
+    candidates=run(db,"""SELECT DISTINCT ON (c.competitor_store_id)
+      c.selling_price_paise, other.latitude,other.longitude, own.latitude AS own_lat,own.longitude AS own_lon
+      FROM public.competitor_prices c JOIN public.stores other ON other.id=c.competitor_store_id
+      JOIN public.stores own ON own.id=:store
+      WHERE c.product_id=:product AND other.id<>own.id AND c.is_verified AND other.is_verified
+      AND c.is_synthetic=own.is_synthetic AND other.is_synthetic=own.is_synthetic
+      AND c.observed_at_utc BETWEEN now()-interval '7 days' AND now()
+      ORDER BY c.competitor_store_id,c.observed_at_utc DESC,c.id DESC LIMIT 501""",
+      store=inv['store_id'],product=inv['product_id']).mappings().all()
+    if len(candidates)>500:return None,0
+    prices=[c['selling_price_paise'] for c in candidates
+      if distance_km(c['own_lat'],c['own_lon'],c['latitude'],c['longitude'])<=5]
+    return (int(median(prices)) if len(prices)>=2 else None),len(prices)
 
 def snapshot(db,inv):
     end=datetime.now(timezone.utc).date()
@@ -50,12 +68,19 @@ def snapshot(db,inv):
     # Existing graph supports a 30-day lead horizon; do not silently truncate longer supplier leads.
     lead=inv['lead_time_days'] or 7
     if lead>30: raise CommerceError(422,'Supplier lead time exceeds supported 30-day horizon')
-    return MerchantSnapshot(product_id=str(inv['product_id']),sales=daily,on_hand=inv['available_qty'],
+    # Effective free stock excludes expired, quarantined and reserved batches.
+    free=run(db,"""SELECT COALESCE(sum(GREATEST(b.remaining_qty-COALESCE((SELECT sum(r.quantity)
+      FROM public.commerce_batch_reservations r WHERE r.batch_id=b.id AND r.status='reserved'),0),0)),0)
+      FROM public.stock_batches b WHERE b.store_inventory_id=:id AND b.status IN ('active','expiring_soon')
+      AND (b.expiry_date IS NULL OR b.expiry_date>=:today)""",id=inv['id'],today=today).scalar_one()
+    free=max(Decimal(0),min(free,inv['available_qty']-inv['reserved_qty']))
+    competitive,_=competitor_signal(db,inv)
+    return MerchantSnapshot(product_id=str(inv['product_id']),sales=daily,on_hand=free+inv['reserved_qty'],
        reserved=inv['reserved_qty'],incoming=inv['incoming_qty'],lead_days=lead,
        daily_error_std=Decimal(str(pstdev(daily))),pack_size=inv['supplier_pack_size'],
        cost_paise=inv['cost_price_paise'],current_paise=inv['selling_price_paise'],mrp_paise=inv['mrp_paise'],
        min_margin_bps=inv['min_margin_bps'],days_to_expiry=(expiry-today).days if expiry else None,
-       price_already_changed_today=changed)
+       price_already_changed_today=changed,nearby_median_price_paise=competitive)
 
 def rounded_price(inv,proposal):
     p=proposal.get('proposed_price_paise')
@@ -76,9 +101,9 @@ def recommend(db,user,inventory_id):
     rid=uuid.uuid4()
     payload={'inventory_id':str(inventory_id),'inventory_version':inv['version']}
     report={'trace':result['trace'],'inventory':result['inventory'],'pricing':proposal,
-            'rounded_price_paise':price,'limitations':['Observed sales; unknown stockouts.',
+            'rounded_price_paise':price,'nearby_median_price_paise':s.nearby_median_price_paise,'limitations':['Observed sales; unknown stockouts.',
             'Demand standard deviation is a safety-stock proxy, not validated forecast error.',
-            'Default supplier lead time is seven days when missing.','Rule-based proposal; no learned price response.']}
+            'Default supplier lead time is seven days when missing.','Rule-based proposal; no learned price response. Competitor signal requires two verified exact-SKU stores within 5 km and observations from the last seven days.']}
     run(db,"""INSERT INTO public.agent_runs(id,agent_type,store_id,model_name,model_version,status,
        input_payload,output_payload,latency_ms,completed_at_utc)
        VALUES(:id,'smart_pricing',:store,'TSB + constrained pricing','live-v1','completed',
@@ -90,11 +115,11 @@ def recommend(db,user,inventory_id):
         recommendation=uuid.uuid4()
         margin=(price-inv['cost_price_paise'])*10000//price
         run(db,"""INSERT INTO public.pricing_recommendations(id,store_id,product_id,current_price_paise,
-          mrp_paise,cost_price_paise,recommended_price_paise,expected_margin_bps,explanation,agent_run_id)
-          VALUES(:id,:store,:product,:current,:mrp,:cost,:price,:margin,:explanation,:agent)""",
+          mrp_paise,cost_price_paise,recommended_price_paise,expected_margin_bps,explanation,agent_run_id,nearby_median_price_paise)
+          VALUES(:id,:store,:product,:current,:mrp,:cost,:price,:margin,:explanation,:agent,:nearby)""",
           id=recommendation,store=inv['store_id'],product=inv['product_id'],current=inv['selling_price_paise'],
           mrp=inv['mrp_paise'],cost=inv['cost_price_paise'],price=price,margin=margin,
-          explanation='; '.join(proposal['explanation'])+'; constrained whole-rupee rounding.',agent=rid)
+          explanation='; '.join(proposal['explanation'])+'; constrained whole-rupee rounding.',agent=rid,nearby=s.nearby_median_price_paise)
     return {**report,'forecast':result['forecast'],'agent_run_id':str(rid),'inventory_version':inv['version'],
       'recommendation_id':str(recommendation) if recommendation else None,'approval_required':price is not None}
 

@@ -107,3 +107,6 @@
 - [ ] Initialize hosted synthetic dataset with private locally entered passwords; Windows smoke/browser, local model and OSRM evaluation remain outstanding.
 
 - [ ] Verify Stage 17 part 4 real Chromium and seeded proactive worker, stale-replan and signed-request regressions in CI; local model/OSRM and broader advanced features remain pending.
+
+- [x] Stage 17 part 5 verify signed grammar and stale proposal recovery (113 tests passed on 46141039408).
+- [ ] Verify Ubuntu 24.04 browser/worker run, migration 0014, budget protection, effective stock and competitor-aware pricing; apply 0014 to hosted target only after verified CI.

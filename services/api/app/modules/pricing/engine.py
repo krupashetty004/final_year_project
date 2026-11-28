@@ -13,6 +13,7 @@ class PricingInput(BaseModel):
     forecast_daily_qty: Decimal = Field(ge=0, allow_inf_nan=False)
     days_to_expiry: int | None = None
     price_already_changed_today: bool = False
+    nearby_median_price_paise: int | None = Field(default=None,gt=0)
     @model_validator(mode='after')
     def valid(self):
         if self.current_paise > self.mrp_paise: raise ValueError('current price exceeds MRP')
@@ -43,8 +44,11 @@ def propose(x: PricingInput) -> PricingProposal:
         markdown=Decimal('0.08'); reasons.append('Expiry within seven days; propose an 8% markdown.')
     elif x.forecast_daily_qty > 0 and x.sellable_qty > x.forecast_daily_qty*30:
         markdown=Decimal('0.04'); reasons.append('Stock exceeds 30 days of forecast demand; propose a 4% markdown.')
+    elif x.nearby_median_price_paise is not None and x.nearby_median_price_paise<x.current_paise:
+        markdown=min(Decimal('0.03'),(current-Decimal(x.nearby_median_price_paise))/current)
+        reasons.append('Recent verified nearby exact-SKU median is lower; consider up to 3% competitive markdown.')
     else:
-        reasons.append('No expiry or excess-stock trigger; retain the current price if feasible.')
+        reasons.append('No expiry, excess-stock or lower verified competitor-price trigger; retain the current price if feasible.')
     desired=int((current*(1-markdown)).to_integral_value(rounding=ROUND_CEILING))
     price=max(lower,min(upper,desired))
     if price != desired: reasons.append('Price adjusted to satisfy margin, MRP and daily-change limits.')
