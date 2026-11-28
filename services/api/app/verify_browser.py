@@ -50,6 +50,10 @@ def start_browser_smoke(passwords,store):
                 processes.append(subprocess.Popen(args,cwd=cwd,stdout=output,stderr=subprocess.STDOUT,start_new_session=True))
             wait_http('http://127.0.0.1:8000/health',processes[0])
             wait_http('http://127.0.0.1:5173/',processes[1])
+            from app.release_check import check
+            readiness=check('windows')
+            assert readiness['passed'],readiness
+            print('Verified credential-free live runtime acceptance:',readiness['checks'])
             with sync_playwright() as p:
                 browser=p.chromium.launch()
                 role_failures=[]

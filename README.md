@@ -1,31 +1,32 @@
 # AI Powered Retail Connect
 
-Agentic AI-powered hyperlocal commerce platform connecting customers with verified Kirana stores, including inventory forecasting and vision, constrained pricing, customer shopping, multilingual assistance and delivery allocation.
+Agentic hyperlocal commerce connecting customers with verified Kirana stores. Five specialized agents coordinate inventory/vision/forecasting, constrained pricing, shopping, multilingual intent and delivery.
 
-**Authoritative runtime:** React/TypeScript Vite PWA, FastAPI, PostgreSQL/Supabase, LangGraph and OR-Tools. The original Express/SQLite preview remains isolated. Start with [Windows deployment and demonstration guide](docs/FINAL_DEMO.md). The corrected deployment CI run (46140607124) passed 107 backend and 5 frontend tests, exact 0003→0013 migration and real tracked synthetic snapshot import. Hosted database is now verified at 0013_security_sessions. Hosted demo seed, local browser/device and optional model validation remain pending.
+**Current verified checkpoint:** `333ed4f`, application CI [46148863608](https://github.com/krupashetty004/final_year_project/actions/runs/46148863608): 238 backend tests, five frontend tests, four Chromium roles, seeded integration, waste and offline checks passed. Speech/OCR [46148863596](https://github.com/krupashetty004/final_year_project/actions/runs/46148863596) passed execution checks on generated/printed fixtures. Docker [46146611122](https://github.com/krupashetty004/final_year_project/actions/runs/46146611122) passed full container order journey and restricted-role/port checks on an earlier revision. Hosted schema is verified at `0014_order_budget`; data is empty pending private seed. Read [current handover](docs/FINAL_HANDOVER.md) for limitations and evidence. This is an academic local demo, not production certification.
 
-- [Enhanced project specification](docs/PROJECT_SPEC.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Progress and remaining gaps](docs/PROGRESS.md)
-- [Implementation state](docs/IMPLEMENTATION_STATE.md)
-- [Research evaluation](docs/EVALUATION.md)
-- [Security hardening](docs/SECURITY_HARDENING.md)
+## Run on Windows
 
-## Quick start (Windows, from repository root)
+Use Git, Python 3.12, Node 22+ and Bun 1.4.5. Clone/switch to `development/complete-agentic-platform` on D:; preserve local changes and private env files. See [Windows guide](docs/FINAL_DEMO.md).
 
 ```powershell
 .\scripts\windows\retail.ps1 -Action Setup
 .\scripts\windows\retail.ps1 -Action Check
+.\scripts\windows\retail.ps1 -Action Seed -Rebase
 ```
 
-Preserve existing private services/api/.env or create it from services/api/env.local.example. Follow the explicit migration and one-time seed steps in FINAL_DEMO.md. In separate terminals use -Action Api and -Action Web, then open http://127.0.0.1:5173. Optional local models and worker are separate. No paid services required by the core demo. Do not expose loopback services publicly.
+Seed only an empty migrated database, with four distinct privately entered passwords. Skip if already initialized. Start `-Action Api` and `-Action Web` in separate terminals; open http://127.0.0.1:5173. Run `-Action Accept` to check readiness and protected proxy (no login or writes). Never run disposable CI seed or integration fixtures against Supabase. Optional models and worker have separate documented setup.
 
-## Validation
+Alternatively use [local Docker](docs/DOCKER_DEMO.md), which uses a separate local database and http://127.0.0.1:3000. Do not mix the two deployment targets.
 
-```powershell
-.\scripts\windows\retail.ps1 -Action Validate
-```
+## Documentation
 
-GitHub Actions runs full isolated PostgreSQL integration tests, including the authenticated order journey. Never point integration tests at the hosted database. No real-world AI accuracy or production readiness is claimed.
+- [Final handover and acceptance gates](docs/FINAL_HANDOVER.md)
+- [Project specification](docs/PROJECT_SPEC.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Progress](docs/PROGRESS.md)
+- [Research evaluation](docs/EVALUATION.md)
+- [Model registry](docs/MODEL_REGISTRY.md)
+- [Security](docs/SECURITY_HARDENING.md)
+- [Field-data collection](ml/datasets/collection_templates.md)
 
-Latest deployment checkpoint: hosted schema verified at `0014_order_budget`, CI run 46141337439 passed 114 backend tests, five frontend tests, seeded proactive worker and customer Chromium smoke. Other browser role tests pending; hosted seed and Windows local startup still required.
+The React/Vite PWA, FastAPI, PostgreSQL/Supabase, LangGraph and OR-Tools runtime is authoritative. The original Express/SQLite preview is retained separately. No paid services are required for the core demo. No real payments, independent model accuracy or production-readiness claims.

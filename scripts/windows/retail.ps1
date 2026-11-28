@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Setup','Check','Upgrade','Seed','Api','Web','Worker','VisionSetup','Vision','Health','Validate')]
+    [ValidateSet('Setup','Check','Upgrade','Seed','Api','Web','Worker','VisionSetup','Vision','Health','Accept','Validate')]
     [string]$Action = 'Check',
     [string]$CacheRoot = 'D:\dev-cache',
     [string]$ApiVenv = '',
@@ -84,6 +84,10 @@ try {
             try { Invoke-RestMethod 'http://127.0.0.1:8001/health' -TimeoutSec 5 | ConvertTo-Json } catch { Write-Host 'Optional vision service unavailable.' }
             $web = Invoke-WebRequest 'http://127.0.0.1:5173/' -UseBasicParsing -TimeoutSec 10
             Write-Host "Frontend HTTP $($web.StatusCode)"
+        }
+        'Accept' {
+            Require-Api; Set-Location $Api
+            Invoke-Checked $ApiPython @('-m','app.release_check','--mode','windows')
         }
         'Validate' {
             Require-Api

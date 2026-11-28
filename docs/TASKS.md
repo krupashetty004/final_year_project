@@ -171,3 +171,6 @@
 - [x] Verify stage 22 full core CI and corrected waste integration (46148554192).
 - [x] Execute 21 shelf and speech evaluation helper regressions.
 - [ ] Validate new evaluator integration and perform final handover; independent data and operator-local tasks remain open.
+
+- [x] Verify full core and speech/OCR CI at 333ed4f, fresh hosted read-only audit, 11 release-check tests and handover.
+- [ ] Verify new release-check CI integration, current Docker rebuild, operator Windows/hosted private seed and independent field data.

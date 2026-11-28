@@ -73,3 +73,5 @@
 - Stage 22: independently reconcile optimizer output before generating checkout lines; one bounded retry for invalid evidence, then fail closed. Quantize scenario demand to thousandths before allocation. Reject duplicate singleton and conflicting framing headers, check declared write body length.
 
 - Stage 23: use fixed-IoU confidence-ordered matching for operational region evaluation, missed truth in end-to-end SKU denominators, null when no denominator. Do not label as mAP. Validate speaker split and byte duplicates before speech inference; report component recall against all expected items.
+
+- Part 24: credential-free release check uses fixed loopback addresses, no redirects/proxies, bounded responses and no secret output; reports failed readiness rather than claiming full deployment. Preserve extension objects pending compatibility/security review.
