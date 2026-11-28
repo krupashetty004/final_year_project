@@ -69,3 +69,5 @@
 - Explicit pack conflict caps heuristic score, flags barcode contradiction and keeps uncertain identity under merchant review. Product-first normalization only whole fields; no OCR digit guessing. Review agreement is descriptive and limited to recent store regions, not unbiased test accuracy.
 
 - Stage 21: waste projections are read-only seven-day FEFO scenarios using observed sales rates, not calibrated forecast intervals; no incoming stock or hold release assumptions. Block inconsistent ledgers and incompatible units; bound API to 100 listings and 10000 batch rows.
+
+- Stage 22: independently reconcile optimizer output before generating checkout lines; one bounded retry for invalid evidence, then fail closed. Quantize scenario demand to thousandths before allocation. Reject duplicate singleton and conflicting framing headers, check declared write body length.

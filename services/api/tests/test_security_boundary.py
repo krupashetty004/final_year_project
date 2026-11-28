@@ -26,3 +26,12 @@ def test_boundary():
     assert c.post('/echo',content=b'x'*65537).status_code==413
     assert c.post('/echo',content=b'x',headers={'Content-Encoding':'gzip'}).status_code==415
     assert c.post('/echo',content=b'x',headers={'Content-Length':'999999999'}).status_code==413
+
+def test_boundary_rejects_ambiguous_headers_and_length_mismatch():
+    app=FastAPI()
+    @app.post('/echo')
+    def echo():return {'ok':True}
+    app.add_middleware(SecurityBoundary)
+    c=TestClient(app)
+    assert c.post('/echo',content=b'x',headers=[('Authorization','Bearer a'),('Authorization','Bearer b')]).status_code==400
+    assert c.post('/echo',content=b'x',headers={'Content-Length':'2'}).status_code==400

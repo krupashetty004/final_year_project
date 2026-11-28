@@ -164,3 +164,6 @@
 
 - [x] Execute 11 FEFO waste scenario regressions with 500 randomized cases.
 - [ ] Verify Stage 21 waste API/merchant UI/seed integration. Independent field data, Windows startup and hosted private seed remain pending.
+
+- [x] Stage 22 local 28 tests: independent basket reconciliation, fractional waste conservation and header framing.
+- [ ] Verify repaired seeded waste integration, graph recovery and security middleware in next CI; local Windows, hosted seed and independent field evaluation remain outstanding.
