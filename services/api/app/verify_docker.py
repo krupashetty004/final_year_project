@@ -24,10 +24,21 @@ def request(path,method='GET',payload=None,token=None):
 
 def main():
     assert os.environ.get('RETAIL_DISPOSABLE_COMPOSE_CI')=='1'
-    assert engine.url.host=='postgres' and engine.url.database=='retail_connect'
+    assert engine.url.host=='postgres' and engine.url.database=='retail_connect' and engine.url.username=='retail_app'
     assert request('/ready')[1]=={'status':'ready','schema_revision':HEAD}
     with engine.connect() as c:
         assert c.execute(text('SELECT count(*) FROM public.users')).scalar_one()==0
+        role=c.execute(text("SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname=current_user")).one()
+        assert tuple(role)==(False,False,False,False,True)
+        assert not c.execute(text("SELECT has_schema_privilege(current_user,'public','CREATE') OR has_database_privilege(current_user,current_database(),'TEMP') OR has_table_privilege(current_user,'public.alembic_version','INSERT,UPDATE,DELETE,TRUNCATE')")).scalar_one()
+        assert not c.execute(text("SELECT has_table_privilege(current_user,'public.users','TRUNCATE')")).scalar_one()
+    from sqlalchemy.exc import DBAPIError
+    for statement in ('CREATE TABLE public.ci_forbidden(id int)','CREATE TEMP TABLE ci_forbidden(id int)','UPDATE public.alembic_version SET version_num=version_num','TRUNCATE public.users'):
+        try:
+            with engine.begin() as c:c.execute(text(statement))
+        except DBAPIError as exc:assert getattr(exc.orig,'sqlstate',None)=='42501'
+        else:raise AssertionError('Runtime role unexpectedly authorized a forbidden action')
+    print('Verified non-superuser runtime role, denied DDL, temporary tables, version edits and truncate.')
     data=read_snapshot(Path('/fixture/retail_connect.sqlite'))
     passwords={role:token_urlsafe(24) for role in DEMO_ROLES}
     _,_,shift=prepare(data,{role:hash_password(pw) for role,pw in passwords.items()},True)

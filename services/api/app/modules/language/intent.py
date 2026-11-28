@@ -71,6 +71,10 @@ class Intent(BaseModel):
 def parse(text:str,language:str='en')->Intent:
     if language not in LANGUAGES or not text.strip() or len(text)>2000:raise ValueError('invalid text or language')
     value=normalize(text);items=[];issues=[];spans=[]
+    # Reject numeric fragments instead of interpreting .5 as 5 or a
+    # fraction/grouped number as its last numeric fragment.
+    if re.search(r'(?<!\d)\.\d|\d[,/]\s*\d|\d\s*/\s*\d',value):
+        issues.append('Use a leading zero and decimal point, e.g. 0.5; fractions and grouped numbers require clarification.')
     pattern=re.compile(r'('+NUMBER+r')\s*('+UNIT+r')\s+('+NAME+r')')
     for m in pattern.finditer(value):
         if not bounded(value,*m.span()):continue
@@ -84,7 +88,7 @@ def parse(text:str,language:str='en')->Intent:
     for m in re.finditer(r'(?:₹|rs\.?|rupees?|inr|ರೂಪಾಯಿ|रुपये|రూపాయలు)\s*(\d+(?:\.\d{1,2})?)',value):
         if not bounded(value,*m.span()):continue
         amount=int(Decimal(m[1])*100)
-        if amount<=0 or budget is not None:issues.append('Specify one positive budget.')
+        if amount<=0 or amount>100000000 or budget is not None:issues.append('Specify one positive budget of at most ₹10,00,000.')
         else:budget=amount
         spans.append(m.span())
     residual=list(value)
@@ -92,7 +96,7 @@ def parse(text:str,language:str='en')->Intent:
     remaining=''.join(residual)
     for m in re.finditer(alternatives(CONNECTORS),remaining):
         if bounded(remaining,*m.span()):residual[m.start():m.end()]=' '*(m.end()-m.start())
-    if any(c.isalnum() or unicodedata.category(c).startswith('M') or c in '-+−–—' for c in ''.join(residual)):
+    if any(c.isalnum() or unicodedata.category(c).startswith('M') or (not c.isspace() and c not in ',.;!?।:') for c in ''.join(residual)):
         issues.append('Some words, products or preferences were not understood. Review the request or use the catalogue.')
     if not items:issues.append('Specify each product with a quantity and unit.')
     if len({x.product for x in items})!=len(items):issues.append('Repeated products need clarification.')

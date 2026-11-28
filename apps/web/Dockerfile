@@ -1,6 +1,6 @@
 FROM node:22-bookworm-slim AS builder
 WORKDIR /app
-RUN npm install --global bun@1.3.5
+RUN npm install --global bun@1.4.5
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY index.html tsconfig.json vite.config.ts ./

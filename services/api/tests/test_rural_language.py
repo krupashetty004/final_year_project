@@ -48,3 +48,11 @@ def test_transcription_adapter(monkeypatch):
 @pytest.mark.parametrize('text',['-2 kg rice','−2 kg rice','+2 kg rice','-two kg rice','2 kg rice ₹-200','2 kg rice - 1 l oil'])
 def test_signed_or_ambiguous_requests_need_clarification(text):
     assert parse(text).action=='clarification'
+
+@pytest.mark.parametrize('text',['.5 kg rice','1/2 kg rice','1 / 2 kg rice','1,000 g rice','0,5 kg rice','2 kg rice ₹1000001','2 kg rice ₹','2 kg rice / 1 l oil','2 kg rice ×','2 kg rice @'])
+def test_unsupported_numeric_notation_requires_clarification(text):
+    assert parse(text).action=='clarification'
+
+@pytest.mark.parametrize('text',['0.5 kg rice','2 kg rice, 1 l oil','2 kg rice.','2 kg rice ₹200.50'])
+def test_unambiguous_numeric_notation_still_supported(text):
+    assert parse(text).action=='shopping'
