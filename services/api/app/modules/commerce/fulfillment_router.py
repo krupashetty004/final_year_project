@@ -10,6 +10,7 @@ from app.models.entities import User
 from app.modules.auth.router import current_user
 from .router import transact
 from . import lifecycle as service
+from .refund_policy import damage_scope
 from app.modules.delivery.batch_live import preview as preview_batch,assign_batch
 
 router=APIRouter(prefix='/commerce',tags=['fulfillment'])
@@ -159,19 +160,40 @@ class ReturnedCancellation(BaseModel):
     returned_store_ids:list[UUID]=Field(min_length=1,max_length=10)
     reason:str=Field(min_length=5,max_length=350)
     all_goods_sellable:StrictBool
+    damaged_store_ids:list[UUID]=Field(default_factory=list,max_length=10)
+    damaged_goods_segregated:StrictBool=False
     no_cash_collected:StrictBool
     refunded_cash_paise:int|None=Field(default=None,gt=0,le=9223372036854775807,strict=True)
     @model_validator(mode='after')
     def attest(self):
         self.reason=self.reason.strip()
-        if len(self.reason)<5 or not self.all_goods_sellable or self.no_cash_collected==(self.refunded_cash_paise is not None):
-            raise ValueError('Verify sellable physical return and either no cash or exact cash already returned')
+        damage_scope(self.returned_store_ids,self.damaged_store_ids,self.all_goods_sellable,self.damaged_goods_segregated)
+        if len(self.reason)<5 or self.no_cash_collected==(self.refunded_cash_paise is not None):
+            raise ValueError('Verify physical return and either no cash or exact cash already returned')
         return self
 
 @router.post('/orders/{order_id}/cancel-returned')
 def cancel_returned(order_id:UUID,payload:ReturnedCancellation,user:User=Depends(current_user),db:Session=Depends(get_db)):
     require(user,'admin')
     return transact(db,lambda:service.cancel_returned_order(db,user,order_id,payload))
+
+class FullRefund(BaseModel):
+    resolution_id:UUID
+    refunded_cash_paise:int=Field(gt=0,le=9223372036854775807,strict=True)
+    cash_already_returned:StrictBool
+    no_automatic_restock:StrictBool
+    reason:str=Field(min_length=5,max_length=350)
+    @model_validator(mode='after')
+    def attest(self):
+        self.reason=self.reason.strip()
+        if len(self.reason)<5 or not self.cash_already_returned or not self.no_automatic_restock:
+            raise ValueError('Attest full physical cash return and no automatic stock reentry')
+        return self
+
+@router.post('/orders/{order_id}/record-full-refund')
+def full_refund(order_id:UUID,payload:FullRefund,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return transact(db,lambda:service.record_full_refund(db,user,order_id,payload))
 
 @router.get('/orders/{order_id}/return-check')
 def return_check(order_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):

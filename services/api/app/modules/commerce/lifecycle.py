@@ -16,6 +16,7 @@ from app.core.config import get_settings
 from app.modules.shopping.snapshot import distance_km
 from .service import CommerceError
 from .return_policy import return_mode
+from .refund_policy import damage_scope,writeoff_quantities,full_refund
 from app.modules.delivery.batch_lock import lock_group,guard as batch_guard
 
 def one(db, sql, **params):
@@ -251,23 +252,27 @@ def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None)
     return {'order_id':str(order_id),'status':next_state,'replayed':False}
 
 def cancel_returned_order(db, user, order_id, payload):
-    """Only verified complete physical return before customer receipt.
-    Release reservations without increasing on-hand inventory or recording sales.
+    """Verified complete physical return before customer receipt.
+    Release sellable holds; write off explicitly segregated whole damaged parcels.
     Cash-reported orders require exact physical cash-return attestation.
-    Damaged, missing, expired or completed sales require manual reconciliation.
+    Missing or partially classified parcels remain manual.
     """
     if user.role!='admin':
         raise CommerceError(403,'Administrator role required')
     order=order_lock(db,order_id)
     delivery=delivery_lock(db,order_id)
     import hashlib
+    try: damaged=damage_scope(payload.returned_store_ids,payload.damaged_store_ids,payload.all_goods_sellable,payload.damaged_goods_segregated)
+    except ValueError as exc:raise CommerceError(422,str(exc)) from exc
     evidence=[str(payload.incident_id),sorted(map(str,payload.returned_store_ids)),payload.reason]
     # Preserve compatibility with earlier unpaid cancellation replay hashes.
     if not payload.no_cash_collected:evidence.append(payload.refunded_cash_paise)
+    if damaged:evidence.append(sorted(map(str,damaged)))
     fingerprint=hashlib.sha256(json.dumps(evidence).encode()).hexdigest()
     stage='returned_cancelled' if payload.no_cash_collected else 'cash_return_cancelled'
+    if damaged:stage='damage_return_cancelled' if payload.no_cash_collected else 'damage_cash_cancelled'
     cash_note='no cash' if payload.no_cash_collected else 'cash return attested '+str(payload.refunded_cash_paise)+' paise'
-    event_reason='Verified return; '+cash_note+'; '+fingerprint+': '+payload.reason
+    event_reason='Verified return; '+cash_note+('; damaged parcels written off' if damaged else '')+'; '+fingerprint+': '+payload.reason
     prior=one(db,'SELECT * FROM public.delivery_incidents WHERE id=:id',id=payload.resolution_id)
     if prior:
         if (prior['order_id']==order_id and prior['actor_id']==user.id and
@@ -292,16 +297,31 @@ def cancel_returned_order(db, user, order_id, payload):
         inv=one(db,'SELECT * FROM public.store_inventory WHERE id=:id FOR UPDATE',id=item['inventory_id'])
         if not inv or inv['reserved_qty']<item['quantity'] or inv['available_qty']<item['quantity']:
             raise CommerceError(409,'Inventory reconciliation required')
-        batches=rows(db,"""SELECT r.id,r.quantity,b.store_inventory_id,b.remaining_qty,b.status,b.expiry_date
+        batches=rows(db,"""SELECT r.id,r.quantity,b.id AS batch_id,b.store_inventory_id,b.remaining_qty,b.status,b.expiry_date,
+          COALESCE((SELECT sum(o.quantity) FROM public.commerce_batch_reservations o WHERE o.batch_id=b.id AND o.id<>r.id AND o.status='reserved'),0) AS other_held
           FROM public.commerce_batch_reservations r JOIN public.stock_batches b ON b.id=r.batch_id
           WHERE r.order_item_id=:id AND r.status='reserved' ORDER BY b.id FOR UPDATE OF b,r""",id=item['id'])
         if sum((b['quantity'] for b in batches),Decimal(0))!=item['quantity']:
             raise CommerceError(409,'Batch reconciliation required')
-        if any(b['store_inventory_id']!=item['inventory_id'] or b['remaining_qty']<b['quantity']
-               or b['status'] not in ('active','expiring_soon') or (b['expiry_date'] and b['expiry_date']<today) for b in batches):
-            raise CommerceError(409,'Expired or unavailable batch requires manual reconciliation')
-        run(db,"UPDATE public.store_inventory SET reserved_qty=reserved_qty-:qty,version=version+1,updated_at_utc=now() WHERE id=:id",qty=item['quantity'],id=item['inventory_id'])
-        run(db,"UPDATE public.commerce_batch_reservations SET status='released' WHERE order_item_id=:id AND status='reserved'",id=item['id'])
+        is_damage=item['store_id'] in damaged
+        if any(b['store_inventory_id']!=item['inventory_id'] or b['remaining_qty']<b['quantity'] or
+               b['remaining_qty']<b['quantity']+b['other_held'] or
+               b['status'] not in (('active','expiring_soon','expired') if is_damage else ('active','expiring_soon')) or
+               (not is_damage and b['expiry_date'] and b['expiry_date']<today) for b in batches):
+            raise CommerceError(409,'Batch reconciliation required; do not release another reservation')
+        if is_damage:
+            for b in batches:
+                try:writeoff_quantities(inv['available_qty'],inv['reserved_qty'],b['quantity'],b['remaining_qty'],b['other_held'])
+                except ValueError as exc:raise CommerceError(409,str(exc)) from exc
+                run(db,"""UPDATE public.stock_batches SET remaining_qty=remaining_qty-:qty,
+                  status=CASE WHEN remaining_qty=:qty THEN 'depleted' ELSE status END WHERE id=:id""",qty=b['quantity'],id=b['batch_id'])
+            run(db,"""UPDATE public.store_inventory SET available_qty=available_qty-:qty,reserved_qty=reserved_qty-:qty,
+              version=version+1,updated_at_utc=now() WHERE id=:id""",qty=item['quantity'],id=item['inventory_id'])
+            run(db,"""INSERT INTO public.commerce_inventory_events(inventory_id,order_item_id,event,quantity_delta)
+              VALUES(:inv,:item,'ORDER_RETURN_WRITEOFF',:delta)""",inv=item['inventory_id'],item=item['id'],delta=-item['quantity'])
+        else:
+            run(db,"UPDATE public.store_inventory SET reserved_qty=reserved_qty-:qty,version=version+1,updated_at_utc=now() WHERE id=:id",qty=item['quantity'],id=item['inventory_id'])
+        run(db,"UPDATE public.commerce_batch_reservations SET status=:status WHERE order_item_id=:id AND status='reserved'",status='consumed' if is_damage else 'released',id=item['id'])
     found=run(db,"""INSERT INTO public.delivery_incidents(id,order_id,actor_id,stage,reason)
       VALUES(:id,:order,:actor,:stage,:reason) ON CONFLICT(id) DO NOTHING RETURNING id""",
       id=payload.resolution_id,order=order_id,actor=user.id,stage=stage,reason=event_reason).scalar_one_or_none()
@@ -316,6 +336,30 @@ def cancel_returned_order(db, user, order_id, payload):
     notify(db,delivery['rider_id'],order_id,stage)
     for s in stores_for_order(db,order_id):notify(db,s['owner_id'],order_id,stage)
     return {'status':'cancelled','replayed':False}
+
+
+def record_full_refund(db,user,order_id,payload):
+    """Record an already-returned full COD amount; never transfer cash or restock."""
+    if user.role!='admin':raise CommerceError(403,'Administrator role required')
+    order=order_lock(db,order_id)
+    delivery=delivery_lock(db,order_id)
+    payment=one(db,'SELECT * FROM public.commerce_payments WHERE order_id=:id FOR UPDATE',id=order_id)
+    prior=one(db,'SELECT * FROM public.commerce_refunds WHERE order_id=:id OR resolution_id=:resolution',id=order_id,resolution=payload.resolution_id)
+    if prior:
+        if (prior['order_id']==order_id and prior['resolution_id']==payload.resolution_id and prior['actor_id']==user.id
+            and prior['reason']==payload.reason and prior['amount_paise']==payload.refunded_cash_paise and payment['status']=='refunded'):
+            return {'status':'refunded','amount_paise':prior['amount_paise'],'replayed':True,'restocked':False}
+        raise CommerceError(409,'Refund already recorded or resolution identifier used')
+    try:amount=full_refund(order['status'],delivery['status'],payment,payload.refunded_cash_paise,payload.cash_already_returned)
+    except ValueError as exc:raise CommerceError(409,str(exc)) from exc
+    found=run(db,"""INSERT INTO public.commerce_refunds(order_id,resolution_id,actor_id,amount_paise,reason)
+      VALUES(:order,:resolution,:actor,:amount,:reason) ON CONFLICT DO NOTHING RETURNING order_id""",
+      order=order_id,resolution=payload.resolution_id,actor=user.id,amount=amount,reason=payload.reason).scalar_one_or_none()
+    if not found:raise CommerceError(409,'Refund already recorded; refresh')
+    run(db,"UPDATE public.commerce_payments SET status='refunded' WHERE order_id=:id",id=order_id)
+    notify(db,order['customer_id'],order_id,'cod_refund_recorded')
+    for s in stores_for_order(db,order_id):notify(db,s['owner_id'],order_id,'cod_refund_recorded')
+    return {'status':'refunded','amount_paise':amount,'replayed':False,'restocked':False}
 
 
 def split_revenue(total, quantities):
@@ -333,7 +377,8 @@ def complete(db, customer_id, order_id):
     order=order_lock(db,order_id,customer_id)
     delivery=delivery_lock(db,order_id)
     if order['status']=='delivered' and delivery['status']=='delivered':
-        return {'order_id':str(order_id),'status':'delivered','replayed':True}
+        payment=one(db,'SELECT status FROM public.commerce_payments WHERE order_id=:id',id=order_id)
+        return {'order_id':str(order_id),'status':'delivered','payment_status':payment['status'],'replayed':True}
     if order['status']!='picked_up' or delivery['status']!='arrived':
         raise CommerceError(409,'Rider must report arrival and COD collection before customer confirmation')
     payment=one(db,'SELECT * FROM public.commerce_payments WHERE order_id=:id FOR UPDATE',id=order_id)

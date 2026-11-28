@@ -8,7 +8,7 @@ from sqlalchemy import create_engine,text
 from sqlalchemy.engine import make_url
 from app.core.config import get_settings
 
-HEAD='0015_delivery_batches'
+HEAD='0016_refund_reconciliation'
 PROJECT='dwkpwriofssxmlgvyfyt'
 BASE='0003_commerce_core'
 CORE=('users','stores','products','store_inventory','stock_batches','sales','commerce_orders')
@@ -51,11 +51,11 @@ def main():
         if kind=='approved-supabase' and not before['tls']:raise SystemExit('Hosted TLS required')
         if args.upgrade and not before['ready']:
             if kind=='approved-supabase':
-                if before['revision'] not in (BASE,'0013_security_sessions','0014_order_budget') or any(v!=0 for v in before['counts'].values()):
-                    raise SystemExit('Hosted target is not the reviewed empty revision 0003, 0013 or 0014; stop and reconcile.')
+                if before['revision'] not in (BASE,'0013_security_sessions','0014_order_budget','0015_delivery_batches') or any(v!=0 for v in before['counts'].values()):
+                    raise SystemExit('Hosted target is not the reviewed empty revision 0003, 0013, 0014 or 0015; stop and reconcile.')
                 phrase='UPGRADE '+PROJECT
             else:
-                if before['revision'] not in (None,BASE,'0013_security_sessions','0014_order_budget'):raise SystemExit('Unexpected local revision; review manually')
+                if before['revision'] not in (None,BASE,'0013_security_sessions','0014_order_budget','0015_delivery_batches'):raise SystemExit('Unexpected local revision; review manually')
                 if any(v not in (None,0) for v in before['counts'].values()):raise SystemExit('Nonempty local target; review and back up manually')
                 phrase='UPGRADE LOCAL '+str(url.database)
             if input('After backup and stopping all writers, type '+phrase+': ')!=phrase:
