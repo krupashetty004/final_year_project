@@ -188,4 +188,7 @@
 
 - [x] Verify 299 backend pytest cases, including merchant ledger recovery, in 46150222759; offline pricing research gate failed.
 - [x] Execute 15 cash-return eligibility helper tests; update exact-paise simulation policy.
-- [ ] Verify revised pricing experiment, full cash-return HTTP/portal regression and Docker; damaged/completed-sale returns, cross-order batching, Windows/private seed and independent field evaluation remain open.
+- [x] Verify revised pricing experiment, cash-return HTTP regression, frontend build and Docker (46150489388/46150489373). Damaged/completed-sale returns, live cross-order assignment, Windows/private seed and independent field evaluation remain open.
+
+- [x] Execute 12 bounded batch-planning tests.
+- [ ] Verify new batch preview API/UI integration. Actual simultaneous dispatch and per-order custody/settlement redesign remain incomplete.

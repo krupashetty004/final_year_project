@@ -1,0 +1,105 @@
+{
+  "recommendations": {
+    "scope": "Tracked synthetic observed purchases, frozen chronological history; not independent real preferences or live recommendation availability",
+    "source_sha256": "58634b98c49d58f5642372bb68b1c54f367b8fb41b51814af19c9ab120084476",
+    "first_day": "2026-05-18",
+    "heldout_start": "2026-10-09",
+    "last_day": "2026-11-13",
+    "train_rows": 35313,
+    "test_rows": 8847,
+    "candidate_products": 120,
+    "customer_day_targets": 1250,
+    "warm_targets": 1250,
+    "cold_targets": 0,
+    "unseen_relevant_products": 0,
+    "total_relevant_products": 7872,
+    "mean_at_10": {
+      "popularity": {
+        "precision_at_k": 0.13112000000000001,
+        "recall_at_k": 0.20344320536360783,
+        "ndcg_at_k": 0.16143697597470405
+      },
+      "personalized": {
+        "precision_at_k": 0.13112000000000001,
+        "recall_at_k": 0.20344320536360783,
+        "ndcg_at_k": 0.16143697597470405
+      }
+    },
+    "limitations": [
+      "Static historical candidate pool; no point-in-time stock, delivery or price filters",
+      "Same fixed training cutoff for every held-out day",
+      "Synthetic purchase generator may not encode individual preference",
+      "Observed purchase is an implicit relevance label, not a preference ground truth",
+      "No real customer identities exported"
+    ]
+  },
+  "pricing": {
+    "scope": "Synthetic counterfactual policy simulation only, not actual profit or causal retail elasticity",
+    "seed": 20261128,
+    "training_observations": 7200,
+    "training_days_per_sku": 90,
+    "skus": 80,
+    "heldout_episodes": 400,
+    "pooled_log_price_coefficient": -1.4016263654101588,
+    "policies": {
+      "fixed": {
+        "exact_paise_decisions": 0,
+        "constraint_violations": 0,
+        "price_changes": 0,
+        "unserved_units": 588,
+        "demand_units": 22227,
+        "decision_days": 3057,
+        "opening_units": 28603,
+        "sold_units": 21639,
+        "expired_units": 6964,
+        "revenue_paise": 315047600,
+        "purchase_cost_paise": 269709100,
+        "expired_cost_paise": 64609000,
+        "contribution_after_expiry_paise": 45338500,
+        "sell_through": 0.7565290354158655,
+        "demand_fill_rate": 0.9735456876771494
+      },
+      "rule": {
+        "exact_paise_decisions": 603,
+        "constraint_violations": 0,
+        "price_changes": 1871,
+        "unserved_units": 4156,
+        "demand_units": 30215,
+        "decision_days": 3057,
+        "opening_units": 28603,
+        "sold_units": 26059,
+        "expired_units": 2544,
+        "revenue_paise": 313870390,
+        "purchase_cost_paise": 269709100,
+        "expired_cost_paise": 22353500,
+        "contribution_after_expiry_paise": 44161290,
+        "sell_through": 0.9110582805999371,
+        "demand_fill_rate": 0.86245242429257
+      },
+      "learned": {
+        "exact_paise_decisions": 0,
+        "constraint_violations": 0,
+        "price_changes": 2206,
+        "unserved_units": 419,
+        "demand_units": 27109,
+        "decision_days": 3057,
+        "opening_units": 28603,
+        "sold_units": 26690,
+        "expired_units": 1913,
+        "revenue_paise": 336569300,
+        "purchase_cost_paise": 269709100,
+        "expired_cost_paise": 16604900,
+        "contribution_after_expiry_paise": 66860200,
+        "sell_through": 0.9331189036115093,
+        "demand_fill_rate": 0.9845438784167619
+      }
+    },
+    "limitations": [
+      "Independent test episodes use identical opening stocks, lifetimes and random shocks across policies; demand differs by price",
+      "Simulated demand function and randomized uncensored training; not actual sales, no causality claim",
+      "One daily price decision, MRP, 10% cap and 10% markup enforced; fixed/learned whole rupees, rule allows exact paise to preserve direction. All simulated proposals assumed approved",
+      "Single batch expires after final day, no replenishment, overhead, delivery or competitor response",
+      "No live model promotion or automatic price changes"
+    ]
+  }
+}

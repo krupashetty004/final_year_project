@@ -17,3 +17,5 @@ Stage 17 part 9: added isolated actual OSRM engine workflow using synthetic OSM-
 Stage 17 part 11: verified real OSRM on artificial network (46142682049), stored measured report. Regional graph and empirical ETA calibration remain pending.
 
 Stage 17 part 25: optional admin maximum estimated route duration (1–1440 minutes) now passes through assignment into the existing OR-Tools solver and records the limit in route audit. No deadline guarantee, absolute scheduling or batching. 18 pure helper tests passed; live solver/API integration awaits CI.
+
+Part 29: administrator POST /api/v1/commerce/delivery/batch-preview evaluates two distinct prepared orders and a fresh eligible rider, operator-verified loads and separate minute limits. All pickups before both drops, maximum six unique stores, fixed service assumptions. Read-only snapshot may become stale. No actual multi-order assignment; existing constraint retained. 12 helper tests passed; live integration pending.

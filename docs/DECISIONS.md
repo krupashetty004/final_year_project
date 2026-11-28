@@ -83,3 +83,5 @@
 - Part 27: merchant recommendations and approval fail closed on batch/hold discrepancies or mismatched store/product IDs; no automatic stock correction and no claim of physical accuracy. Legacy pricing rounding tests must not permit reversing a recommendation's direction.
 
 - Part 28: permit operator-attested exact full physical COD cash return only before customer receipt and after verified sellable parcel return. Reuse cancelled status with distinct audit/notification; no gateway or real payment action. Completed sales, damaged, missing or expired goods remain manual. Simulated rule pricing permits valid paise, rather than requiring whole rupees when direction preservation prevents it.
+
+- Part 29: bounded two-order preview is deliberately advisory. Exhaustively rank permutations of up to six unique pickups followed by both drops, check combined capacity and separate estimated deadlines. Preserve one-active-delivery-per-rider constraint; no new assignment, price, inventory, custody or payment mutation.
