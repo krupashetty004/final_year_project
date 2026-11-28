@@ -10,6 +10,8 @@ import os
 from io import BytesIO
 from PIL import Image, UnidentifiedImageError
 import re
+import subprocess
+import shutil
 from threading import Lock
 import cv2
 import numpy as np
@@ -71,7 +73,31 @@ def clip_model():
     except ImportError as e: raise ModelUnavailable('CLIP dependencies are not installed') from e
 
 
+@lru_cache(maxsize=1)
+def clip_onnx():
+    path=os.getenv('VISION_CLIP_ONNX','')
+    if not path or not Path(path).is_file(): raise ModelUnavailable('VISION_CLIP_ONNX must point to local weights')
+    try:
+        import onnxruntime as ort
+        return ort.InferenceSession(path,providers=['CPUExecutionProvider'])
+    except ImportError as e: raise ModelUnavailable('onnxruntime is not installed') from e
+
+
 def visual_embedding(crop):
+    if os.getenv('VISION_CLIP_ONNX'):
+        from PIL import Image
+        im=Image.fromarray(cv2.cvtColor(crop,cv2.COLOR_BGR2RGB))
+        width,height=im.size; ratio=224/min(width,height)
+        im=im.resize((round(width*ratio),round(height*ratio)),resample=Image.Resampling.BICUBIC)
+        x=(im.width-224)//2; y=(im.height-224)//2
+        rgb=np.asarray(im.crop((x,y,x+224,y+224)),dtype=np.float32)/255.0
+        rgb=(rgb-np.array([0.48145466,0.4578275,0.40821073],dtype=np.float32))/np.array([0.26862954,0.26130258,0.27577711],dtype=np.float32)
+        tensor=np.transpose(rgb,(2,0,1))[None,:,:,:]
+        session=clip_onnx(); vector=np.asarray(session.run(None,{session.get_inputs()[0].name:tensor})[0]).reshape(-1).astype(float)
+        if vector.shape != (512,): raise ValueError('CLIP output must be 512-dimensional')
+        norm=np.linalg.norm(vector)
+        if not np.isfinite(norm) or norm==0: raise ValueError('invalid visual embedding')
+        return vector/norm
     model,processor,torch=clip_model()
     from PIL import Image
     inputs=processor(images=Image.fromarray(cv2.cvtColor(crop,cv2.COLOR_BGR2RGB)),return_tensors='pt')
@@ -80,6 +106,20 @@ def visual_embedding(crop):
     norm=np.linalg.norm(vector)
     if not np.isfinite(norm) or norm==0: raise ValueError('invalid visual embedding')
     return vector/norm
+
+
+def read_packaging_text(crop):
+    """Run an explicitly configured or PATH-resolved Tesseract binary, no temp files."""
+    executable=os.getenv('VISION_TESSERACT') or shutil.which('tesseract')
+    if not executable or not Path(executable).is_file():
+        raise ModelUnavailable('Tesseract executable is unavailable')
+    ok,encoded=cv2.imencode('.png',crop)
+    if not ok: raise ValueError('cannot encode crop')
+    try:
+        result=subprocess.run([executable,'stdin','stdout','-l','eng','--psm','11'],input=encoded.tobytes(),capture_output=True,timeout=20,check=True)
+    except (OSError,subprocess.SubprocessError) as e:
+        raise ModelUnavailable('Tesseract inference failed') from e
+    return [line.strip() for line in result.stdout.decode('utf-8',errors='replace').splitlines() if line.strip()]
 
 
 def barcode(crop):

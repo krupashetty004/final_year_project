@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
-from pipeline import ModelUnavailable, barcode, decode_image, detect, load_catalogue, ocr_reader, rank_candidates, visual_embedding
+from pipeline import ModelUnavailable, barcode, decode_image, detect, load_catalogue, read_packaging_text, rank_candidates, visual_embedding
 
 app=FastAPI(title='AI Powered Retail Connect - Vision Service',version='0.2.0')
 
@@ -30,11 +30,13 @@ async def infer(file: UploadFile = File(...)):
         for box in boxes:
             x1,y1,x2,y2=box['box']; crop=image[y1:y2,x1:x2]; code=barcode(crop)
             ocr=[]; warnings=[]; vector=None
-            try: ocr=[str(row[1]) for row in ocr_reader().readtext(crop)]
+            try: ocr=read_packaging_text(crop)
             except ModelUnavailable as e: warnings.append(str(e))
             try: vector=visual_embedding(crop)
             except ModelUnavailable as e: warnings.append(str(e))
-            match=rank_candidates(catalogue,' '.join(ocr),[c['value'] for c in code],vector)
+            threshold=float(os.getenv('VISION_MATCH_THRESHOLD','0.45')); top_k=int(os.getenv('VISION_TOP_K','5'))
+            if not 0 <= threshold <= 1 or not 1 <= top_k <= 20: raise ValueError('invalid match configuration')
+            match=rank_candidates(catalogue,' '.join(ocr),[c['value'] for c in code],vector,top_k,threshold)
             output.append({**box,'ocr_text':ocr,'barcodes':code,**match,'warnings':warnings})
         return {'detections':output,'notice':'Visible generic detections are not inventory counts. Merchant review is required.','catalogue_configured':bool(catalogue_path)}
     except ModelUnavailable as e: raise HTTPException(503,str(e)) from e

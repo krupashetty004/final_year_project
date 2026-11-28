@@ -20,3 +20,6 @@
 
 - [ ] T4c Curate licensed annotated retail images and SKU reference photos; validate OCR/CLIP inference and evaluate recognition. Generic ONNX detector smoke-tested; matching heuristics and review contract remain uncalibrated and review is not persisted.
 - [ ] T6a Build real catalogue retrieval and basket optimization; transactional availability and prices must be revalidated on authoritative backend.
+
+- [ ] T4d Validate CLIP/OCR using independently photographed labelled SKUs and perform retail detector fine-tuning; SKU-110K conversion and instructions are prepared but not run.
+- [ ] T6b Integrate shopping optimizer with live authorized stock/price, expiry checks, substitution approval and frontend. Synthetic snapshot, lexical baseline and one optimization scenario exist.
