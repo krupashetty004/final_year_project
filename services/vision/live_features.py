@@ -1,5 +1,7 @@
 """Internal feature extraction: local files only, no catalogue or database access."""
+import base64
 import hashlib
+import cv2
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -19,6 +21,15 @@ def fingerprint(path):
     # A model hash, rather than dimension alone, establishes embedding compatibility.
     with Path(path).open('rb') as f:
         return hashlib.file_digest(f,'sha256').hexdigest()
+
+def preview_jpeg(image):
+    # Re-encode decoded pixels: no EXIF or original file metadata retained.
+    h,w=image.shape[:2]; scale=min(1.,1200/max(h,w))
+    img=cv2.resize(image,(max(1,round(w*scale)),max(1,round(h*scale)))) if scale<1 else image
+    for quality in (80,60,40,20):
+        ok,encoded=cv2.imencode('.jpg',img,[cv2.IMWRITE_JPEG_QUALITY,quality])
+        if ok and len(encoded)<=400000:return base64.b64encode(encoded.tobytes()).decode('ascii')
+    raise ValueError('Cannot encode bounded preview')
 
 def features(data,reference=False):
     if not slot.acquire(blocking=False):raise HTTPException(429,'Vision worker busy')
@@ -50,7 +61,7 @@ def features(data,reference=False):
                 'ocr_text':' '.join(ocr)[:2000],'barcodes':[c['value'][:64] for c in codes[:10]],
                 'embedding':vector,'embedding_model':model,'warnings':warnings})
         return {'width':w,'height':h,'detections':result,'truncated':len(boxes)>MAX_CROPS,
-            'detector_count':len(boxes),'detector_model':'configured local YOLO' if not reference else None}
+            'preview_b64':preview_jpeg(image),'detector_count':len(boxes),'detector_model':'configured local YOLO' if not reference else None}
     except ModelUnavailable as e:raise HTTPException(503,str(e)) from e
     except (ValueError,OSError) as e:raise HTTPException(422,'Invalid image or model configuration') from e
     finally:slot.release()

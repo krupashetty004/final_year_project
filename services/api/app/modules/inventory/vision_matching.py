@@ -38,6 +38,7 @@ class FeatureResponse(BaseModel):
     truncated:bool
     detector_count:int=Field(ge=0,le=50)
     detector_model:str|None=None
+    preview_b64:str|None=Field(default=None,max_length=533336)
 
 def tokens(value):
     # Include Indic combining marks, preserve digits for pack sizes.

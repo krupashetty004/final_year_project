@@ -46,3 +46,10 @@ export async function liveUpload<T>(path:string,blob:Blob):Promise<T>{
   if(data===null)throw new Error('Invalid media response');
   return data as T;
 }
+
+export async function liveBlob(path:string):Promise<Blob>{
+  const headers=new Headers();const token=liveToken();if(token)headers.set('Authorization','Bearer '+token);
+  const r=await fetch(base+path,{headers,cache:'no-store'});
+  if(!r.ok){if(r.status===401&&token){setLiveToken(null);window.dispatchEvent(new Event('rc-live-session-expired'))}throw new LiveError(r.status,'Private image unavailable')}
+  return r.blob();
+}

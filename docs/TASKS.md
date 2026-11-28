@@ -59,3 +59,6 @@
 
 - [ ] T4f Test live scan gateway and scoped pgvector retrieval with actual labeled reference images, evaluate SKU top-k, unknown rejection, visible count and latency. Code integrated; tests pending.
 - [ ] T4g Stage 7: persistent authorized references, image review records, correction feedback and explicitly confirmed stock workflows.
+
+- [ ] T4h Validate migration 0006, owner isolation, review replay/concurrency, preview withdrawal, reference deduplication/deletion, real image retrieval and feedback consent. Implementation committed; tests pending.
+- [ ] T4i Curate independent verified feedback labels and train/evaluate only after consent and split leakage checks; no automatic retraining.
