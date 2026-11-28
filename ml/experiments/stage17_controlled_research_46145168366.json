@@ -1,0 +1,699 @@
+{
+  "scope": "Controlled synthetic tool responses and authored similarity fixtures; no real-world model accuracy, payment or stock mutation",
+  "orchestration": [
+    {
+      "mode": "one_shot",
+      "case": "stable",
+      "status": "customer_approval_required",
+      "approval_ready": true,
+      "stock_reads": 1,
+      "tool_calls": 5,
+      "elapsed_ms": 7.603
+    },
+    {
+      "mode": "one_shot",
+      "case": "transient_stock",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 1,
+      "tool_calls": 4,
+      "elapsed_ms": 3.735
+    },
+    {
+      "mode": "one_shot",
+      "case": "permanent_stock",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 1,
+      "tool_calls": 4,
+      "elapsed_ms": 3.515
+    },
+    {
+      "mode": "one_shot",
+      "case": "over_budget",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 1,
+      "tool_calls": 4,
+      "elapsed_ms": 3.959
+    },
+    {
+      "mode": "one_shot",
+      "case": "ambiguous",
+      "status": "clarification",
+      "approval_ready": false,
+      "stock_reads": 0,
+      "tool_calls": 1,
+      "elapsed_ms": 4.381
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "stable",
+      "status": "customer_approval_required",
+      "approval_ready": true,
+      "stock_reads": 1,
+      "tool_calls": 5,
+      "elapsed_ms": 4.21
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "transient_stock",
+      "status": "customer_approval_required",
+      "approval_ready": true,
+      "stock_reads": 2,
+      "tool_calls": 8,
+      "elapsed_ms": 5.668
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "permanent_stock",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 2,
+      "tool_calls": 7,
+      "elapsed_ms": 4.383
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "over_budget",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 2,
+      "tool_calls": 7,
+      "elapsed_ms": 4.74
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "ambiguous",
+      "status": "clarification",
+      "approval_ready": false,
+      "stock_reads": 0,
+      "tool_calls": 1,
+      "elapsed_ms": 2.471
+    }
+  ],
+  "fusion": [
+    {
+      "case": "clear_rice",
+      "fixture_truth": "rice",
+      "visual_only": "rice",
+      "fusion": "rice",
+      "visual_correct": true,
+      "fusion_correct": true
+    },
+    {
+      "case": "ambiguous_visual",
+      "fixture_truth": "oil",
+      "visual_only": null,
+      "fusion": "oil",
+      "visual_correct": false,
+      "fusion_correct": true
+    },
+    {
+      "case": "barcode_override",
+      "fixture_truth": "rice",
+      "visual_only": "oil",
+      "fusion": "rice",
+      "visual_correct": false,
+      "fusion_correct": true
+    },
+    {
+      "case": "unrelated",
+      "fixture_truth": null,
+      "visual_only": null,
+      "fusion": null,
+      "visual_correct": true,
+      "fusion_correct": true
+    },
+    {
+      "case": "strong_unknown",
+      "fixture_truth": null,
+      "visual_only": "rice",
+      "fusion": null,
+      "visual_correct": false,
+      "fusion_correct": true
+    }
+  ],
+  "regional_intent": {
+    "scope": "Authored multilingual text fixture, English-only lexicon ablation; no ASR or independent language accuracy",
+    "rows": [
+      {
+        "mode": "english_only",
+        "language": "en",
+        "text": "two kg rice",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.581
+      },
+      {
+        "mode": "english_only",
+        "language": "en",
+        "text": "1 l milk",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.04
+      },
+      {
+        "mode": "english_only",
+        "language": "kn",
+        "text": "ಎರಡು ಕೆಜಿ ಅಕ್ಕಿ ಬೇಕು",
+        "expected_clarification": false,
+        "correct": false,
+        "action": "clarification",
+        "elapsed_ms": 0.032
+      },
+      {
+        "mode": "english_only",
+        "language": "kn",
+        "text": "ಒಂದು ಲೀಟರ್ ಎಣ್ಣೆ",
+        "expected_clarification": false,
+        "correct": false,
+        "action": "clarification",
+        "elapsed_ms": 0.023
+      },
+      {
+        "mode": "english_only",
+        "language": "hi",
+        "text": "दो किलो चावल चाहिए",
+        "expected_clarification": false,
+        "correct": false,
+        "action": "clarification",
+        "elapsed_ms": 0.022
+      },
+      {
+        "mode": "english_only",
+        "language": "hi",
+        "text": "एक लीटर दूध",
+        "expected_clarification": false,
+        "correct": false,
+        "action": "clarification",
+        "elapsed_ms": 0.019
+      },
+      {
+        "mode": "english_only",
+        "language": "te",
+        "text": "రెండు కిలో బియ్యం కావాలి",
+        "expected_clarification": false,
+        "correct": false,
+        "action": "clarification",
+        "elapsed_ms": 0.022
+      },
+      {
+        "mode": "english_only",
+        "language": "te",
+        "text": "ఒకటి లీటర్ నూనె",
+        "expected_clarification": false,
+        "correct": false,
+        "action": "clarification",
+        "elapsed_ms": 0.02
+      },
+      {
+        "mode": "english_only",
+        "language": "kn",
+        "text": "eradu kg rice beku",
+        "expected_clarification": false,
+        "correct": false,
+        "action": "clarification",
+        "elapsed_ms": 0.023
+      },
+      {
+        "mode": "english_only",
+        "language": "hi",
+        "text": "one kg atta chahiye",
+        "expected_clarification": false,
+        "correct": false,
+        "action": "clarification",
+        "elapsed_ms": 0.022
+      },
+      {
+        "mode": "english_only",
+        "language": "en",
+        "text": ".5 kg rice",
+        "expected_clarification": true,
+        "correct": true,
+        "action": "clarification",
+        "elapsed_ms": 0.029
+      },
+      {
+        "mode": "english_only",
+        "language": "en",
+        "text": "1/2 kg rice",
+        "expected_clarification": true,
+        "correct": true,
+        "action": "clarification",
+        "elapsed_ms": 0.026
+      },
+      {
+        "mode": "english_only",
+        "language": "en",
+        "text": "2 kg unknown",
+        "expected_clarification": true,
+        "correct": true,
+        "action": "clarification",
+        "elapsed_ms": 0.02
+      },
+      {
+        "mode": "english_only",
+        "language": "en",
+        "text": "2 kg rice and milk",
+        "expected_clarification": true,
+        "correct": true,
+        "action": "clarification",
+        "elapsed_ms": 0.031
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "en",
+        "text": "two kg rice",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.052
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "en",
+        "text": "1 l milk",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.059
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "kn",
+        "text": "ಎರಡು ಕೆಜಿ ಅಕ್ಕಿ ಬೇಕು",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.055
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "kn",
+        "text": "ಒಂದು ಲೀಟರ್ ಎಣ್ಣೆ",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.047
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "hi",
+        "text": "दो किलो चावल चाहिए",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.051
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "hi",
+        "text": "एक लीटर दूध",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.044
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "te",
+        "text": "రెండు కిలో బియ్యం కావాలి",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.05
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "te",
+        "text": "ఒకటి లీటర్ నూనె",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.044
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "kn",
+        "text": "eradu kg rice beku",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.048
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "hi",
+        "text": "one kg atta chahiye",
+        "expected_clarification": false,
+        "correct": true,
+        "action": "shopping",
+        "elapsed_ms": 0.048
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "en",
+        "text": ".5 kg rice",
+        "expected_clarification": true,
+        "correct": true,
+        "action": "clarification",
+        "elapsed_ms": 0.042
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "en",
+        "text": "1/2 kg rice",
+        "expected_clarification": true,
+        "correct": true,
+        "action": "clarification",
+        "elapsed_ms": 0.041
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "en",
+        "text": "2 kg unknown",
+        "expected_clarification": true,
+        "correct": true,
+        "action": "clarification",
+        "elapsed_ms": 0.04
+      },
+      {
+        "mode": "regional_aliases",
+        "language": "en",
+        "text": "2 kg rice and milk",
+        "expected_clarification": true,
+        "correct": true,
+        "action": "clarification",
+        "elapsed_ms": 0.049
+      }
+    ],
+    "summary": {
+      "english_only": {
+        "correct": 6,
+        "total": 14
+      },
+      "regional_aliases": {
+        "correct": 14,
+        "total": 14
+      }
+    }
+  },
+  "dispatch": {
+    "scope": "Actual dispatch ranking on synthetic coordinates, straight-line fallback, not road or measured ETA; score includes workload penalty",
+    "rows": [
+      {
+        "case": 0,
+        "nearest_score": 55,
+        "optimized_score": 43,
+        "nearest_minutes": 45,
+        "optimized_minutes": 43,
+        "nearest_km": 7.105,
+        "optimized_km": 6.417,
+        "changed_rider": true,
+        "evaluation_ms": 8.413
+      },
+      {
+        "case": 1,
+        "nearest_score": 44,
+        "optimized_score": 44,
+        "nearest_minutes": 44,
+        "optimized_minutes": 44,
+        "nearest_km": 6.499,
+        "optimized_km": 6.499,
+        "changed_rider": false,
+        "evaluation_ms": 4.344
+      },
+      {
+        "case": 2,
+        "nearest_score": 48,
+        "optimized_score": 45,
+        "nearest_minutes": 40,
+        "optimized_minutes": 41,
+        "nearest_km": 5.843,
+        "optimized_km": 6.236,
+        "changed_rider": true,
+        "evaluation_ms": 4.419
+      },
+      {
+        "case": 3,
+        "nearest_score": 56,
+        "optimized_score": 53,
+        "nearest_minutes": 50,
+        "optimized_minutes": 53,
+        "nearest_km": 8.153,
+        "optimized_km": 8.869,
+        "changed_rider": true,
+        "evaluation_ms": 4.479
+      },
+      {
+        "case": 4,
+        "nearest_score": 55,
+        "optimized_score": 49,
+        "nearest_minutes": 51,
+        "optimized_minutes": 49,
+        "nearest_km": 8.565,
+        "optimized_km": 7.87,
+        "changed_rider": true,
+        "evaluation_ms": 4.455
+      },
+      {
+        "case": 5,
+        "nearest_score": 46,
+        "optimized_score": 46,
+        "nearest_minutes": 44,
+        "optimized_minutes": 44,
+        "nearest_km": 6.804,
+        "optimized_km": 6.804,
+        "changed_rider": false,
+        "evaluation_ms": 4.448
+      },
+      {
+        "case": 6,
+        "nearest_score": 46,
+        "optimized_score": 43,
+        "nearest_minutes": 38,
+        "optimized_minutes": 41,
+        "nearest_km": 5.439,
+        "optimized_km": 6.117,
+        "changed_rider": true,
+        "evaluation_ms": 4.221
+      },
+      {
+        "case": 7,
+        "nearest_score": 46,
+        "optimized_score": 46,
+        "nearest_minutes": 46,
+        "optimized_minutes": 46,
+        "nearest_km": 7.294,
+        "optimized_km": 7.294,
+        "changed_rider": false,
+        "evaluation_ms": 4.29
+      },
+      {
+        "case": 8,
+        "nearest_score": 53,
+        "optimized_score": 53,
+        "nearest_minutes": 53,
+        "optimized_minutes": 53,
+        "nearest_km": 9.162,
+        "optimized_km": 9.162,
+        "changed_rider": false,
+        "evaluation_ms": 4.277
+      },
+      {
+        "case": 9,
+        "nearest_score": 54,
+        "optimized_score": 54,
+        "nearest_minutes": 52,
+        "optimized_minutes": 52,
+        "nearest_km": 8.589,
+        "optimized_km": 8.589,
+        "changed_rider": false,
+        "evaluation_ms": 4.273
+      },
+      {
+        "case": 10,
+        "nearest_score": 44,
+        "optimized_score": 43,
+        "nearest_minutes": 40,
+        "optimized_minutes": 41,
+        "nearest_km": 5.664,
+        "optimized_km": 5.915,
+        "changed_rider": true,
+        "evaluation_ms": 4.386
+      },
+      {
+        "case": 11,
+        "nearest_score": 46,
+        "optimized_score": 46,
+        "nearest_minutes": 42,
+        "optimized_minutes": 42,
+        "nearest_km": 6.185,
+        "optimized_km": 6.185,
+        "changed_rider": false,
+        "evaluation_ms": 4.353
+      },
+      {
+        "case": 12,
+        "nearest_score": 44,
+        "optimized_score": 44,
+        "nearest_minutes": 44,
+        "optimized_minutes": 44,
+        "nearest_km": 6.885,
+        "optimized_km": 6.885,
+        "changed_rider": false,
+        "evaluation_ms": 4.478
+      },
+      {
+        "case": 13,
+        "nearest_score": 38,
+        "optimized_score": 37,
+        "nearest_minutes": 32,
+        "optimized_minutes": 35,
+        "nearest_km": 3.74,
+        "optimized_km": 4.621,
+        "changed_rider": true,
+        "evaluation_ms": 4.176
+      },
+      {
+        "case": 14,
+        "nearest_score": 49,
+        "optimized_score": 49,
+        "nearest_minutes": 43,
+        "optimized_minutes": 43,
+        "nearest_km": 6.572,
+        "optimized_km": 6.572,
+        "changed_rider": false,
+        "evaluation_ms": 4.5
+      },
+      {
+        "case": 15,
+        "nearest_score": 42,
+        "optimized_score": 38,
+        "nearest_minutes": 36,
+        "optimized_minutes": 38,
+        "nearest_km": 4.979,
+        "optimized_km": 5.303,
+        "changed_rider": true,
+        "evaluation_ms": 4.336
+      },
+      {
+        "case": 16,
+        "nearest_score": 51,
+        "optimized_score": 49,
+        "nearest_minutes": 45,
+        "optimized_minutes": 45,
+        "nearest_km": 7.075,
+        "optimized_km": 7.305,
+        "changed_rider": true,
+        "evaluation_ms": 4.616
+      },
+      {
+        "case": 17,
+        "nearest_score": 52,
+        "optimized_score": 39,
+        "nearest_minutes": 42,
+        "optimized_minutes": 39,
+        "nearest_km": 6.255,
+        "optimized_km": 5.51,
+        "changed_rider": true,
+        "evaluation_ms": 4.277
+      },
+      {
+        "case": 18,
+        "nearest_score": 47,
+        "optimized_score": 42,
+        "nearest_minutes": 37,
+        "optimized_minutes": 40,
+        "nearest_km": 5.173,
+        "optimized_km": 5.79,
+        "changed_rider": true,
+        "evaluation_ms": 4.322
+      },
+      {
+        "case": 19,
+        "nearest_score": 59,
+        "optimized_score": 50,
+        "nearest_minutes": 49,
+        "optimized_minutes": 48,
+        "nearest_km": 8.25,
+        "optimized_km": 7.889,
+        "changed_rider": true,
+        "evaluation_ms": 4.308
+      },
+      {
+        "case": 20,
+        "nearest_score": 46,
+        "optimized_score": 42,
+        "nearest_minutes": 36,
+        "optimized_minutes": 42,
+        "nearest_km": 4.768,
+        "optimized_km": 6.271,
+        "changed_rider": true,
+        "evaluation_ms": 4.245
+      },
+      {
+        "case": 21,
+        "nearest_score": 36,
+        "optimized_score": 36,
+        "nearest_minutes": 36,
+        "optimized_minutes": 36,
+        "nearest_km": 4.871,
+        "optimized_km": 4.871,
+        "changed_rider": false,
+        "evaluation_ms": 4.34
+      },
+      {
+        "case": 22,
+        "nearest_score": 46,
+        "optimized_score": 46,
+        "nearest_minutes": 44,
+        "optimized_minutes": 44,
+        "nearest_km": 6.752,
+        "optimized_km": 6.752,
+        "changed_rider": false,
+        "evaluation_ms": 4.313
+      },
+      {
+        "case": 23,
+        "nearest_score": 55,
+        "optimized_score": 43,
+        "nearest_minutes": 47,
+        "optimized_minutes": 41,
+        "nearest_km": 7.431,
+        "optimized_km": 5.874,
+        "changed_rider": true,
+        "evaluation_ms": 4.211
+      }
+    ],
+    "summary": {
+      "cases": 24,
+      "changed_rider": 14,
+      "nearest_score": 48.25,
+      "optimized_score": 45,
+      "nearest_minutes": 43.166666666666664,
+      "optimized_minutes": 43.5,
+      "nearest_km": 6.585541666666667,
+      "optimized_km": 6.65
+    }
+  },
+  "summary": {
+    "one_shot": {
+      "approval_ready": 1,
+      "total_cases": 5,
+      "stock_reads": 4
+    },
+    "bounded_refresh": {
+      "approval_ready": 2,
+      "total_cases": 5,
+      "stock_reads": 7
+    }
+  },
+  "fusion_fixture_correct": {
+    "visual": 2,
+    "fusion": 5
+  }
+}
