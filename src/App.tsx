@@ -33,12 +33,11 @@ const queryClient = new QueryClient({
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <StoreProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LivePortal />} />
             <Route path="/live" element={<LivePortal />} />
-            <Route element={<DashboardLayout />}>
+            <Route element={<StoreProvider><DashboardLayout /></StoreProvider>}>
               <Route path="/preview" element={<StoreDashboardPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/catalogue" element={<ProductCataloguePage />} />
@@ -57,7 +56,6 @@ export default function App() {
             </Route>
           </Routes>
         </BrowserRouter>
-      </StoreProvider>
     </QueryClientProvider>
   );
 }

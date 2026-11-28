@@ -15,3 +15,5 @@ Admin: inspect accounts and stores, verify stores, confirm measured parcel weigh
 All roles: refresh notifications and mark read.
 
 Validation pending: npm run lint, npm run build, existing backend tests, and a full four-role browser journey. No test outcome claimed. Further features remain in PROJECT_SPEC.md and TASKS.md.
+
+For code-only validation, run the manually triggered **Validate Retail Connect** GitHub Actions workflow. It installs the existing frontend lockfile and backend requirements, then executes type checks, build and focused unit tests; no hosted database secret is used. Existing hosted integration tests remain opt-in locally. An unconfirmed delivery can be resumed from order history after reload.

@@ -60,7 +60,7 @@ function coordinates(lat:string,lon:string){
   if(!lat.trim()||!lon.trim()||!Number.isFinite(Number(lat))||!Number.isFinite(Number(lon))||Math.abs(Number(lat))>90||Math.abs(Number(lon))>180)throw new Error('Enter valid coordinates.');
   return {latitude:Number(lat),longitude:Number(lon)};
 }
-function Orders({role}:{role:Account['role']}){
+function Orders({role,onResume}:{role:Account['role'];onResume?:(id:string)=>void}){
   const [orders,setOrders]=useState<Order[]>([]);
   const w=useWork();
   const reload=()=>live<Order[]>(commerce+'/orders').then(setOrders);
@@ -74,6 +74,7 @@ function Orders({role}:{role:Account['role']}){
       {role==='owner'?<p className="text-sm">Product {o.product_id?.slice(0,8)} · {o.quantity} {o.unit_type} · {money(o.total_paise)}</p>:<p className="text-sm">{money(o.payable_paise??o.merchandise_total_paise)} · {o.delivery_status||'Delivery not confirmed'} · {o.payment_status||'COD pending'}</p>}
       <div className="flex flex-wrap gap-2">
         {role==='owner'&&o.status==='reserved'&&o.store_id&&o.delivery_status&&o.delivery_status!=='cancelled'&&<Button disabled={w.busy} onClick={()=>action('/orders/'+o.order_id+'/stores/'+o.store_id+'/prepare')}>Mark store prepared</Button>}
+        {role==='customer'&&['reserved','prepared'].includes(o.status)&&!o.delivery_status&&onResume&&<Button variant="secondary" disabled={w.busy} onClick={()=>onResume(o.order_id)}>Resume delivery confirmation</Button>}
         {role==='customer'&&['reserved','prepared'].includes(o.status)&&<Button variant="danger" disabled={w.busy} onClick={()=>{if(window.confirm('Cancel this order and release reserved stock?'))action('/orders/'+o.order_id+'/cancel')}}>Cancel order</Button>}
         {role==='customer'&&o.delivery_status==='arrived'&&<Button disabled={w.busy} onClick={()=>{if(window.confirm('Confirm that all groceries were received and the stated COD amount was paid?'))action('/orders/'+o.order_id+'/confirm-receipt')}}>Confirm receipt and cash payment</Button>}
       </div>
@@ -115,7 +116,7 @@ function Customer(){
     <div className="space-y-5"><Section title="Intelligent grocery shopping">
       <Feedback {...w}/>
       <div className="flex gap-2"><Button variant={mode==='text'?'primary':'secondary'} disabled={!!reserved} onClick={()=>{setMode('text');invalidate()}}>AI shopping</Button><Button variant={mode==='cart'?'primary':'secondary'} disabled={!!reserved} onClick={()=>{setMode('cart');invalidate()}}>Catalogue cart</Button></div>
-      <LocationFields lat={lat} lon={lon} setLat={v=>{setLat(v);invalidate()}} setLon={v=>{setLon(v);invalidate()}} disabled={!!reserved||w.busy}/>
+      <LocationFields lat={lat} lon={lon} setLat={v=>{setLat(v);invalidate()}} setLon={v=>{setLon(v);invalidate()}} disabled={!!quote||done||w.busy}/>
       <div className="grid sm:grid-cols-2 gap-3"><Field label="Budget in rupees (optional)"><input className={field} type="number" min="1" step=".01" value={budget} disabled={!!reserved||w.busy} onChange={e=>{setBudget(e.target.value);invalidate()}}/></Field>
       <Field label="Optimization strategy"><select className={field} value={strategy} disabled={!!reserved||w.busy} onChange={e=>{setStrategy(e.target.value);invalidate()}}>{['cheapest','fastest','balanced','single_store'].map(s=><option key={s}>{s}</option>)}</select></Field></div>
       {mode==='text'?<><Field label="Shopping language"><select className={field} value={language} disabled={!!reserved||w.busy} onChange={e=>{setLanguage(e.target.value);setBindings({});invalidate()}}><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select></Field><Field label="Shopping request"><textarea className={field} rows={3} value={text} disabled={!!reserved||w.busy} onChange={e=>{setText(e.target.value);setBindings({});invalidate()}} placeholder="2 kg rice and 1 litre oil"/></Field><p className={small}>Limited multilingual text understanding. Audio inference is not yet connected.</p></>:
@@ -140,7 +141,7 @@ function Customer(){
       {done&&<p className="text-teal-800">Delivery confirmed. Track the order in order history.</p>}
       <Button variant="ghost" disabled={w.busy} onClick={()=>{setReserved('');setQuote(null);setDone(false);invalidate();setOrderVersion(v=>v+1)}}>Start another basket</Button>
     </Section>}</div>
-    <div className="space-y-5"><Orders key={orderVersion} role="customer"/><Notifications/></div>
+    <div className="space-y-5"><Orders key={orderVersion} role="customer" onResume={id=>{setReserved(id);setQuote(null);setDone(false);invalidate()}}/><Notifications/></div>
   </div>
 }
 type Store={id:string;name:string;city:string;is_verified:boolean};
@@ -217,7 +218,7 @@ export function LivePortal(){
     if(liveToken())live<Account>('/auth/me').then(u=>{if(active)setAccount(u)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});
     return()=>{active=false;window.removeEventListener('rc-live-session-expired',expired)}
   },[]);
-  return <div className="min-h-screen bg-slate-50 text-slate-900"><header className="border-b bg-white sticky top-0 z-10"><div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-3 items-center justify-between"><div><p className="font-bold text-teal-800 text-lg">AI Powered Retail Connect</p><p className={small}>Live PostgreSQL workspace · {account?.role.replaceAll('_',' ')||'Sign in'}</p></div><div className="flex flex-wrap gap-2 items-center"><OfflineIndicator/><PWAInstallButton/>{account?<><span className="text-sm">{account.full_name}</span><Button variant="secondary" onClick={()=>{setLiveToken(null);setAccount(null);setError('')}}>Sign out</Button></>:null}<Link className="text-xs underline text-slate-600" to="/preview">Legacy preview</Link></div></div></header>
+  return <div className="min-h-screen bg-slate-50 text-slate-900"><header className="border-b bg-white sticky top-0 z-10"><div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-3 items-center justify-between"><div><p className="font-bold text-teal-800 text-lg">AI Powered Retail Connect</p><p className={small}>Live PostgreSQL workspace · {account?.role.replaceAll('_',' ')||'Sign in'}</p></div><div className="flex flex-wrap gap-2 items-center"><OfflineIndicator live/><PWAInstallButton/>{account?<><span className="text-sm">{account.full_name}</span><Button variant="secondary" onClick={()=>{setLiveToken(null);setAccount(null);setError('')}}>Sign out</Button></>:null}<Link className="text-xs underline text-slate-600" to="/preview">Legacy preview</Link></div></div></header>
     <main className="max-w-7xl mx-auto px-4 py-6 space-y-4">{error&&<p className="bg-amber-50 p-3 rounded-lg text-sm" role="alert">{error}</p>}{loading?<p>Checking session…</p>:!account?<Auth onLogin={u=>{setAccount(u);setError('')}}/>:account.role==='customer'?<Customer key={account.id}/>:account.role==='owner'?<Merchant key={account.id}/>:account.role==='delivery_partner'?<Rider key={account.id}/>:account.role==='admin'?<Admin key={account.id}/>:<p>Staff portal requires administrator provisioning and scoped permissions; no privileged actions are available.</p>}</main>
   </div>
 }
