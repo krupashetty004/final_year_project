@@ -11,7 +11,8 @@
     "seed": "python3 database/seed/generate_synthetic_data.py",
     "test": "node --experimental-strip-types --test tests/stage1_constraints.test.ts",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "dev:live": "vite --host 127.0.0.1"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

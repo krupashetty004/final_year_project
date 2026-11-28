@@ -90,7 +90,8 @@ def list_orders(user:User=Depends(current_user),db:Session=Depends(get_db)):
     if user.role=='owner':
         # Merchants only see their own store lines, not customer address or other stores.
         result=service.rows(db,"""SELECT o.id AS order_id,i.store_id,i.product_id,i.quantity,i.unit_type,i.status,
-          i.total_paise,o.created_at FROM public.commerce_order_items i JOIN public.commerce_orders o ON o.id=i.order_id
+          i.total_paise,o.created_at,d.status AS delivery_status FROM public.commerce_order_items i JOIN public.commerce_orders o ON o.id=i.order_id
+          LEFT JOIN public.commerce_deliveries d ON d.order_id=o.id
           JOIN public.stores s ON s.id=i.store_id WHERE s.owner_id=:user
           ORDER BY o.created_at DESC,i.id LIMIT 200""",user=user.id)
     elif user.role=='delivery_partner':

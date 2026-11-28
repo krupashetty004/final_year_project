@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StoreProvider } from './hooks/useStoreContext';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { StoreDashboardPage } from './routes/StoreDashboardPage';
+import { LivePortal } from './routes/LivePortal';
 import { LoginPage } from './routes/LoginPage';
 import { ProductCataloguePage } from './routes/ProductCataloguePage';
 import { InventoryManagementPage } from './routes/InventoryManagementPage';
@@ -35,8 +36,10 @@ export default function App() {
       <StoreProvider>
         <BrowserRouter>
           <Routes>
+            <Route path="/" element={<LivePortal />} />
+            <Route path="/live" element={<LivePortal />} />
             <Route element={<DashboardLayout />}>
-              <Route path="/" element={<StoreDashboardPage />} />
+              <Route path="/preview" element={<StoreDashboardPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/catalogue" element={<ProductCataloguePage />} />
               <Route path="/inventory" element={<InventoryManagementPage />} />

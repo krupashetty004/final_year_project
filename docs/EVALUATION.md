@@ -23,3 +23,5 @@ Commerce PostgreSQL tests: isolated transaction covered price/expiry checks, cus
 Delivery lifecycle: added focused tariff, revenue allocation, validation and role tests. Tests have not been executed in the connector session. No observed routing accuracy, payment verification, concurrency or fulfillment performance claimed.
 
 Live agents: added request validation, clarification, mocked server-offer and rounding tests; not executed. Read-only stock query returned no rows on empty hosted catalogue; no retrieval accuracy, checkout or pricing evaluation established.
+
+Live role portal code added; no executed browser, build or end-to-end test results. A seeded database and migration 0004 are necessary for exercising fulfillment.

@@ -47,3 +47,6 @@
 
 - [ ] T6c Validate live PostgreSQL catalogue/offer queries and five-node shopping proposal on seeded test fixtures, including stale basket recovery and explicit SKU choices. Code added; runtime tests pending.
 - [ ] T5b Validate owner-approved live pricing, concurrent version checks, price history and approval audit. Code added; runtime tests pending.
+
+- [ ] T9d Run frontend TypeScript/build and four-role browser journey against seeded PostgreSQL with 0004 migrated; initial live portals implemented but unverified.
+- [ ] T9e Complete merchant stock editing, admin role provisioning and audits, catalogue moderation, maps, advanced localization, voice and image workflows.
