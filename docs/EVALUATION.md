@@ -35,3 +35,5 @@ Stage 6 adds fusion/validation tests; not executed in connector session. Hosted 
 Stage 7: review validation tests added; no executed runtime or actual training/evaluation results. Correction frequency and reference retrieval improvement require genuine held-out samples.
 
 Stage 8 adds Precision@K, Recall@K, NDCG@K metric functions and ranking/consent contract tests. No human relevance labels, inference, runtime results or accuracy metrics available yet.
+
+Stage 9: added mocked OSRM matrix tests, unreachable and fallback checks; not executed. Observed dispatch-to-arrival error endpoint requires actual timestamps and includes acceptance/wait, not GPS-confirmed travel error. No observed road route, on-time rate, assignment latency, workload balance or learned ETA metrics claimed.

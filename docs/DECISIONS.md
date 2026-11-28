@@ -19,3 +19,5 @@
 - Stage 7 persists identity reviews independently of physical inventory operations. Retained sanitized preview is optional and removable; reference registration requires explicit provenance and consent. Limit retained scans and references to 100 each per store. Feedback queue is not validated training data. Never train on held-out reference/test images.
 
 - Stage 8 uses optional local multilingual sentence encoder (384-d) separate from CLIP (512-d), fingerprint and source hash, exact search and RRF; lexical fallback is explicit. Recommendations use aggregate popularity and only opt-in individual history. Disabling personalization clears saved preference lists. No personalized prices.
+
+- Stage 9 uses loopback-only OSRM to avoid sending delivery coordinates to shared public services; fallback is explicitly estimated, unreachable roads are not replaced by invented links. Bounded shortlist and workload penalty are engineering choices. Road routing never changes confirmed demo tariff. Reassignment before pickup only; after pickup record incidents and preserve custody. No automatic multi-order batching yet.

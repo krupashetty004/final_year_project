@@ -3,6 +3,7 @@ from decimal import Decimal
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.models.entities import User
@@ -121,3 +122,45 @@ def mark_read(notification_id:UUID,user:User=Depends(current_user),db:Session=De
         if found is None: raise service.CommerceError(404,'Notification not found')
         return {'read':True}
     return transact(db,operation)
+
+class ReleaseReason(BaseModel):
+    reason:str=Field(min_length=5,max_length=500)
+    @field_validator('reason')
+    @classmethod
+    def nonblank(cls,value):
+        value=value.strip()
+        if len(value)<5:raise ValueError('Reason required')
+        return value
+
+class Incident(ReleaseReason):
+    incident_id:UUID
+
+@router.post('/orders/{order_id}/release-assignment')
+def release(order_id:UUID,payload:ReleaseReason,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return transact(db,lambda:service.release_assignment(db,order_id,payload.reason))
+
+@router.post('/orders/{order_id}/incident')
+def incident(order_id:UUID,payload:Incident,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin','delivery_partner')
+    return transact(db,lambda:service.report_incident(db,user,order_id,payload))
+
+@router.get('/delivery/incidents')
+def incidents(user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return [dict(r) for r in service.rows(db,"""SELECT id,order_id,stage,reason,created_at
+        FROM public.delivery_incidents ORDER BY created_at DESC LIMIT 100""")]
+
+@router.get('/delivery/metrics')
+def metrics(user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    # Observed event timestamps, not GPS truth or a trained ETA model.
+    return dict(service.one(db,"""SELECT count(*) AS assignments,
+      count(*) FILTER (WHERE h.status='declined') AS declined,
+      count(*) FILTER (WHERE h.status='released') AS released,
+      count(*) FILTER (WHERE h.arrived_at IS NOT NULL) AS arrival_samples,
+      avg(abs(extract(epoch FROM (h.arrived_at-h.assigned_at))/60-
+        CAST(h.route->>'estimated_travel_and_wait_minutes' AS numeric)))
+        FILTER (WHERE h.arrived_at IS NOT NULL AND h.route ? 'estimated_travel_and_wait_minutes') AS mean_absolute_dispatch_to_arrival_error_min,
+      count(*) FILTER (WHERE h.route->>'distance_type'='road_network') AS road_estimate_assignments
+      FROM public.delivery_assignment_history h"""))

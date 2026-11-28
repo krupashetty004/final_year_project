@@ -19,3 +19,5 @@ Stage 6: existing YOLO and CLIP ONNX adapters wired to live feature extraction; 
 Stage 7 adds store-scoped CLIP reference registration with existing model SHA-256, provenance and deduplication; no new model weights or accuracy claims. Reviewed correction queue needs independent label validation and consent before training.
 
 Stage 8 candidate: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, 384-dimensional normalized sentence vectors, local CPU, explicit artifact fingerprint. Model download, actual language coverage assessment (especially Kannada/Telugu), revision/license verification and retrieval evaluation pending. No model training claims.
+
+Stage 9: OSRM deterministic OSM road-duration/distance baseline with OR-Tools mandatory pickup routing and workload penalty; no learned ETA model trained. Record OSM extract date, profile and OSRM version during local deployment. No real delivery labels available yet.

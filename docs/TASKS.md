@@ -64,3 +64,6 @@
 - [ ] T4i Curate independent verified feedback labels and train/evaluate only after consent and split leakage checks; no automatic retraining.
 
 - [ ] Stage 8 validate migration 0007, explicit model installation and catalogue indexing, local semantic retrieval and opt-in/out isolation against seeded DB. Human-labelled multilingual retrieval evaluation pending.
+
+- [ ] Stage 9 validate 0008 and local OSRM using actual OSM region graph; test directed/unreachable paths, fallback, concurrency, release and cancellation audit consistency. Real ETA error and workload evaluation pending.
+- [ ] Implement safe multi-order batching only with per-order custody, capacity and cancellation invariants; collect delivery time windows and real delivery data. Post-pickup incident resolution remains manual; do not silently release reserved goods.

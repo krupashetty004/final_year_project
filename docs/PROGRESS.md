@@ -11,7 +11,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Demand forecasting and replenishment | 7% | 80% |
 | Smart pricing and merchant approvals | 7% | 80% |
 | Customer shopping and basket optimization | 7% | 85% |
-| Delivery allocation and fulfillment | 7% | 65% |
+| Delivery allocation and fulfillment | 7% | 80% |
 | Four frontend portals | 8% | 65% |
 | Rural language and speech recognition | 6% | 65% |
 | Multimodal inventory and active learning | 7% | 75% |
@@ -27,3 +27,5 @@ Stage 6 implementation: 62.95% (63.0% rounded), up 1.75 percentage points from 6
 Stage 7 implementation: 64.35% (64.4% rounded), up 1.40 percentage points from 62.95%. Persistent review, reference management and consent-aware feedback queue added; model evaluation and migration/runtime checks pending. Next Stage 8: semantic search and personalized recommendations.
 
 Stage 8 implementation: 65.35% (65.4% rounded), up 1.00 percentage point from 64.35%. Hybrid catalogue discovery, optional semantic encoder/index, opt-in preferences and grounded nearby recommendations added. Actual model/index, migrations and retrieval tests pending. Next Stage 9: road-network routing and intelligent delivery optimization.
+
+Stage 9 implementation: 66.40% (66.4% rounded), up 1.05 percentage points from 65.35%. Road-matrix routing, shortlist optimization, reassignment and incident audit added. OSRM setup, migration/runtime validation, multi-order batching and real ETA evaluation pending. Next Stage 10: full multi-agent orchestration and bounded self-correction.

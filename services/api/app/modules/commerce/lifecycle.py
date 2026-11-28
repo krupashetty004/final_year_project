@@ -11,8 +11,8 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from uuid import UUID
 from sqlalchemy import text
-from app.modules.delivery.allocation import Rider, rank
-from app.modules.delivery.routing import Stop, RouteRequest, plan_route
+from app.modules.delivery.dispatch import rank_routes
+from app.core.config import get_settings
 from app.modules.shopping.snapshot import distance_km
 from .service import CommerceError
 
@@ -112,40 +112,75 @@ def assign(db, order_id, load_kg):
     stops = stores_for_order(db,order_id)
     if not 1 <= len(stops) <= 10:
         raise CommerceError(409,'Delivery supports one to ten pickup stores')
-    eligible = rows(db, """SELECT r.* FROM public.commerce_riders r JOIN public.users u ON u.id=r.user_id
+    eligible = rows(db, """SELECT r.*,(SELECT count(*) FROM public.delivery_assignment_history h
+          WHERE h.rider_id=r.user_id AND h.assigned_at>=now()-interval '24 hours') AS recent_assignments
+        FROM public.commerce_riders r JOIN public.users u ON u.id=r.user_id
         WHERE u.is_active AND u.role='delivery_partner' AND r.available AND r.capacity_kg>=:load
         AND r.updated_at>=now()-interval '30 minutes'
         AND NOT EXISTS(SELECT 1 FROM public.commerce_deliveries d WHERE d.rider_id=r.user_id
           AND d.status IN ('assigned','accepted','picking_up','picked_up','arrived'))
-        ORDER BY r.user_id LIMIT 50 FOR UPDATE OF r SKIP LOCKED""",load=load_kg)
-    profiles = {str(r['user_id']):r for r in eligible}
-    # Score against nearest pickup; route solver chooses stop sequence.
-    candidates=[]
-    for r in eligible:
-        first=min(stops,key=lambda s:distance_km(r['latitude'],r['longitude'],s['latitude'],s['longitude']))
-        result=rank([Rider(id=str(r['user_id']),latitude=r['latitude'],longitude=r['longitude'],
-            available=True,capacity_kg=float(r['capacity_kg']),active_orders=0)],
-            first['latitude'],first['longitude'],float(load_kg))
-        candidates.extend(result['candidates'])
-    for candidate in sorted(candidates,key=lambda c:(c['score'],c['rider_id'])):
-        r=profiles[candidate['rider_id']]
-        # Recheck after locking the profile: another transaction could have assigned it.
+        AND NOT EXISTS(SELECT 1 FROM public.delivery_assignment_history h WHERE h.order_id=:order
+          AND h.rider_id=r.user_id AND h.status IN ('declined','released'))
+        ORDER BY ((r.latitude-:lat)*(r.latitude-:lat)+(r.longitude-:lon)*(r.longitude-:lon)),r.user_id
+        LIMIT 30 FOR UPDATE OF r SKIP LOCKED""",load=load_kg,order=order_id,
+        lat=stops[0]['latitude'],lon=stops[0]['longitude'])
+    for _,_,_,r,route in rank_routes(eligible,stops,delivery,get_settings().OSRM_BASE_URL):
         busy=one(db,"""SELECT order_id FROM public.commerce_deliveries WHERE rider_id=:id
             AND status IN ('assigned','accepted','picking_up','picked_up','arrived') LIMIT 1""",id=r['user_id'])
-        if busy:
-            continue
-        route=plan_route(RouteRequest(start=Stop(id='rider',lat=r['latitude'],lon=r['longitude']),
-            pickups=[Stop(id=str(s['id']),lat=s['latitude'],lon=s['longitude'],service_min=5) for s in stops],
-            destination=Stop(id='customer',lat=delivery['latitude'],lon=delivery['longitude'])))
-        if route['status']!='feasible':
-            continue
+        if busy:continue
         run(db,"""UPDATE public.commerce_deliveries SET rider_id=:rider,load_kg=:load,
             route=CAST(:route AS jsonb),status='assigned',updated_at=now() WHERE order_id=:id""",
             rider=r['user_id'],load=load_kg,route=json.dumps(route),id=order_id)
+        run(db,"""INSERT INTO public.delivery_assignment_history(order_id,rider_id,status,route)
+            VALUES(:id,:rider,'assigned',CAST(:route AS jsonb))""",id=order_id,rider=r['user_id'],route=json.dumps(route))
         notify(db,r['user_id'],order_id,'rider_assigned')
         notify(db,order['customer_id'],order_id,'rider_assigned')
         return {'order_id':str(order_id),'rider_id':str(r['user_id']),'status':'assigned','route':route}
-    raise CommerceError(409,'No eligible available rider or feasible estimated route')
+    raise CommerceError(409,'No eligible available rider or feasible route')
+
+def release_assignment(db,order_id,reason,actor_id=None):
+    order=order_lock(db,order_id)
+    delivery=delivery_lock(db,order_id)
+    if order['status']!='prepared' or delivery['status'] not in ('assigned','accepted'):
+        raise CommerceError(409,'Release only before physical pickup')
+    if actor_id is not None and delivery['rider_id']!=actor_id:
+        raise CommerceError(404,'Delivery not found')
+    if one(db,'SELECT store_id FROM public.commerce_pickups WHERE order_id=:id AND collected_at IS NOT NULL LIMIT 1',id=order_id):
+        raise CommerceError(409,'Physical pickup already recorded; incident handling required')
+    status='declined' if actor_id else 'released'
+    # Backfill audit for a pre-0008 active assignment if necessary.
+    existing=one(db,"SELECT id FROM public.delivery_assignment_history WHERE order_id=:id AND status IN ('assigned','accepted') FOR UPDATE",id=order_id)
+    if existing:
+        run(db,"UPDATE public.delivery_assignment_history SET status=:status,ended_at=now(),release_reason=:reason WHERE id=:id",id=existing['id'],status=status,reason=reason)
+    else:
+        run(db,"""INSERT INTO public.delivery_assignment_history(order_id,rider_id,status,route,ended_at,release_reason)
+          VALUES(:id,:rider,:status,CAST(:route AS jsonb),now(),:reason)""",id=order_id,rider=delivery['rider_id'],
+          status=status,route=json.dumps(delivery['route'] or {}),reason=reason)
+    run(db,"UPDATE public.commerce_deliveries SET rider_id=NULL,route=NULL,load_kg=NULL,status='awaiting_assignment',updated_at=now() WHERE order_id=:id",id=order_id)
+    run(db,'UPDATE public.commerce_riders SET available=false WHERE user_id=:id',id=delivery['rider_id'])
+    notify(db,order['customer_id'],order_id,'rider_reassignment_needed')
+    notify(db,delivery['rider_id'],order_id,'assignment_released')
+    return {'status':'awaiting_assignment'}
+
+def report_incident(db,user,order_id,payload):
+    order=order_lock(db,order_id)
+    delivery=delivery_lock(db,order_id)
+    if user.role!='admin' and (user.role!='delivery_partner' or delivery['rider_id']!=user.id):
+        raise CommerceError(404,'Delivery not found')
+    prior=one(db,'SELECT * FROM public.delivery_incidents WHERE id=:id',id=payload.incident_id)
+    if prior:
+        if prior['actor_id']==user.id and prior['order_id']==order_id and prior['reason']==payload.reason:
+            return {'reported':True,'replayed':True}
+        raise CommerceError(409,'Incident identifier already used')
+    if delivery['status'] not in ('assigned','accepted','picking_up','picked_up','arrived'):
+        raise CommerceError(409,'Delivery is not active')
+    found=run(db,"""INSERT INTO public.delivery_incidents(id,order_id,actor_id,stage,reason)
+        VALUES(:id,:order,:actor,:stage,:reason) ON CONFLICT(id) DO NOTHING RETURNING id""",
+        id=payload.incident_id,order=order_id,actor=user.id,stage=delivery['status'],reason=payload.reason).scalar_one_or_none()
+    if not found:raise CommerceError(409,'Incident identifier already used')
+    for admin in rows(db,"SELECT id FROM public.users WHERE role='admin' AND is_active"):
+        notify(db,admin['id'],order_id,'delivery_incident_reported')
+    return {'reported':True,'replayed':False,'notice':'No custody, payment or stock change; administrator review required'}
 
 def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None):
     order=order_lock(db,order_id)
@@ -157,12 +192,9 @@ def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None)
         if state=='accepted': return {'status':state,'replayed':True}
         if state!='assigned' or order['status']!='prepared': raise CommerceError(409,'Cannot accept delivery')
         next_state='accepted'
+        run(db,"UPDATE public.delivery_assignment_history SET status='accepted',accepted_at=now() WHERE order_id=:id AND status='assigned'",id=order_id)
     elif action=='decline':
-        if state not in ('assigned','accepted') or order['status']!='prepared': raise CommerceError(409,'Cannot decline after pickup')
-        run(db,"UPDATE public.commerce_deliveries SET rider_id=NULL,route=NULL,load_kg=NULL,status='awaiting_assignment',updated_at=now() WHERE order_id=:id",id=order_id)
-        run(db,'UPDATE public.commerce_riders SET available=false WHERE user_id=:id',id=rider_id)
-        notify(db,order['customer_id'],order_id,'rider_reassignment_needed')
-        return {'status':'awaiting_assignment'}
+        return release_assignment(db,order_id,'Rider declined before pickup',rider_id)
     elif action=='pickup':
         if state not in ('accepted','picking_up','picked_up') or order['status'] not in ('prepared','picking_up','picked_up'):
             raise CommerceError(409,'Cannot collect pickup')
@@ -193,6 +225,7 @@ def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None)
             raise CommerceError(409,'COD amount must match confirmed total')
         run(db,"UPDATE public.commerce_payments SET status='cash_reported' WHERE order_id=:id",id=order_id)
         next_state='arrived'
+        run(db,"UPDATE public.delivery_assignment_history SET status='arrived',arrived_at=now() WHERE order_id=:id AND status='accepted'",id=order_id)
     else:
         raise CommerceError(422,'Unsupported action')
     run(db,'UPDATE public.commerce_deliveries SET status=:status,updated_at=now() WHERE order_id=:id',status=next_state,id=order_id)
@@ -259,6 +292,7 @@ def complete(db, customer_id, order_id):
     run(db,"UPDATE public.commerce_orders SET status='delivered' WHERE id=:id",id=order_id)
     run(db,"UPDATE public.commerce_deliveries SET status='delivered',updated_at=now() WHERE order_id=:id",id=order_id)
     run(db,"UPDATE public.commerce_payments SET status='collected',collected_at=now() WHERE order_id=:id",id=order_id)
+    run(db,"UPDATE public.delivery_assignment_history SET status='delivered',ended_at=now() WHERE order_id=:id AND status='arrived'",id=order_id)
     notify(db,customer_id,order_id,'delivered')
     notify(db,delivery['rider_id'],order_id,'delivered')
     for s in stores_for_order(db,order_id): notify(db,s['owner_id'],order_id,'delivered')
