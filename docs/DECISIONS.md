@@ -5,3 +5,5 @@
 - Work on D: as requested, avoiding large artifacts on C:.
 
 - Delivery/COD: retain original reservation checkout, require a separate customer-confirmed delivery quote, operator-verified load and active rider. Cash report followed by customer receipt confirmation is a demo acknowledgment, not payment-gateway verification. Reserve until completion, forbid customer cancellation after first pickup, and commit batch consumption and sales atomically. Road routing and exceptions require subsequent work. Keep Alembic as sole schema authority.
+
+- Live shopping uses server-derived FEFO sellable inventory and approved prices; lexical alias search and customer category history are the baseline, not semantic embeddings. Multi-stop ETA remains an estimate. Explicit SKU approval precedes checkout. Merchant pricing approval reruns the deterministic graph under an inventory lock, checks snapshot version and enforces whole-rupee feasible rounding.

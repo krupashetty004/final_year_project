@@ -44,3 +44,6 @@
 
 - [ ] T3c Validate new 0004 delivery/COD migration and fulfillment services on disposable PostgreSQL; verify concurrent completion, rollback, cancellation and exact sales totals. Implementation added; tests not executed.
 - [ ] T8c Road matrix integration, post-pickup incident recovery and capacity calibration. Existing route is explicitly an estimate.
+
+- [ ] T6c Validate live PostgreSQL catalogue/offer queries and five-node shopping proposal on seeded test fixtures, including stale basket recovery and explicit SKU choices. Code added; runtime tests pending.
+- [ ] T5b Validate owner-approved live pricing, concurrent version checks, price history and approval audit. Code added; runtime tests pending.
