@@ -14,3 +14,6 @@
 
 - [x] T4a Train and compare CPU forecasting baselines and LightGBM on a chronological synthetic holdout; save metrics and local artifact. Multi-horizon evaluation, stockout modelling and integration remain open under T4.
 - [ ] T1a Install or configure PostgreSQL 16 with pgvector (and PostGIS for planned geo features) on D:, then verify migrations; see LOCAL_POSTGRES.md.
+
+- [x] T4b Evaluate recursive 7/14/30 day forecasts against baselines by unit using earlier-cutoff rolling origins; store results and validated input contracts.
+- [ ] T5a Integrate merchant approval and transactionally enforce price constraints; gather suitable price-variation data for modelling. Rule proposals and feasibility evaluation exist, but are not live.
