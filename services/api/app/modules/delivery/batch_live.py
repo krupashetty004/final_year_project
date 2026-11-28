@@ -1,6 +1,6 @@
 """Read-only admin batch feasibility; never creates assignments or modifies orders."""
 import json
-from app.modules.commerce.lifecycle import one,rows,run,order_lock,delivery_lock,notify,stores_for_order
+from app.modules.commerce.lifecycle import one,rows,run,order_lock,notify,stores_for_order
 from app.modules.commerce.service import CommerceError
 from app.core.config import get_settings
 from .batch_preview import plan_batch
@@ -47,12 +47,15 @@ def assign_batch(db,payload):
     orders={};deliveries={}
     for oid in sorted(o.order_id for o in payload.orders):
         orders[oid]=order_lock(db,oid)
-        deliveries[oid]=delivery_lock(db,oid)
     prior=one(db,"SELECT * FROM public.delivery_batches WHERE id=:id",id=payload.batch_id)
     if prior:
         if prior['request_json']!=evidence:raise CommerceError(409,'Batch identifier already used')
         return {'batch_id':str(payload.batch_id),'status':'already_created','replayed':True,'plan':prior['plan']}
-    if any(o['status']!='prepared' or deliveries[oid]['status']!='awaiting_assignment' or deliveries[oid]['batch_id'] is not None for oid,o in orders.items()):
+    # Both order rows are locked before inspecting delivery rows. A replay
+    # never acquires a group lock while waiting for the sibling order.
+    for oid in orders:
+        deliveries[oid]=one(db,"SELECT * FROM public.commerce_deliveries WHERE order_id=:id FOR UPDATE",id=oid)
+    if any(o['status']!='prepared' or not deliveries[oid] or deliveries[oid]['status']!='awaiting_assignment' or deliveries[oid]['batch_id'] is not None for oid,o in orders.items()):
         raise CommerceError(409,'Both orders must be prepared and unassigned')
     rider=one(db,"SELECT user_id FROM public.commerce_riders WHERE user_id=:id FOR UPDATE",id=payload.rider_id)
     if not rider:raise CommerceError(409,'Rider not found')

@@ -191,4 +191,7 @@
 - [x] Verify revised pricing experiment, cash-return HTTP regression, frontend build and Docker (46150489388/46150489373). Damaged/completed-sale returns, live cross-order assignment, Windows/private seed and independent field evaluation remain open.
 
 - [x] Execute 12 bounded batch-planning tests.
-- [ ] Verify new batch preview API/UI integration. Actual simultaneous dispatch and per-order custody/settlement redesign remain incomplete.
+- [x] Verify batch preview API, frontend build and Docker/road workflows (46157159011/46157158984/46157159062).
+
+- [x] Implement actual two-order assignment and execute 20 focused custody-policy tests.
+- [ ] Verify 0015 migration, database guard, full two-order HTTP journey, Docker and browser integrations. Only then review hosted upgrade. Independent field data, Windows execution/private seed, damaged/completed-sale returns remain open.

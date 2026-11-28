@@ -94,3 +94,5 @@ Current operator acceptance: see FINAL_HANDOVER.md. After Api and Web start, run
 
 Current verified baseline: Core CI 46149262494 at b8628f8 passed 249 backend tests (8.14s, two warnings), five frontend tests/build, four browser roles, real seed, worker, waste on 16 listings, and all four credential-free loopback readiness checks. Docker 46149262391 at same commit passed full restricted-role container order journey, seed, Nginx proxy, migration replay, private bindings and Windows parser. Windows operator runtime remains unverified.
 Optional admin dispatch duration limit is added; new integration pending. It bounds the estimate from dispatch, not promised arrival or live traffic.
+
+Current migration gate: development targets 0015_delivery_batches (pending isolated CI); hosted remains 0014. Do not start the new API against hosted until 0015 is verified and applied. Do not automatically upgrade an existing nonempty Docker volume.

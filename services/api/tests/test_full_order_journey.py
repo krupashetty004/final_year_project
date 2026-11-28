@@ -5,6 +5,7 @@ from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine,text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 from app.core.config import Settings
@@ -299,6 +300,13 @@ def test_authenticated_order_journey(monkeypatch):
         assigned_batch=call('admin','POST','/commerce/delivery/assign-batch',batch_request)
         assert assigned_batch['status']=='assigned'
         assert call('admin','POST','/commerce/delivery/assign-batch',batch_request)['replayed']
+        call('admin','POST','/commerce/delivery/assign-batch',{**batch_request,'orders':[{**p,'max_minutes':61} for p in pair]},409)
+        # Removing one member's batch membership would create an unrelated
+        # active assignment; the database guard must reject it even via SQL.
+        with pytest.raises(IntegrityError):
+            with db.begin_nested():
+                sql("UPDATE public.commerce_deliveries SET batch_id=NULL WHERE order_id=:id",id=pair[0]['order_id'])
+        assert sql("SELECT count(*) FROM public.commerce_deliveries WHERE batch_id=:id AND status='assigned'",id=batch_request['batch_id']).scalar_one()==2
         assert stock()==before
         drops=[s['id'][6:] for s in assigned_batch['plan']['stops'] if s['id'].startswith('order:')]
         first,second=['/commerce/orders/'+i for i in drops]
