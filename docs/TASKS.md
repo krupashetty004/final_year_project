@@ -174,3 +174,7 @@
 
 - [x] Verify full core and speech/OCR CI at 333ed4f, fresh hosted read-only audit, 11 release-check tests and handover.
 - [ ] Verify new release-check CI integration, current Docker rebuild, operator Windows/hosted private seed and independent field data.
+
+- [x] Verify latest release-check integration and Docker rebuild (46149262494/46149262391).
+- [x] Execute 18 optional dispatch window helper tests.
+- [ ] Verify route limit API and actual Docker release check; local Windows/seed and independent field evaluation remain outstanding.

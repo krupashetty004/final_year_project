@@ -1,11 +1,11 @@
 # Final handover — 2026-11-28
 
 ## Evidence baseline
-- Core: [46148863608](https://github.com/krupashetty004/final_year_project/actions/runs/46148863608), commit 333ed4f: 238 backend tests, five frontend tests, four Chromium roles, tracked seed, waste and worker, offline and transactional checks passed.
+- Core: [46149262494](https://github.com/krupashetty004/final_year_project/actions/runs/46149262494), commit b8628f8: 249 backend tests, five frontend tests, four Chromium roles, tracked seed, waste and worker, offline and transactional checks passed.
 - Speech/OCR: [46148863596](https://github.com/krupashetty004/final_year_project/actions/runs/46148863596), actual CPU inference on generated speech and printed OCR fixture. Not human speech or handwriting accuracy.
-- Earlier container baseline: [46146611122](https://github.com/krupashetty004/final_year_project/actions/runs/46146611122), actual Nginx/COD order and restricted runtime role, private host bindings. Do not imply latest revision has been rebuilt until a fresh run.
+- Container baseline: [46149262391](https://github.com/krupashetty004/final_year_project/actions/runs/46149262391), actual Nginx/COD order and restricted runtime role, private host bindings. Do not imply latest revision has been rebuilt until a fresh run.
 - Hosted read-only recheck: 0014_order_budget, 46/46 application relations RLS enabled, no Data API grants to anon/authenticated/service_role; zero users/stores/products/sales/orders. Extension advisor issues remain: spatial_ref_sys RLS, public pg_trgm/vector/postgis, st_estimatedextent security-definer overloads. Backend direct connection ownership checks are essential.
-- New release checker: 11 local unit tests passed, actual operator runtime and updated CI pending.
+- Release checker: all four live runtime checks passed in 46149262494; actual Windows operator runtime pending.
 
 ## Operator acceptance (do not mark until executed)
 1. On D: pull development/complete-agentic-platform with fast-forward only. Preserve existing env/venv/caches. Use FINAL_DEMO.md or DOCKER_DEMO.md, not both for the same database.
@@ -18,4 +18,6 @@
 ## Acceptance boundary
 Implemented and tested core software is demonstrable in isolated CI. Actual Windows startup and hosted seed are not remotely executed. Independent consented human speech, handwritten shopping lists, shelf SKU labels and measured regional road/delivery data remain necessary for field accuracy claims. Real pricing elasticity cannot be identified from the tracked synthetic snapshot (zero price-varying series). Learned pricing stays simulation-only; optional Ollama inference, cross-order delivery batching, damaged/missing/paid return reconciliation, full native localization and production security remain limitations. No real payments or production launch. Optional RL/digital twin/federated research is not a core gate. Follow PROJECT_SPEC.md and collection templates, do not fabricate completion.
 
-Weighted estimate at this checkpoint: 98.20%, not test coverage. Remaining work is explicitly not signed off.
+Weighted estimate at this checkpoint: 98.27%, not test coverage. Remaining work is explicitly not signed off.
+
+Part 25: Stage 17 part 25: 98.27% (+0.07 points). Core CI 46149262494 at b8628f8 passed 249 backend tests (8.14s, two warnings), five frontend tests/build, four browser roles, real seed, worker, waste on 16 listings, and all four credential-free loopback readiness checks. Docker 46149262391 at same commit passed full restricted-role container order journey, seed, Nginx proxy, migration replay, private bindings and Windows parser. Windows operator runtime remains unverified. Added optional admin maximum estimated route duration 1–1440 minutes, fixed solver start at zero with destination time bound, independent post-solver verification, no assignment if infeasible, persisted route audit and explicit non-guarantee UI. Executed 18 local pure helper tests (0.08s), exact two tested blobs verified. Added API/OR-Tools integration regressions and Docker host release check; new integration awaits CI. No schema or hosted changes. Remaining independent field data, local Windows and private hosted seed are genuine operator blockers, cross-order batching and full paid/damaged returns still incomplete. Target +1 point not achieved, no artificial credit.

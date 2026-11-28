@@ -91,3 +91,6 @@ Optional separate local Docker path: docs/DOCKER_DEMO.md. Earlier Compose CI pas
 Independent field evaluation: see ml/datasets/collection_templates.md; no field data or credentials should be committed.
 
 Current operator acceptance: see FINAL_HANDOVER.md. After Api and Web start, run ` .\scripts\windows\retail.ps1 -Action Accept` from repository root. This is a credential-free read-only smoke, not a login or model check.
+
+Current verified baseline: Core CI 46149262494 at b8628f8 passed 249 backend tests (8.14s, two warnings), five frontend tests/build, four browser roles, real seed, worker, waste on 16 listings, and all four credential-free loopback readiness checks. Docker 46149262391 at same commit passed full restricted-role container order journey, seed, Nginx proxy, migration replay, private bindings and Windows parser. Windows operator runtime remains unverified.
+Optional admin dispatch duration limit is added; new integration pending. It bounds the estimate from dispatch, not promised arrival or live traffic.

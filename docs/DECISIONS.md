@@ -75,3 +75,5 @@
 - Stage 23: use fixed-IoU confidence-ordered matching for operational region evaluation, missed truth in end-to-end SKU denominators, null when no denominator. Do not label as mAP. Validate speaker split and byte duplicates before speech inference; report component recall against all expected items.
 
 - Part 24: credential-free release check uses fixed loopback addresses, no redirects/proxies, bounded responses and no secret output; reports failed readiness rather than claiming full deployment. Preserve extension objects pending compatibility/security review.
+
+- Optional admin dispatch duration constraint uses solver time zero and destination deadline with independent post-solver verification. It is an estimate only, no promise of arrival, no persisted customer scheduling or cross-order batching.

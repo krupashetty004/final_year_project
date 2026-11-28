@@ -15,3 +15,5 @@ Run pytest tests/test_road_dispatch.py tests/test_delivery_routing.py; then loca
 Stage 17 part 9: added isolated actual OSRM engine workflow using synthetic OSM-format four-node detour, OR-Tools pickup order and adapter/dispatch verification. Not a real geographic graph. Execution pending; regional extract still operator-provided.
 
 Stage 17 part 11: verified real OSRM on artificial network (46142682049), stored measured report. Regional graph and empirical ETA calibration remain pending.
+
+Stage 17 part 25: optional admin maximum estimated route duration (1–1440 minutes) now passes through assignment into the existing OR-Tools solver and records the limit in route audit. No deadline guarantee, absolute scheduling or batching. 18 pure helper tests passed; live solver/API integration awaits CI.
