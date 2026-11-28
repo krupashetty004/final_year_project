@@ -31,3 +31,5 @@
 - [ ] T2a Complete secure auth migration, distributed rate limits, staff permissions and cross-store isolation across all endpoints; tests currently use fake DB.
 - [ ] T8b Integrate multi-stop routing with road network and transactional rider assignment; straight-line OR-Tools route exists.
 - [ ] T9b Integrate merchant proactive graph with authorization, persistent execution history and approval; current graph uses supplied data only.
+
+- [ ] T1b Inspect restored Supabase project dwkpwriofssxmlgvyfyt before any migration; reconcile schemas, RLS, data and extension locations using docs/SUPABASE_GAP.md.
