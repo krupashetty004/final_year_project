@@ -1,0 +1,10 @@
+{
+  "scope": "Synthetic printed English image fixture, actual Tesseract OCR, not SKU recognition or handwriting evaluation",
+  "packaging_text": "BASMATI RICE 1 KG",
+  "list_text": "2 kg rice\n1 litre oil",
+  "reference_latency_ms": 240.11,
+  "list_latency_ms": 136.65,
+  "missing_detector_status": 503,
+  "embedding_available": false,
+  "source_run": 46142170185
+}

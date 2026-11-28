@@ -8,7 +8,7 @@ from math import sqrt
 from typing import TypedDict,Any
 from pydantic import BaseModel,Field,model_validator
 from langgraph.graph import StateGraph,START,END
-from app.modules.forecasting.baselines import tsb
+from app.modules.forecasting.live_selection import select_live
 from app.modules.pricing.engine import PricingInput,propose
 
 class MerchantSnapshot(BaseModel):
@@ -44,13 +44,13 @@ class State(TypedDict,total=False):
 
 
 def inventory_node(state:State):
-    s=MerchantSnapshot.model_validate(state['snapshot']); prediction=tsb(s.sales,s.lead_days)
+    s=MerchantSnapshot.model_validate(state['snapshot']); selected=select_live(s.sales,s.lead_days); prediction=selected['forecast_daily']
     safety=Decimal('1.645')*s.daily_error_std*Decimal(str(sqrt(s.lead_days)))
     target=sum((Decimal(str(x)) for x in prediction),Decimal(0))+safety
     net=s.on_hand-s.reserved+s.incoming
     packs=(max(Decimal(0),target-net)/s.pack_size).to_integral_value(rounding=ROUND_CEILING)
-    inventory={'product_id':s.product_id,'net_stock':str(net),'safety_stock':str(safety),'reorder_point':str(target),'order_quantity':str(packs*s.pack_size),'low_stock':net<target,'expiry_alert':s.days_to_expiry is not None and s.days_to_expiry<=7,'note':'Provided snapshots are not verified live; no stock mutation.'}
-    return {'forecast':prediction,'inventory':inventory,'trace':['inventory:tsb_forecast','inventory:replenishment']}
+    inventory={'product_id':s.product_id,'forecast_model':selected['model'],'model_selection':{k:v for k,v in selected.items() if k!='forecast_daily'},'net_stock':str(net),'safety_stock':str(safety),'reorder_point':str(target),'order_quantity':str(packs*s.pack_size),'low_stock':net<target,'expiry_alert':s.days_to_expiry is not None and s.days_to_expiry<=7,'note':'Provided snapshots are not verified live; no stock mutation.'}
+    return {'forecast':prediction,'inventory':inventory,'trace':['inventory:'+selected['model']+'_forecast','inventory:replenishment']}
 
 
 def pricing_node(state:State):

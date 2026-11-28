@@ -10,11 +10,11 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Data engineering and dataset preparation | 7% | 90% |
 | Demand forecasting and replenishment | 7% | 85% |
 | Smart pricing and merchant approvals | 7% | 88% |
-| Customer shopping and basket optimization | 7% | 96% |
+| Customer shopping and basket optimization | 7% | 97% |
 | Delivery allocation and fulfillment | 7% | 85% |
 | Four frontend portals | 8% | 96% |
-| Rural language and speech recognition | 6% | 72% |
-| Multimodal inventory and active learning | 7% | 75% |
+| Rural language and speech recognition | 6% | 74% |
+| Multimodal inventory and active learning | 7% | 78% |
 | Multi-agent orchestration and self-correction | 7% | 93% |
 | Advanced enhanced features | 6% | 75% |
 | Security and reliability hardening | 4% | 85% |
@@ -68,3 +68,6 @@ Stage 17 part 7: 88.94% (+0.92 points). Actions run 46141649275 on 523a1a7 compl
 
 Stage 17 part 8: model CI 46141911517 passed actual MiniLM CPU inference, pgvector indexing, hybrid retrieval, location/budget constraints, stale-vector exclusion and reindex. Model revision e8f8c211226b894fcb81acc59f3b34ba3efd5f42, fingerprint 543db7d820f60387ea9c449860be7ed9dd925dac0e67ae2f5df2c18139accce6. Eight synthetic fixture products and ten authored queries, index 5717.31 ms; lexical/semantic/hybrid recall@3 0.60/0.60/0.80; NDCG@3 0.763093 hybrid. Both code-mixed queries missed. Core CI 46141911493 also passed (114 backend, five frontend, four browser roles, offline synchronization, seeded worker). Added boundary-aware alias expansion for discovery and regression test; separate speech/vision CI for pinned multilingual Whisper tiny CPU and actual Tesseract English printed fixture. New runs pending; no claims of human speech, SKU detection, handwriting or real-world accuracy. No hosted changes.
 Weighted estimate 89.14% (+0.20 points); credit only for verified semantic inference and core regression.
+
+Stage 17 part 9: actual speech and OCR workflow 46142170185 succeeded. Whisper tiny on five generated speech fixtures: WER 1.10, CER 0.75, intent exact 0.20, entity F1 0.285714, language accuracy 0.40; only English shopping intent correct, four others clarified. Mean auto inference latency 0.362s; not adequate for multilingual promotion. Tesseract printed fixture recognized BASMATI RICE 1 KG and two-item list; 240.11/136.65 ms, malformed input and absent detector handling passed. Improved semantic run 46142170086 on the same ten queries: lexical/semantic/hybrid recall@3 0.90/0.60/1.00, hybrid NDCG@3 1.00, both code-mixed fixtures retrieved. Reused fixture not unseen evaluation. Core run 46142170042: 115 backend tests, five frontend tests, all four browser roles/offline and proactive worker passed. Added live rolling-origin TSB/MA/seasonal selection on common disjoint chronological blocks with insufficient-evidence fallback, model selection diagnostics in API/merchant graph, and actual local OSRM container smoke on artificial OSM-format roads. New forecasting and routing tests await CI; no learned live model promotion, real road or human accuracy claim. Hosted unchanged.
+Weighted estimate 89.54% (+0.40 points), credit only for verified model execution and alias regression; speech quality remains inadequate.

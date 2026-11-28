@@ -120,3 +120,6 @@
 
 - [x] Verify actual semantic model and pgvector integration (46141911517), preserve measured fixture report.
 - [ ] Verify updated code-mixed retrieval and new actual speech/OCR smoke; independent labelled human audio, product images, local road routing, hosted seed and Windows startup remain open.
+
+- [x] Verify real synthetic Whisper/Tesseract execution, code-mixed retrieval regression and core CI (46142170185, 46142170086, 46142170042).
+- [ ] Verify live chronological forecast selection and synthetic local OSRM engine CI; compare stronger ASR on independent consented human audio before promotion; regional OSM routing and real vision metrics still open.

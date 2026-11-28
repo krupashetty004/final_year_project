@@ -106,9 +106,9 @@ def recommend(db,user,inventory_id):
             'Default supplier lead time is seven days when missing.','Rule-based proposal; no learned price response. Competitor signal requires two verified exact-SKU stores within 5 km and observations from the last seven days.']}
     run(db,"""INSERT INTO public.agent_runs(id,agent_type,store_id,model_name,model_version,status,
        input_payload,output_payload,latency_ms,completed_at_utc)
-       VALUES(:id,'smart_pricing',:store,'TSB + constrained pricing','live-v1','completed',
+       VALUES(:id,'smart_pricing',:store,:model,'live-v2','completed',
        CAST(:input AS jsonb),CAST(:output AS jsonb),:latency,now())""",
-       id=rid,store=inv['store_id'],input=json.dumps(payload),output=json.dumps(report),
+       id=rid,store=inv['store_id'],model=result['inventory']['forecast_model']+' + constrained pricing',input=json.dumps(payload),output=json.dumps(report),
        latency=min(2147483647,round((monotonic()-start)*1000)))
     recommendation=None
     if price is not None:

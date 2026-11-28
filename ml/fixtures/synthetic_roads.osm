@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="RetailConnect synthetic fixture">
+  <node id="1" lat="12.000000" lon="77.000000" version="1"/>
+  <node id="2" lat="12.010000" lon="77.000000" version="1"/>
+  <node id="3" lat="12.010000" lon="77.010000" version="1"/>
+  <node id="4" lat="12.000000" lon="77.010000" version="1"/>
+  <way id="10" version="1">
+    <nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/>
+    <tag k="highway" v="residential"/><tag k="name" v="Synthetic detour"/>
+    <tag k="maxspeed" v="30"/>
+  </way>
+</osm>

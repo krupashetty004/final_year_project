@@ -45,3 +45,5 @@
 - Approved shopping budget is durable order data, not a transient proposal snapshot. Final delivery tariff cannot exceed it. Competitive pricing uses only recent verified nearby exact-SKU observations with matching synthetic provenance; no personalized price or causal elasticity claim.
 
 - Stage 17 part 7: public model download is explicit only in isolated CI or local operator command, using safe files and pinned revision, no API auto-download or network inference. Actual model evaluation is a small synthetic fixture; no scores claimed before run.
+
+- Live forecasting selects only deterministic baselines on common disjoint chronological validation blocks (maximum four; at least two and 28 training days); ties retain TSB and insufficient common evidence falls back. Missing targets excluded. Historical selection metrics are not unbiased future test or calibrated safety stock error. OSRM smoke uses artificial geometry only; no real location or public provider.

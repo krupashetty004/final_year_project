@@ -11,3 +11,5 @@ Rider decline and admin release before first pickup record history, mark old rid
 GET /api/v1/commerce/delivery/metrics (admin) reports sample counts and mean absolute error between assigned-to-reported-arrival elapsed minutes and estimated route minutes for rows with actual arrival. Not live GPS accuracy or ML performance. No real events collected here.
 
 Run pytest tests/test_road_dispatch.py tests/test_delivery_routing.py; then local OSRM matrix, live database dispatch, concurrency, cancellation, release, and incident flows. No executed results claimed in this session.
+
+Stage 17 part 9: added isolated actual OSRM engine workflow using synthetic OSM-format four-node detour, OR-Tools pickup order and adapter/dispatch verification. Not a real geographic graph. Execution pending; regional extract still operator-provided.
