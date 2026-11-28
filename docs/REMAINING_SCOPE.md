@@ -19,3 +19,5 @@ Source: PROJECT_SPEC.md §§8–24, PROGRESS.md and verified Actions 46140607124
 Next verify new CI. Fix actual failures. Do not claim real model results from text or mocked tests. Host seed passwords must be entered locally, no hosted test fixtures. Model weights and real datasets stay on D:; no paid services.
 
 Stage 17 part 5: budget and nearby competitor pricing code added; validation and hosted 0014 upgrade pending. Signed grammar and stale-price recovery checks passed. Browser runner compatibility corrected; actual Chromium and worker validation remain pending.
+
+Stage 17 part 6: budget and competitor rule tests, seeded proactive worker and customer Chromium passed. Hosted 0014 migration verified. Remaining role/browser/offline and real model evidence pending; selector correction awaits CI.

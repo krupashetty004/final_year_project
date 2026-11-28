@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {PasswordPanel} from '../components/PasswordPanel';
-import {PortalLocale,PortalNav,LanguagePicker,Tr,sectionId} from '../components/PortalLocale';
+import {PortalLocale,PortalNav,LanguagePicker,Tr,sectionId,usePortalLocale} from '../components/PortalLocale';
 import {AddressBook,StoreAnalytics,MerchantOnboard,CreateStore,ProvisionAccount,RiderHistory,RouteOverview} from '../components/PortalExtras';
 import {OfflineQueue} from '../components/OfflineQueue';
 import {enqueue,sync,type StockBody} from '../lib/offlineStock';
@@ -189,6 +189,7 @@ function StockActions({actor,item,onSaved,onAnalyze}:{actor:string;item:Inventor
   </div>
 }
 function Merchant({actor}:{actor:string}){
+  const {t}=usePortalLocale();
   const w=useWork();
   const [stores,setStores]=useState<Store[]>([]),[store,setStore]=useState(''),[items,setItems]=useState<Inventory[]>([]),[selected,setSelected]=useState<Inventory|null>(null),[analysis,setAnalysis]=useState<Analysis|null>(null),[stockSelected,setStockSelected]=useState('');
   const [inventorySearch,setInventorySearch]=useState(''),[offset,setOffset]=useState(0);
@@ -203,7 +204,7 @@ function Merchant({actor}:{actor:string}){
   });
   return <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-5"><div className="space-y-5">
     <Section title="Merchant inventory and AI intelligence"><Feedback {...w}/><OfflineQueue actor={actor} onSynced={async()=>{if(store)await list(store)}}/><p className={small}>Inventory is a snapshot; refresh after reconnecting. Offline drafts do not alter displayed quantities.</p>
-      <CreateStore onCreated={async()=>setStores(await live<Store[]>('/portal/merchant/stores'))}/><Field label="Your store"><select className={field} value={store} disabled={w.busy} onChange={e=>{const id=e.target.value;setStore(id);setAnalysis(null);setStockSelected('');setItems([]);if(id)void w.work(()=>list(id))}}><option value="">Select store</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name} · {s.is_verified?'Verified':'Awaiting verification'}</option>)}</select></Field>
+      <CreateStore onCreated={async()=>setStores(await live<Store[]>('/portal/merchant/stores'))}/><Field label="Your store"><select aria-label={t("Your store")} className={field} value={store} disabled={w.busy} onChange={e=>{const id=e.target.value;setStore(id);setAnalysis(null);setStockSelected('');setItems([]);if(id)void w.work(()=>list(id))}}><option value="">Select store</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name} · {s.is_verified?'Verified':'Awaiting verification'}</option>)}</select></Field>
       {store&&<><MerchantOnboard key={store} storeId={store} onChanged={()=>list(store)}/><div className="flex flex-wrap gap-2"><input className={field} aria-label="Filter inventory" placeholder="Find inventory by product or brand" value={inventorySearch} onChange={e=>setInventorySearch(e.target.value)}/><Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(()=>list(store))}><Tr>Refresh inventory</Tr></Button><Button size="sm" variant="secondary" disabled={w.busy||offset===0} onClick={()=>void w.work(()=>list(store,Math.max(0,offset-50)))}>Previous page</Button><Button size="sm" variant="secondary" disabled={w.busy||items.length<50} onClick={()=>void w.work(()=>list(store,offset+50))}>Next page</Button><span className={small}>Showing {items.length} from offset {offset}</span></div></>}
       {!items.length&&<p className={small}>No inventory returned.</p>}
       {items.map(i=><div className="border-b pb-3 space-y-1" key={i.id}><div className="flex justify-between gap-2"><div><p className="font-medium">{i.name}</p><p className={small}>{i.brand} · on hand {i.available_qty} {i.unit_type} · reserved {i.reserved_qty}</p><p className="text-sm">{money(i.selling_price_paise)}</p></div><div className="flex flex-wrap gap-2"><Button size="sm" disabled={w.busy} onClick={()=>analyze(i)}>Analyze</Button><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>setStockSelected(stockSelected===i.id?'':i.id)}>Stock actions</Button></div></div>{stockSelected===i.id&&<StockActions key={i.id} actor={actor} item={i} onAnalyze={()=>analyze(i)} onSaved={async()=>{setAnalysis(null);await list(store)}}/>}</div>)}

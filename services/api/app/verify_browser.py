@@ -52,6 +52,7 @@ def start_browser_smoke(passwords,store):
             wait_http('http://127.0.0.1:5173/',processes[1])
             with sync_playwright() as p:
                 browser=p.chromium.launch()
+                role_failures=[]
                 try:
                     for role,heading in roles.items():
                         context=browser.new_context(viewport={'width':390,'height':844} if role=='customer' else {'width':1280,'height':900})
@@ -74,7 +75,11 @@ def start_browser_smoke(passwords,store):
                                 expect(page.get_by_label('Search catalogue')).to_be_visible()
                                 expect(page.get_by_role('button',name='Add',exact=True).first).to_be_visible(timeout=30000)
                             if role=='owner':
-                                page.get_by_label('Your store',exact=True).select_option(str(store['id']))
+                                selector=page.get_by_role('combobox',name='Your store',exact=True)
+                                expect(selector).to_be_enabled(timeout=30000)
+                                expect(selector.locator('option[value="'+str(store['id'])+'"]')).to_have_count(1,timeout=30000)
+                                if selector.input_value()!=str(store['id']):
+                                    selector.select_option(str(store['id']))
                                 page.get_by_label('Filter inventory').fill(item['sku_code'])
                                 page.get_by_role('button',name='Refresh inventory',exact=True).click()
                                 expect(page.get_by_role('button',name='Stock actions',exact=True)).to_have_count(1,timeout=30000)
@@ -106,7 +111,15 @@ def start_browser_smoke(passwords,store):
                             expect(page.get_by_role('heading',name='Sign in to Retail Connect')).to_be_visible(timeout=30000)
                             assert not failures, failures
                             print('Verified real browser role:',role)
+                        except Exception as exc:
+                            # Do not log locator inputs, credentials, response bodies or screenshots.
+                            role_failures.append(role)
+                            print('Browser role failed:',role,type(exc).__name__,flush=True)
+                            # Preserve sanitized locator-only diagnostic details for assertion failures.
+                            if 'Your store' in str(exc):
+                                print('Merchant store selector did not become ready',flush=True)
                         finally:context.close()
+                    assert not role_failures, 'Browser role failures: '+', '.join(role_failures)
                 finally:browser.close()
         finally:
             for proc in reversed(processes):

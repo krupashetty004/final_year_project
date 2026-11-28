@@ -110,3 +110,7 @@
 
 - [x] Stage 17 part 5 verify signed grammar and stale proposal recovery (113 tests passed on 46141039408).
 - [ ] Verify Ubuntu 24.04 browser/worker run, migration 0014, budget protection, effective stock and competitor-aware pricing; apply 0014 to hosted target only after verified CI.
+
+- [x] Verify 0014 isolated migration, approved budget and pricing rule regressions, actual seeded proactive worker and customer Chromium smoke (46141337439).
+- [x] Apply verified 0014 delta and confirm hosted permissions.
+- [ ] Re-run independent four-role browser tests, merchant offline synchronization and reload; diagnose remaining failures. Actual model and OSRM checks remain pending.

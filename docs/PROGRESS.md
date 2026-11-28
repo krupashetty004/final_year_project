@@ -6,19 +6,19 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 |---|---:|---:|
 | Project foundation and architecture | 5% | 100% |
 | Database, authentication and authorization | 8% | 100% |
-| Transactional commerce and checkout | 8% | 95% |
+| Transactional commerce and checkout | 8% | 97% |
 | Data engineering and dataset preparation | 7% | 90% |
 | Demand forecasting and replenishment | 7% | 85% |
-| Smart pricing and merchant approvals | 7% | 85% |
-| Customer shopping and basket optimization | 7% | 90% |
+| Smart pricing and merchant approvals | 7% | 88% |
+| Customer shopping and basket optimization | 7% | 94% |
 | Delivery allocation and fulfillment | 7% | 85% |
-| Four frontend portals | 8% | 90% |
+| Four frontend portals | 8% | 92% |
 | Rural language and speech recognition | 6% | 72% |
 | Multimodal inventory and active learning | 7% | 75% |
 | Multi-agent orchestration and self-correction | 7% | 93% |
-| Advanced enhanced features | 6% | 65% |
+| Advanced enhanced features | 6% | 70% |
 | Security and reliability hardening | 4% | 85% |
-| System testing, evaluation and deployment | 6% | 85% |
+| System testing, evaluation and deployment | 6% | 88% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -61,3 +61,5 @@ Stage 17 part 4: audited remaining scope against PROJECT_SPEC.md. Corrected term
 Stage 17 part 5: 86.73% (+0.33 points). Run 46141039408 confirmed 113 backend tests (8.43s, 2 warnings) and 5 frontend tests, including stale-price recovery and signed-request regressions. Browser dependency install failed: Playwright 1.52 unsupported on Ubuntu 26.04. Pin Ubuntu 24.04; add durable approved-budget migration 0014 and final quote protection. New migration and browser/worker tests pending; hosted remains 0013. No credit for unexecuted tests.
 
 Competitive pricing and expiry-aware effective free stock added in part 5; no extra completion credit until new tests are verified.
+
+Stage 17 part 6: 88.02% (+1.29 points from 86.73%). Actions run 46141337439 on 0153e4c: frontend frozen install, TypeScript, build, five tests passed; isolated migration to 0014 and 114 backend tests passed (6.53s, two warnings), including final delivery budget enforcement and competitor pricing rule. Chromium installed; actual seeded import and four API logins passed; proactive worker checked five listings, zero failures/partials, unchanged stock/price/version snapshot; real customer browser role (mobile viewport, Kannada, catalogue, logout) passed. Merchant browser timed out locating the Your store dropdown; rider/admin browser and IndexedDB checks did not execute. Explicit translated accessible label, robust option readiness and independent role failure collection now committed, awaiting CI. Applied only the CI-verified canonical 0013→0014 SQL delta through Supabase migration transport with empty-target/revision/security guards on 2026-11-28. Direct hosted verification: 0014_order_budget, approved_budget_paise bigint exists, 46/46 application relations RLS, zero Data API role grants, zero users/orders. Hosted seed not applied. Existing extension advisories remain. No credit for newly fixed browser selector until tested; real model validation remains outstanding.

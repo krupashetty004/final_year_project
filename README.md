@@ -27,3 +27,5 @@ Preserve existing private services/api/.env or create it from services/api/env.l
 ```
 
 GitHub Actions runs full isolated PostgreSQL integration tests, including the authenticated order journey. Never point integration tests at the hosted database. No real-world AI accuracy or production readiness is claimed.
+
+Latest deployment checkpoint: hosted schema verified at `0014_order_budget`, CI run 46141337439 passed 114 backend tests, five frontend tests, seeded proactive worker and customer Chromium smoke. Other browser role tests pending; hosted seed and Windows local startup still required.
