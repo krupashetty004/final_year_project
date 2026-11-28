@@ -17,3 +17,5 @@
 - Stage 6 live vision uses bounded feature extraction in separate local worker; backend owns catalogue access. Require exact CLIP ONNX SHA-256 compatibility for reference vectors, not dimension alone. No automatic inventory update. Generic detector and heuristic score do not establish SKU accuracy.
 
 - Stage 7 persists identity reviews independently of physical inventory operations. Retained sanitized preview is optional and removable; reference registration requires explicit provenance and consent. Limit retained scans and references to 100 each per store. Feedback queue is not validated training data. Never train on held-out reference/test images.
+
+- Stage 8 uses optional local multilingual sentence encoder (384-d) separate from CLIP (512-d), fingerprint and source hash, exact search and RRF; lexical fallback is explicit. Recommendations use aggregate popularity and only opt-in individual history. Disabling personalization clears saved preference lists. No personalized prices.

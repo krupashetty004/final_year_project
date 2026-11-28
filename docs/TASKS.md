@@ -62,3 +62,5 @@
 
 - [ ] T4h Validate migration 0006, owner isolation, review replay/concurrency, preview withdrawal, reference deduplication/deletion, real image retrieval and feedback consent. Implementation committed; tests pending.
 - [ ] T4i Curate independent verified feedback labels and train/evaluate only after consent and split leakage checks; no automatic retraining.
+
+- [ ] Stage 8 validate migration 0007, explicit model installation and catalogue indexing, local semantic retrieval and opt-in/out isolation against seeded DB. Human-labelled multilingual retrieval evaluation pending.

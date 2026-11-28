@@ -33,3 +33,5 @@ Stage 5: real-audio JSONL evaluation harness and mock/grammar tests added. No sp
 Stage 6 adds fusion/validation tests; not executed in connector session. Hosted public.vector column verified read-only; no actual reference corpus, detector fine-tuning, end-to-end inference, mAP, SKU accuracy, count error or latency metrics claimed.
 
 Stage 7: review validation tests added; no executed runtime or actual training/evaluation results. Correction frequency and reference retrieval improvement require genuine held-out samples.
+
+Stage 8 adds Precision@K, Recall@K, NDCG@K metric functions and ranking/consent contract tests. No human relevance labels, inference, runtime results or accuracy metrics available yet.

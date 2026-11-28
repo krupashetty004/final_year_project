@@ -17,3 +17,5 @@ Speech candidate: Systran/faster-whisper-small (multilingual converted Whisper-s
 Stage 6: existing YOLO and CLIP ONNX adapters wired to live feature extraction; reference compatibility uses actual ONNX SHA-256 (64 hex characters). Existing dinov2-small/default/placeholder references deliberately excluded. Model loading and inference still need local execution and independent evaluation.
 
 Stage 7 adds store-scoped CLIP reference registration with existing model SHA-256, provenance and deduplication; no new model weights or accuracy claims. Reviewed correction queue needs independent label validation and consent before training.
+
+Stage 8 candidate: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, 384-dimensional normalized sentence vectors, local CPU, explicit artifact fingerprint. Model download, actual language coverage assessment (especially Kannada/Telugu), revision/license verification and retrieval evaluation pending. No model training claims.

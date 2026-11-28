@@ -31,9 +31,7 @@ SEARCH_SQL = """SELECT p.id,p.name,p.brand,p.category,p.unit_type,p.pack_size_va
         ELSE 0 END
    + CASE WHEN EXISTS (SELECT 1 FROM public.product_aliases a
        WHERE a.product_id=p.id AND lower(a.alias_text)=lower(:query)) THEN 8 ELSE 0 END
-   + CASE WHEN p.category IN (SELECT p2.category FROM public.sales h
-       JOIN public.products p2 ON p2.id=h.product_id WHERE h.customer_id=:customer
-       GROUP BY p2.category ORDER BY count(*) DESC LIMIT 3) THEN 2 ELSE 0 END) AS score
+   ) AS score
  FROM public.products p
  WHERE ( :query='' OR strpos(lower(p.name),lower(:query))>0
   OR strpos(lower(p.brand),lower(:query))>0 OR strpos(lower(p.category),lower(:query))>0
@@ -46,7 +44,7 @@ SEARCH_SQL = """SELECT p.id,p.name,p.brand,p.category,p.unit_type,p.pack_size_va
 
 def catalogue(db, customer_id, query='', limit=25):
     prefix=query.replace('!','!!').replace('%','!%').replace('_','!_')+'%'
-    rows=db.execute(text(SEARCH_SQL),{'query':query.strip(),'prefix':prefix,'customer':customer_id,'limit':limit}).mappings().all()
+    rows=db.execute(text(SEARCH_SQL),{'query':query.strip(),'prefix':prefix,'limit':limit}).mappings().all()
     return [{**dict(r),'id':str(r['id']),'pack_size_value':str(r['pack_size_value'])} for r in rows]
 
 def matching_products(db, customer_id, canonical, aliases, unit):
