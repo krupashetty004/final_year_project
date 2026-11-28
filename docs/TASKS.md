@@ -41,3 +41,6 @@
 - [x] T3a Add PostgreSQL FEFO reservations, idempotent customer checkout, cancellation and merchant preparation with owner checks; real PostgreSQL isolation and concurrency tests passed.
 - [ ] T3b Complete delivery/payment lifecycle, inventory consumption and sales on actual delivery, scheduled reservation expiry, notifications and partial-fulfillment recovery. Merchandise total currently excludes delivery charges.
 - [ ] T9c Integrate transactional commerce with five-agent coordinator and all four role-based portals.
+
+- [ ] T3c Validate new 0004 delivery/COD migration and fulfillment services on disposable PostgreSQL; verify concurrent completion, rollback, cancellation and exact sales totals. Implementation added; tests not executed.
+- [ ] T8c Road matrix integration, post-pickup incident recovery and capacity calibration. Existing route is explicitly an estimate.

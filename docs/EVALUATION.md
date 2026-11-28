@@ -19,3 +19,5 @@ Ten focused tests for mocked auth, owner isolation, route planning and read-only
 PostgreSQL: opt-in live integration tests passed for customer registration/login and authorized TSB forecast, using rolled-back temporary data. These do not validate concurrent reservations, orders, other roles, production security or end-to-end workflows.
 
 Commerce PostgreSQL tests: isolated transaction covered price/expiry checks, customer/owner isolation, cancellation and reservation release; a separate committed-fixture test covered two concurrent customers competing for stock and concurrent same-key idempotency. Test data was deleted or rolled back. No real orders, payment, delivery or real-world performance were evaluated.
+
+Delivery lifecycle: added focused tariff, revenue allocation, validation and role tests. Tests have not been executed in the connector session. No observed routing accuracy, payment verification, concurrency or fulfillment performance claimed.

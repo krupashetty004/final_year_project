@@ -50,6 +50,7 @@ def checkout(db:Session,customer_id:uuid.UUID,request:CheckoutRequest):
             if left<=0: break
         if left>0: raise CommerceError(409,'Insufficient unexpired batch stock')
         item_id=uuid.uuid4(); line=int((item.quantity*inv['selling_price_paise']).to_integral_value(rounding=ROUND_CEILING));total+=line
+        if line>2147483647: raise CommerceError(422,'Line total exceeds supported sales amount')
         db.execute(text('''INSERT INTO public.commerce_order_items(id,order_id,inventory_id,store_id,product_id,quantity,unit_type,unit_price_paise,total_paise,status)
           VALUES(:id,:order,:inv,:store,:product,:qty,:unit,:price,:total,'reserved')'''),{'id':item_id,'order':order_id,'inv':item.inventory_id,'store':inv['store_id'],'product':inv['product_id'],'qty':item.quantity,'unit':inv['unit_type'],'price':inv['selling_price_paise'],'total':line})
         for batch_id,qty in allocations:
@@ -71,6 +72,16 @@ def cancel(db:Session,customer_id:uuid.UUID,order_id:uuid.UUID):
         db.execute(text("UPDATE public.commerce_batch_reservations SET status='released' WHERE order_item_id=:id AND status='reserved'"),{'id':item['id']})
     db.execute(text("UPDATE public.commerce_order_items SET status='cancelled' WHERE order_id=:id"),{'id':order_id})
     db.execute(text("UPDATE public.commerce_orders SET status='cancelled' WHERE id=:id"),{'id':order_id})
+    # Migration 0004 adds delivery/payment state; retain rollback-test compatibility with 0003.
+    if db.execute(text("SELECT to_regclass('public.commerce_deliveries')")).scalar_one() is not None:
+        delivery=db.execute(text("SELECT rider_id FROM public.commerce_deliveries WHERE order_id=:id FOR UPDATE"),{'id':order_id}).mappings().one_or_none()
+        db.execute(text("UPDATE public.commerce_deliveries SET status='cancelled',updated_at=now() WHERE order_id=:id"),{'id':order_id})
+        db.execute(text("UPDATE public.commerce_payments SET status='cancelled' WHERE order_id=:id"),{'id':order_id})
+        from .lifecycle import notify
+        notify(db,customer_id,order_id,'cancelled')
+        if delivery and delivery['rider_id']: notify(db,delivery['rider_id'],order_id,'cancelled')
+        owners=db.execute(text("SELECT DISTINCT s.owner_id FROM public.stores s JOIN public.commerce_order_items i ON i.store_id=s.id WHERE i.order_id=:id"),{'id':order_id}).scalars().all()
+        for owner in owners: notify(db,owner,order_id,'cancelled')
     return {'order_id':str(order_id),'status':'cancelled'}
 
 
