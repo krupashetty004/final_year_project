@@ -6,6 +6,7 @@ No LLM-generated SQL, stock reservation or automatic substitutions.
 from decimal import Decimal
 from time import monotonic
 from .intent_draft import draft_intent,DraftUnavailable
+from .basket_guard import checked_basket
 from typing import Any, Literal, TypedDict
 from uuid import UUID
 from pydantic import BaseModel, Field, model_validator
@@ -111,12 +112,12 @@ def build_live_graph(db,customer_id,request,*,allow_refresh=True):
         proposal['notice']='Live PostgreSQL snapshot; prices and stock must be revalidated at checkout.'
         lines=[]
         if good:
-            for line in proposal['items']:
-                fact=facts[(line['store_id'],line['product_id'])]
-                line.update(fact)
-                lines.append({'inventory_id':fact['inventory_id'],
-                    'quantity':str(Decimal(line['quantity_milli'])/1000),
-                    'expected_unit_price_paise':fact['unit_price_paise']})
+            try:
+                proposal,lines=checked_basket(proposal,s['requested'],selected_offers,facts,s['budget_paise'],request.strategy)
+            except ValueError:
+                return {'basket':{'status':'invalid_evidence'},'checkout_items':[],'status':'unavailable',
+                    'message':'Basket could not be verified against live offers. Refresh or review your request.',
+                    'trace':s['trace']+['pricing:evidence_rejected']}
         return {'basket':proposal,'checkout_items':lines,'status':'basket_ready' if good else 'unavailable',
             'trace':s['trace']+['pricing:approved_live_prices','shopping:ortools_optimization']}
 
@@ -144,7 +145,7 @@ def build_live_graph(db,customer_id,request,*,allow_refresh=True):
 
     def after_pricing(s):
         if s['status']=='basket_ready':return 'delivery'
-        if allow_refresh and not s.get('refresh_count') and s.get('basket',{}).get('status') in ('unavailable','infeasible','solver_timeout'):
+        if allow_refresh and not s.get('refresh_count') and s.get('basket',{}).get('status') in ('unavailable','infeasible','solver_timeout','invalid_evidence'):
             return 'refresh'
         return 'stop'
 

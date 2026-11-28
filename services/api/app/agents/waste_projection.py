@@ -68,8 +68,9 @@ def scenarios(batches, observed_qty, observed_days, today):
     total = quantity(observed_qty)
     if observed_days < 3:
         return {'status': 'insufficient_history', 'observed_sale_days': observed_days}
-    rate = total / 28
+    # Quantize before allocation to avoid recurring Decimal fractions.
+    rate = (total / 28).quantize(Decimal('.001'), rounding=ROUND_HALF_UP)
     return {'status': 'scenario_only', 'observed_sale_days': observed_days,
-            'daily_observed_sales_rate': str(rate.quantize(Decimal('.001'), rounding=ROUND_HALF_UP)),
-            'scenarios': {name: project(batches, [rate * factor]*7, today)
+            'daily_observed_sales_rate': str(rate),
+            'scenarios': {name: project(batches, [(rate * factor).quantize(Decimal('.001'), rounding=ROUND_HALF_UP)]*7, today)
                           for name, factor in [('low', Decimal('.5')), ('base', Decimal(1)), ('high', Decimal('1.5'))]}}

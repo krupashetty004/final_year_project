@@ -4,6 +4,7 @@ import time
 from uuid import uuid4
 import anyio
 from starlette.responses import JSONResponse
+from .request_headers import HeaderError,inspect_headers
 
 log=logging.getLogger('retail.security')
 class SecurityBoundary:
@@ -17,9 +18,6 @@ class SecurityBoundary:
         request_id=uuid4().hex
         started=time.monotonic()
         status=500
-        headers=dict(scope.get('headers',[]))
-        media=headers.get(b'content-type',b'').split(b';',1)[0].lower()
-        max_bytes=8*1024*1024 if media.startswith((b'image/',b'audio/')) or media in (b'application/octet-stream',b'video/webm',b'video/mp4') else 65536
 
         async def protected_send(message):
             nonlocal status
@@ -36,15 +34,13 @@ class SecurityBoundary:
             await JSONResponse({'detail':detail},status_code=code)(scope,receive,protected_send)
 
         try:
-            lengths=[v for k,v in scope.get('headers',[]) if k==b'content-length']
-            if lengths:
-                try:
-                    if len(lengths)!=1 or not lengths[0].isdigit():raise ValueError()
-                    declared=int(lengths[0])
-                except ValueError:return await reject(400,'Invalid Content-Length')
-                if declared>max_bytes:return await reject(413,'Request body too large')
-            if headers.get(b'content-encoding',b'identity').lower()!=b'identity':
-                return await reject(415,'Compressed request bodies are not supported')
+            try:
+                headers,declared=inspect_headers(scope.get('headers',[]))
+            except HeaderError as e:
+                return await reject(e.status,str(e))
+            media=headers.get(b'content-type',b'').split(b';',1)[0].lower()
+            max_bytes=8*1024*1024 if media.startswith((b'image/',b'audio/')) or media in (b'application/octet-stream',b'video/webm',b'video/mp4') else 65536
+            if declared is not None and declared>max_bytes:return await reject(413,'Request body too large')
             if scope['method'] in ('POST','PUT','PATCH','DELETE'):
                 # Event-loop-local capacity guard; not a distributed limit.
                 if self.active_bodies>=16:return await reject(429,'Server busy; retry later')
@@ -61,6 +57,7 @@ class SecurityBoundary:
                                 data.extend(chunk)
                                 if not event.get('more_body',False):break
                     except TimeoutError:return await reject(408,'Request body timeout')
+                    if declared is not None and len(data)!=declared:return await reject(400,'Request length mismatch')
                     delivered=False
                     async def replay():
                         nonlocal delivered
