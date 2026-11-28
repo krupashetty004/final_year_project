@@ -40,8 +40,8 @@ def get_store_inventory_summary(store_id: UUID, db: Session = Depends(get_db), u
     if store is None or (user.role != 'admin' and (user.role != 'owner' or store.owner_id != user.id)):
         raise HTTPException(status_code=404, detail='Store not found')
     rows = list(db.scalars(select(StoreInventory).where(StoreInventory.store_id == store_id)).all())
-    low_stock = sum(1 for r in rows if r.available_qty > 0 and r.available_qty <= r.reorder_point_qty)
-    out_of_stock = sum(1 for r in rows if r.available_qty == 0)
+    low_stock = sum(1 for r in rows if 0 < r.available_qty - r.reserved_qty <= r.reorder_point_qty)
+    out_of_stock = sum(1 for r in rows if r.available_qty - r.reserved_qty <= 0)
     return {
         "store_id": str(store_id),
         "total_products": len(rows),

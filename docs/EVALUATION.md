@@ -15,3 +15,5 @@ Shopping: ml/experiments/shopping_snapshot.json records one reproducible synthet
 Language/delivery/coordinator: nine focused unit tests passed. These validate selected text patterns, rider filtering and a proposal graph, not speech recognition, route accuracy, transactional consistency or real-world task success. No new model metrics have been measured.
 
 Ten focused tests for mocked auth, owner isolation, route planning and read-only merchant intelligence passed. No PostgreSQL, live routing or end-to-end commerce testing has been performed.
+
+PostgreSQL: opt-in live integration tests passed for customer registration/login and authorized TSB forecast, using rolled-back temporary data. These do not validate concurrent reservations, orders, other roles, production security or end-to-end workflows.

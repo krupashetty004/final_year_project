@@ -33,3 +33,7 @@
 - [ ] T9b Integrate merchant proactive graph with authorization, persistent execution history and approval; current graph uses supplied data only.
 
 - [ ] T1b Inspect restored Supabase project dwkpwriofssxmlgvyfyt before any migration; reconcile schemas, RLS, data and extension locations using docs/SUPABASE_GAP.md.
+
+- [x] T1b Reconcile existing hosted initial migration with Alembic after schema inspection; secure Alembic version table. Further constraint/default review and all transactional migrations remain open.
+- [ ] T2b Configure a private JWT_SECRET in services/api/.env; replace privileged backend role with least privilege after authorization/RLS design is verified.
+- [ ] T1c Review Supabase advisors, extension exposure, indexes and future fresh-schema RLS; automatic review rejected broad RLS change, and hosted application tables already have RLS.
