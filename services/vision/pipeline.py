@@ -93,7 +93,15 @@ def visual_embedding(crop):
         rgb=np.asarray(im.crop((x,y,x+224,y+224)),dtype=np.float32)/255.0
         rgb=(rgb-np.array([0.48145466,0.4578275,0.40821073],dtype=np.float32))/np.array([0.26862954,0.26130258,0.27577711],dtype=np.float32)
         tensor=np.transpose(rgb,(2,0,1))[None,:,:,:]
-        session=clip_onnx(); vector=np.asarray(session.run(None,{session.get_inputs()[0].name:tensor})[0]).reshape(-1).astype(float)
+        session=clip_onnx()
+        outputs=session.get_outputs()
+        projected=next((o.name for o in outputs if o.name=='image_embeds'),None)
+        # Existing local exported encoders expose a single projected output.
+        # Reject ambiguous multi-output models rather than using hidden states.
+        if projected is None:
+            if len(outputs)!=1:raise ValueError('CLIP projected image output unavailable')
+            projected=outputs[0].name
+        vector=np.asarray(session.run([projected],{session.get_inputs()[0].name:tensor})[0]).reshape(-1).astype(float)
         if vector.shape != (512,): raise ValueError('CLIP output must be 512-dimensional')
         norm=np.linalg.norm(vector)
         if not np.isfinite(norm) or norm==0: raise ValueError('invalid visual embedding')

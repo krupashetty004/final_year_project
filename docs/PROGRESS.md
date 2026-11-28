@@ -8,7 +8,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Database, authentication and authorization | 8% | 100% |
 | Transactional commerce and checkout | 8% | 97% |
 | Data engineering and dataset preparation | 7% | 90% |
-| Demand forecasting and replenishment | 7% | 85% |
+| Demand forecasting and replenishment | 7% | 90% |
 | Smart pricing and merchant approvals | 7% | 88% |
 | Customer shopping and basket optimization | 7% | 97% |
 | Delivery allocation and fulfillment | 7% | 85% |
@@ -71,3 +71,5 @@ Weighted estimate 89.14% (+0.20 points); credit only for verified semantic infer
 
 Stage 17 part 9: actual speech and OCR workflow 46142170185 succeeded. Whisper tiny on five generated speech fixtures: WER 1.10, CER 0.75, intent exact 0.20, entity F1 0.285714, language accuracy 0.40; only English shopping intent correct, four others clarified. Mean auto inference latency 0.362s; not adequate for multilingual promotion. Tesseract printed fixture recognized BASMATI RICE 1 KG and two-item list; 240.11/136.65 ms, malformed input and absent detector handling passed. Improved semantic run 46142170086 on the same ten queries: lexical/semantic/hybrid recall@3 0.90/0.60/1.00, hybrid NDCG@3 1.00, both code-mixed fixtures retrieved. Reused fixture not unseen evaluation. Core run 46142170042: 115 backend tests, five frontend tests, all four browser roles/offline and proactive worker passed. Added live rolling-origin TSB/MA/seasonal selection on common disjoint chronological blocks with insufficient-evidence fallback, model selection diagnostics in API/merchant graph, and actual local OSRM container smoke on artificial OSM-format roads. New forecasting and routing tests await CI; no learned live model promotion, real road or human accuracy claim. Hosted unchanged.
 Weighted estimate 89.54% (+0.40 points), credit only for verified model execution and alias regression; speech quality remains inadequate.
+
+Stage 17 part 10: core CI 46142411218 succeeded: 119 backend tests, two warnings, 6.84s; five frontend tests, all four real browser roles, offline synchronization, seed and proactive worker. Four new live forecast selection regressions passed. OSRM run 46142411246 failed before routing because osrm/osrm-backend:v5.27.1 is absent from Docker Hub; corrected to official ghcr.io/project-osrm/osrm-backend:v5.27.1 (official package listing). Added separate actual Whisper Small CPU comparison on unchanged generated speech fixture and generic YOLOv8n detector plus CLIP ONNX projected-embedding smoke, with explicit upstream acquisition, resolved immutable HF revisions, weight fingerprints and no paid APIs or committed weights. YOLO research license AGPL-3.0 requires review before distribution/deployment; CLIP candidate Xenova MIT metadata. No accuracy or execution claims for new tests. Hosted unchanged. Weighted estimate 89.89% (+0.35 points) for verified live forecast selection only.

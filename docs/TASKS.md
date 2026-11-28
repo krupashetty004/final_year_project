@@ -123,3 +123,6 @@
 
 - [x] Verify real synthetic Whisper/Tesseract execution, code-mixed retrieval regression and core CI (46142170185, 46142170086, 46142170042).
 - [ ] Verify live chronological forecast selection and synthetic local OSRM engine CI; compare stronger ASR on independent consented human audio before promotion; regional OSM routing and real vision metrics still open.
+
+- [x] Verify live chronological forecast selection and full application regression (46142411218).
+- [ ] Verify corrected OSRM registry, actual Whisper Small comparison and generic visual detector/CLIP smoke. Independent consented speech, SKU accuracy and actual regional road tests remain required.

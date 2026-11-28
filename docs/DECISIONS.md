@@ -47,3 +47,5 @@
 - Stage 17 part 7: public model download is explicit only in isolated CI or local operator command, using safe files and pinned revision, no API auto-download or network inference. Actual model evaluation is a small synthetic fixture; no scores claimed before run.
 
 - Live forecasting selects only deterministic baselines on common disjoint chronological validation blocks (maximum four; at least two and 28 training days); ties retain TSB and insufficient common evidence falls back. Missing targets excluded. Historical selection metrics are not unbiased future test or calibrated safety stock error. OSRM smoke uses artificial geometry only; no real location or public provider.
+
+- Stronger speech comparison uses the unchanged five synthetic fixtures; no claim of independent quality. Generic COCO and CLIP smoke is separate from SKU recognition. Explicit public artifact acquisition, no paid inference or automatic runtime model download. Review AGPL obligations before any YOLO distribution.
