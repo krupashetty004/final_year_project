@@ -1,0 +1,144 @@
+{
+  "data": {
+    "source": "synthetic SQLite, read-only",
+    "sha256": "58634b98c49d58f5642372bb68b1c54f367b8fb41b51814af19c9ab120084476",
+    "series": 200,
+    "daily_rows": 36000,
+    "start": "2026-05-18",
+    "end": "2026-11-13",
+    "zero_day_fraction": 0.6081111111111112,
+    "missing_sales_assumption": "zero observed sales; stockouts unknown"
+  },
+  "split": {
+    "train_rows": 19200,
+    "validation_rows": 5600,
+    "test_rows": 5600,
+    "validation_start": "2026-09-19",
+    "test_start": "2026-10-17",
+    "approach": "rolling one-day-ahead with observed past test sales"
+  },
+  "evaluation_mixed_units_diagnostic": {
+    "seasonal_naive": {
+      "mae": 2.1007142857142855,
+      "rmse": 3.300703388240582,
+      "wape": 1.42335148215366,
+      "mean_error": -0.01,
+      "zero_day_mae": 1.5070861678004535,
+      "mase": 0.9490175517462686,
+      "mase_coverage": 1.0
+    },
+    "moving_average": {
+      "mae": 1.6799744897959183,
+      "rmse": 2.2854743177605075,
+      "wape": 1.138276726298505,
+      "mean_error": 0.02099489795918366,
+      "zero_day_mae": 1.2751862649821835,
+      "mase": 0.7674663702671697,
+      "mase_coverage": 1.0
+    },
+    "tsb": {
+      "mae": 1.7066039701028073,
+      "rmse": 2.2920078992484934,
+      "wape": 1.1563196893618537,
+      "mean_error": 0.022219029518429714,
+      "zero_day_mae": 1.303922320288252,
+      "mase": 0.7781536070659983,
+      "mase_coverage": 1.0
+    },
+    "lightgbm": {
+      "mae": 1.0565949930280327,
+      "rmse": 1.7711353226473427,
+      "wape": 0.7159022336306089,
+      "mean_error": 0.07077466345561882,
+      "zero_day_mae": 0.804404826105091,
+      "mase": 0.5281654996467271,
+      "mase_coverage": 1.0
+    }
+  },
+  "evaluation_by_unit": {
+    "kg": {
+      "seasonal_naive": {
+        "mae": 2.414285714285714,
+        "rmse": 3.6272776096051507,
+        "wape": 1.3533533533533533,
+        "mean_error": -0.04285714285714286,
+        "zero_day_mae": 1.7492877492877492
+      },
+      "moving_average": {
+        "mae": 1.9114795918367344,
+        "rmse": 2.508070065188579,
+        "wape": 1.0715000715000713,
+        "mean_error": 0.0007653061224489706,
+        "zero_day_mae": 1.448107448107448
+      },
+      "tsb": {
+        "mae": 1.9464624716243533,
+        "rmse": 2.530371975572397,
+        "wape": 1.0911100942038416,
+        "mean_error": -0.01187601056965317,
+        "zero_day_mae": 1.4647128287937263
+      },
+      "lightgbm": {
+        "mae": 1.2337538393543237,
+        "rmse": 1.9820005234892002,
+        "wape": 0.6915937437822035,
+        "mean_error": 0.03801267164230256,
+        "zero_day_mae": 0.9311639905609909
+      }
+    },
+    "pcs": {
+      "seasonal_naive": {
+        "mae": 2.065873015873016,
+        "rmse": 3.2624000319172954,
+        "wape": 1.4329755023396642,
+        "mean_error": -0.006349206349206349,
+        "zero_day_mae": 1.4803273528485994
+      },
+      "moving_average": {
+        "mae": 1.6542517006802724,
+        "rmse": 2.259388145286082,
+        "wape": 1.1474578270614606,
+        "mean_error": 0.023242630385487517,
+        "zero_day_mae": 1.2560816583479473
+      },
+      "tsb": {
+        "mae": 1.6799530254893023,
+        "rmse": 2.2639743757730506,
+        "wape": 1.165285335599516,
+        "mean_error": 0.026007367305994487,
+        "zero_day_mae": 1.2861579298301398
+      },
+      "lightgbm": {
+        "mae": 1.0369106767695557,
+        "rmse": 1.7461346911322484,
+        "wape": 0.7192444000713681,
+        "mean_error": 0.07441488476820954,
+        "zero_day_mae": 0.7904002725249775
+      }
+    }
+  },
+  "model": {
+    "library": "lightgbm",
+    "version": "4.7.0",
+    "seed": 42,
+    "best_iteration": 83,
+    "features": [
+      "dow",
+      "month",
+      "lag1",
+      "lag7",
+      "lag14",
+      "mean7",
+      "mean28",
+      "nonzero28",
+      "category_code"
+    ]
+  },
+  "limitations": [
+    "synthetic data only",
+    "zero sales can be stockout-censored",
+    "selected series by frequency before validation and test windows",
+    "rolling one-day-ahead evaluation is not a multi-day forecast evaluation",
+    "mixed-unit aggregate diagnostics are not a meaningful physical error; interpret by-unit results"
+  ]
+}

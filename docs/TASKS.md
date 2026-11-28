@@ -1,0 +1,16 @@
+# Tasks
+
+- [ ] T0 Audit remaining code, auth, data counts and objective traceability (P0; no dependency).
+- [ ] T1 Verify migration on fresh PostgreSQL and existing-volume upgrade path (P0; migration repair; integration test).
+- [ ] T2 Secure authentication, authorization and configuration (P0; audit; cross-store rejection tests).
+- [ ] T3 Implement transaction-safe inventory and checkout (P0; T1, T2; concurrent reservation tests).
+- [ ] T4 Implement and evaluate inventory recognition and forecasting (O1; T3; real inference and reproducible metrics).
+- [ ] T5 Implement constrained pricing and merchant approval (O2; T3; constraint tests).
+- [ ] T6 Implement grounded shopping and basket optimization (O3; T3).
+- [ ] T7 Implement multilingual voice shopping (O4; T6).
+- [ ] T8 Implement delivery assignment and routing (O5; T3).
+- [ ] T9 Integrate coordinator and role workflows (O6; T4-T8; end-to-end tests).
+- [ ] T10 Evaluation, security and deployment documentation (T1-T9).
+
+- [x] T4a Train and compare CPU forecasting baselines and LightGBM on a chronological synthetic holdout; save metrics and local artifact. Multi-horizon evaluation, stockout modelling and integration remain open under T4.
+- [ ] T1a Install or configure PostgreSQL 16 with pgvector (and PostGIS for planned geo features) on D:, then verify migrations; see LOCAL_POSTGRES.md.

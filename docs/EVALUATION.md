@@ -1,0 +1,7 @@
+# Evaluation
+
+No experiments or model metrics have been verified. Do not treat synthetic results as real-world validation. Record baselines, data splits, configurations, measured metrics and limitations here when experiments run.
+
+Synthetic SQLite inspection: 20 stores, 800 products, 50 customers, 10 delivery partners and 44,160 sales. Counts are not model evaluation. Forecast baseline unit tests passed; comparative metrics are pending.
+
+Synthetic rolling one-day-ahead forecast experiment: test begins 2026-10-17, 200 series, 5,600 predictions, trained LightGBM versus baseline. MAE by unit: kg 1.2338 vs moving average 1.9115; pieces 1.0369 vs 1.6543. Detailed MAE/RMSE/WAPE and global dimensionless MASE and assumptions are recorded in ml/experiments/forecast_synthetic_200.json. Do not interpret pooled mixed-unit error as a physical quantity. The dataset hash is included in the machine-readable report. No multi-horizon or real data experiment has been run.

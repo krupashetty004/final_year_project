@@ -14,7 +14,11 @@ depends_on = None
 
 
 def upgrade() -> None:
-    sql_path = Path(__file__).resolve().parents[3] / "database" / "migrations" / "0001_initial_schema.sql"
+    # Repository checkout and Docker mount place database at different ancestors.
+    candidates = [parent / "database" / "migrations" / "0001_initial_schema.sql" for parent in Path(__file__).resolve().parents]
+    sql_path = next((path for path in candidates if path.is_file()), None)
+    if sql_path is None:
+        raise FileNotFoundError("Cannot find database/migrations/0001_initial_schema.sql")
     op.execute(sql_path.read_text(encoding="utf-8"))
 
 

@@ -1,0 +1,7 @@
+# Forecasting experiment
+
+Install CPU dependencies into the D: virtual environment: `.venv\Scripts\python -m pip install pandas scikit-learn lightgbm joblib`, with `PIP_CACHE_DIR`, `TEMP` and `TMP` set to D: paths. Run `.venv\Scripts\python ml\forecasting\train.py` from the repository root. It opens the synthetic SQLite database read-only and writes a local LightGBM joblib artifact and metrics JSON under ignored `ml/artifacts/forecasting/`.
+
+The pipeline selects frequently observed store-product series using only pre-holdout sales, constructs daily sales panels, uses prior-day lagged features, a chronological training/validation/test split and compares one-day-ahead LightGBM forecasts against seasonal-naive, moving average and TSB. Test evaluation uses previously observed test sales as they become available; it does not validate recursive 7/14/30 day forecasting. Missing sales days become zero observed sales, not verified zero demand: historical stock availability is absent. The output records dataset hash, date range, selection, zero-day fraction, MAE, RMSE, WAPE, MASE coverage and zero-day MAE. Models trained on synthetic sales are not real-world evidence. Never load untrusted joblib artifacts.
+
+`ml/forecasting/inference.py` provides recursive 1–30 day forecasts and pack-rounded reorder planning. It accepts historic sales as input and does not persist or apply stock changes. It is not yet wired into an authenticated API.
