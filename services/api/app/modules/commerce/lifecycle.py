@@ -344,7 +344,8 @@ def record_full_refund(db,user,order_id,payload):
     order=order_lock(db,order_id)
     delivery=delivery_lock(db,order_id)
     payment=one(db,'SELECT * FROM public.commerce_payments WHERE order_id=:id FOR UPDATE',id=order_id)
-    prior=one(db,'SELECT * FROM public.commerce_refunds WHERE order_id=:id OR resolution_id=:resolution',id=order_id,resolution=payload.resolution_id)
+    prior=one(db,'SELECT * FROM public.commerce_refunds WHERE order_id=:id',id=order_id)
+    if not prior:prior=one(db,'SELECT * FROM public.commerce_refunds WHERE resolution_id=:resolution',resolution=payload.resolution_id)
     if prior:
         if (prior['order_id']==order_id and prior['resolution_id']==payload.resolution_id and prior['actor_id']==user.id
             and prior['reason']==payload.reason and prior['amount_paise']==payload.refunded_cash_paise and payment['status']=='refunded'):

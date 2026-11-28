@@ -327,6 +327,54 @@ def test_authenticated_order_journey(monkeypatch):
         assert stock()==(Decimal(0),Decimal(0))
         assert sql("SELECT count(*) FROM public.commerce_deliveries WHERE batch_id=:id AND status='delivered'",id=batch_request['batch_id']).scalar_one()==2
         assert sql("SELECT count(*) FROM public.commerce_payments WHERE order_id IN (:a,:b) AND status='collected'",a=drops[0],b=drops[1]).scalar_one()==2
+        # A completed-sale refund is distinct from cancellation and restock.
+        sale_count=sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()
+        refund={'resolution_id':str(uuid4()),'refunded_cash_paise':10400,'cash_already_returned':True,'no_automatic_restock':True,'reason':'Fixture full physical cash refund'}
+        call('owner','POST',first+'/record-full-refund',refund,403)
+        call('admin','POST',first+'/record-full-refund',{**refund,'refunded_cash_paise':10399},409)
+        call('admin','POST',first+'/record-full-refund',{**refund,'no_automatic_restock':False},422)
+        assert not call('admin','POST',first+'/record-full-refund',refund)['replayed']
+        assert call('admin','POST',first+'/record-full-refund',refund)['replayed']
+        call('admin','POST',first+'/record-full-refund',{**refund,'resolution_id':str(uuid4())},409)
+        assert call('customer','POST',first+'/confirm-receipt')['payment_status']=='refunded'
+        assert call('customer','GET',first)['payment_status']=='refunded'
+        assert sql('SELECT amount_paise FROM public.commerce_refunds WHERE order_id=:id',id=drops[0]).scalar_one()==10400
+        assert stock()==(Decimal(0),Decimal(0))
+        assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
+        # Fresh fixture stock, two independent holds; damaged parcel write-off
+        # must preserve the other order's reservation and not create a sale.
+        fresh_batch=uuid4()
+        sql("""INSERT INTO public.stock_batches(id,store_inventory_id,store_id,product_id,batch_code,initial_qty,remaining_qty,cost_price_paise,expiry_date)
+          VALUES(:id,:inv,:store,:product,'damage-fixture',2,2,6000,current_date+10)""",id=fresh_batch,inv=inv,store=store,product=product)
+        sql('UPDATE public.store_inventory SET available_qty=2,version=version+1 WHERE id=:id',id=inv)
+        db.commit()
+        new_pair=[]
+        for _ in range(2):
+            p=call('customer','POST','/shopping/proposal',{**loc,'items':[{'product_id':str(product),'quantity_milli':1000,'unit_type':'kg'}],'budget_paise':15000})
+            oid=call('customer','POST','/shopping/sessions/'+p['session_id']+'/approve',{'revision':1})['order_id']
+            path='/commerce/orders/'+oid
+            q=call('customer','POST',path+'/delivery-quote',loc)
+            call('customer','POST',path+'/confirm-delivery-quote',{**loc,'address':'Damage fixture destination','expected_fee_paise':q['delivery_fee_paise']})
+            call('owner','POST',path+'/stores/'+str(store)+'/prepare')
+            new_pair.append(path)
+        damage,other=new_pair
+        call('delivery_partner','PUT','/commerce/rider/profile',{**loc,'capacity_kg':'10','available':True})
+        call('admin','POST',damage+'/assign-rider',{'verified_load_kg':'1'})
+        call('delivery_partner','POST',damage+'/rider/accept')
+        call('delivery_partner','POST',damage+'/rider/pickups/'+str(store))
+        incident_id=str(uuid4())
+        call('delivery_partner','POST',damage+'/incident',{'incident_id':incident_id,'reason':'Fixture parcel damaged and returned'})
+        damage_body={'incident_id':incident_id,'resolution_id':str(uuid4()),'returned_store_ids':[str(store)],'reason':'Fixture whole parcel segregated','all_goods_sellable':False,'damaged_store_ids':[str(store)],'damaged_goods_segregated':True,'no_cash_collected':True}
+        call('admin','POST',damage+'/cancel-returned',{**damage_body,'damaged_goods_segregated':False},422)
+        assert stock()==(Decimal(2),Decimal(2))
+        assert not call('admin','POST',damage+'/cancel-returned',damage_body)['replayed']
+        assert call('admin','POST',damage+'/cancel-returned',damage_body)['replayed']
+        assert stock()==(Decimal(1),Decimal(1))
+        assert sql('SELECT remaining_qty FROM public.stock_batches WHERE id=:id',id=fresh_batch).scalar_one()==Decimal(1)
+        assert sql("SELECT quantity_delta FROM public.commerce_inventory_events WHERE event='ORDER_RETURN_WRITEOFF' AND inventory_id=:id",id=inv).scalar_one()==Decimal(-1)
+        assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
+        call('customer','POST',other+'/cancel')
+        assert stock()==(Decimal(1),Decimal(0))
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:

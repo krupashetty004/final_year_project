@@ -32,3 +32,5 @@ Alternatively use [local Docker](docs/DOCKER_DEMO.md), which uses a separate loc
 The React/Vite PWA, FastAPI, PostgreSQL/Supabase, LangGraph and OR-Tools runtime is authoritative. The original Express/SQLite preview is retained separately. No paid services are required for the core demo. No real payments, independent model accuracy or production-readiness claims.
 
 **Current development migration gate:** new code targets `0015_delivery_batches`, pending CI; hosted remains `0014_order_budget`. Do not run the new release against hosted until the migration is reviewed and applied. Existing Docker data requires an explicit backed-up upgrade; fresh disposable CI is separate.
+
+**Current schema:** hosted 0015_delivery_batches verified; new development targets 0016_refund_reconciliation pending CI. Verified e9dbf63 remains compatible with hosted. Do not upgrade a nonempty database automatically.

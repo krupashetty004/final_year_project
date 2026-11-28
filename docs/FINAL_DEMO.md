@@ -96,3 +96,5 @@ Current verified baseline: Core CI 46149262494 at b8628f8 passed 249 backend tes
 Optional admin dispatch duration limit is added; new integration pending. It bounds the estimate from dispatch, not promised arrival or live traffic.
 
 Current migration gate: development targets 0015_delivery_batches (pending isolated CI); hosted remains 0014. Do not start the new API against hosted until 0015 is verified and applied. Do not automatically upgrade an existing nonempty Docker volume.
+
+Current migration gate: hosted 0015 verified, development 0016 pending CI; use verified e9dbf63 only against hosted until 0016 is reviewed and applied.

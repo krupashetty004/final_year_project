@@ -194,4 +194,7 @@
 - [x] Verify batch preview API, frontend build and Docker/road workflows (46157159011/46157158984/46157159062).
 
 - [x] Implement actual two-order assignment and execute 20 focused custody-policy tests.
-- [ ] Verify 0015 migration, database guard, full two-order HTTP journey, Docker and browser integrations. Only then review hosted upgrade. Independent field data, Windows execution/private seed, damaged/completed-sale returns remain open.
+- [x] Verify 0015 migration, database guard, full two-order HTTP journey and browser integrations (46159234488); hosted 0015 applied and audited.
+
+- [x] Implement full completed COD refund and whole damaged-parcel write-off; 24 local helper tests.
+- [ ] Validate 0016 migration, refund/write-off integration and current Docker. Then synchronize hosted 0016 only after isolated success. Windows/private seed and independent field validation remain open.
