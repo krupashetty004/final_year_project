@@ -78,3 +78,6 @@
 - [ ] Validate 0011, saved-list isolation, repeat prediction opt-in/opt-out, real printed/handwritten OCR and catalogue grounding. Actual repeat purchase and OCR metrics pending.
 
 - [ ] Stage 13 validate 0012, address isolation and quote revalidation, onboarding, listing price/stock constraints, admin-only account provisioning, role-scoped analytics/history, browser accessibility and responsive layouts. Review regional translations with native speakers; complete remaining localization, full map geometry/Leaflet and additional portal features.
+
+- [x] Stage 14 execute standalone synthetic benchmark and record actual chronological held-out comparisons (research only).
+- [ ] Run Node CLI export locally and verify reproducibility; verify external dataset licences/revisions/size and collect permitted samples; evaluate actual vision, speech, retrieval, transactional agent and road routing. No production model promotion without independent evidence.

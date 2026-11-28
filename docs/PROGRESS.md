@@ -7,7 +7,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Project foundation and architecture | 5% | 100% |
 | Database, authentication and authorization | 8% | 85% |
 | Transactional commerce and checkout | 8% | 85% |
-| Data engineering and dataset preparation | 7% | 65% |
+| Data engineering and dataset preparation | 7% | 80% |
 | Demand forecasting and replenishment | 7% | 85% |
 | Smart pricing and merchant approvals | 7% | 85% |
 | Customer shopping and basket optimization | 7% | 90% |
@@ -18,7 +18,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Multi-agent orchestration and self-correction | 7% | 85% |
 | Advanced enhanced features | 6% | 60% |
 | Security and reliability hardening | 4% | 40% |
-| System testing, evaluation and deployment | 6% | 15% |
+| System testing, evaluation and deployment | 6% | 25% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -37,3 +37,5 @@ Stage 11 implementation: 71.50% (71.5% rounded), up 2.60 percentage points from 
 Stage 12 implementation: 73.75% (73.8% rounded), up 2.25 percentage points from 71.50%. Offline stock queue, repeat purchase suggestions, saved lists, recipe drafts and list OCR added. Browser/runtime validation, conflict reconciliation UI, offline cold start, actual predictive/OCR evaluation pending. Next Stage 13: remaining frontend features and UI improvements.
 
 Stage 13 implementation: 75.25% (75.3% rounded), up 1.50 percentage points from 73.75%. Role navigation, partial localization, onboarding, address book, recorded sales analytics and rider history/schematic added. Browser verification, full translation and full road map pending. Next Stage 14: dataset extension, model training and research evaluation.
+
+Stage 14 implementation: 76.90% (76.9% rounded), up 1.65 percentage points from 75.25%. Executed standalone synthetic benchmark with temporal holdout, actual ridge training, simulated pricing and ETA, independent exact basket enumeration and consented-data collection templates. No production model promotion or real-data evaluation; vision/speech/semantic model evaluations and integration remain pending. Next Stage 15: security hardening and database permissions.

@@ -1,0 +1,242 @@
+{
+  "seed": 42,
+  "method": "Standalone deterministic synthetic research benchmark; not production service execution",
+  "splits": {
+    "train_days": [
+      0,
+      139
+    ],
+    "validation_days": [
+      140,
+      174
+    ],
+    "test_days": [
+      175,
+      209
+    ]
+  },
+  "counts": {
+    "stores": 20,
+    "master_products": 800,
+    "customers": 50,
+    "active_series": 160,
+    "inventory_days": 33600,
+    "stockout_censored_days": 4000,
+    "expiry_loss_days": 2821,
+    "price_varied_series": 160,
+    "delivery_scenarios": 2520,
+    "basket_scenarios": 840
+  },
+  "forecasting": {
+    "kg": {
+      "train_rows": 7986,
+      "validation_rows": 2408,
+      "censored_test_rows": 389,
+      "model": {
+        "n": 2480,
+        "mae": 1.316671,
+        "rmse": 1.711215,
+        "wape": 0.208942
+      },
+      "moving_average": {
+        "n": 2480,
+        "mae": 1.424123,
+        "rmse": 1.924961,
+        "wape": 0.225994
+      },
+      "seasonal_naive": {
+        "n": 2480,
+        "mae": 1.851311,
+        "rmse": 2.470196,
+        "wape": 0.293784
+      },
+      "parameters": {
+        "weights": [
+          5.858677936388675,
+          1.9626603656504966,
+          0.7499529019673525,
+          0.3255267861964386,
+          0.6212222152882935,
+          0.11333750127402972,
+          -0.36108937462491975
+        ],
+        "means": [
+          5.843907128248239,
+          5.84330453293263,
+          0.2910092662158778,
+          0.10743801652892562,
+          0.1201779954921112,
+          1.0009074172540267
+        ],
+        "scales": [
+          2.9047141779559116,
+          3.269466750653816,
+          0.45422777677326215,
+          0.3096693222346439,
+          0.6964850912559701,
+          0.046103584706750536
+        ],
+        "lambda": 0.001
+      }
+    },
+    "pcs": {
+      "train_rows": 7888,
+      "validation_rows": 2395,
+      "censored_test_rows": 380,
+      "model": {
+        "n": 2475,
+        "mae": 1.322821,
+        "rmse": 1.735815,
+        "wape": 0.221679
+      },
+      "moving_average": {
+        "n": 2475,
+        "mae": 1.398792,
+        "rmse": 1.865701,
+        "wape": 0.234411
+      },
+      "seasonal_naive": {
+        "n": 2475,
+        "mae": 1.800404,
+        "rmse": 2.439076,
+        "wape": 0.301713
+      },
+      "parameters": {
+        "weights": [
+          5.564148073022311,
+          1.9392417821417622,
+          0.7414785244212027,
+          0.2838133324806943,
+          0.5989720098948165,
+          0.10757633596081499,
+          -0.2954814652292424
+        ],
+        "means": [
+          5.5368618999323935,
+          5.532200811359027,
+          0.2825811359026369,
+          0.1068711967545639,
+          0.12711028904665345,
+          1.0000904424153545
+        ],
+        "scales": [
+          2.8909453351360597,
+          3.2299039517868047,
+          0.45025441423114165,
+          0.3089494199036811,
+          0.6945232749516251,
+          0.045935018092659013
+        ],
+        "lambda": 0.001
+      }
+    }
+  },
+  "pricing": {
+    "train_rows": 19392,
+    "validation_rows": 5235,
+    "heldout_log_sales": {
+      "n": 4806,
+      "mae": 0.199188,
+      "rmse": 0.258149,
+      "wape": 0.109574
+    },
+    "price_log_feature_coefficient": -1.018126,
+    "parameters": {
+      "weights": [
+        1.7716976560716848,
+        0.4705123652590907,
+        -0.04702325431068595,
+        0.05962165770520549,
+        0.06508755758158886,
+        0.011031798293721803,
+        0.0016479770265484246
+      ],
+      "means": [
+        1.7923491230302473,
+        -0.0007156626352566098,
+        0.28733498349834985,
+        0.09931930693069307,
+        0.16716046338696458,
+        0.501289191419142
+      ],
+      "scales": [
+        0.49296172107830094,
+        0.04618607272320842,
+        0.45251916065099185,
+        0.2990902576172063,
+        0.6738240073093147,
+        0.4999983379827276
+      ],
+      "lambda": 0.001
+    },
+    "limitations": "Randomized synthetic price variation; stockout exclusion may induce selection bias. Coefficient is on log(1+sales), not a retail elasticity estimate. Not connected to live prices."
+  },
+  "eta": {
+    "model": {
+      "n": 420,
+      "mae": 1.723982,
+      "rmse": 2.164064,
+      "wape": 0.050715
+    },
+    "road_constant_speed": {
+      "n": 420,
+      "mae": 3.966506,
+      "rmse": 4.716503,
+      "wape": 0.116685
+    },
+    "straight_line": {
+      "n": 420,
+      "mae": 6.990329,
+      "rmse": 8.657968,
+      "wape": 0.205639
+    },
+    "parameters": {
+      "weights": [
+        33.95662834282404,
+        10.22063312111025,
+        4.979377850530783,
+        3.841337727404673,
+        0.5992969359189335
+      ],
+      "means": [
+        5.297437643811894,
+        2.5327380952380953,
+        0.3464285714285714,
+        8.154847830254585
+      ],
+      "scales": [
+        2.911642967421784,
+        1.1003785616890864,
+        0.47583171008932423,
+        4.05215887319573
+      ],
+      "lambda": 0.001
+    }
+  },
+  "shopping": {
+    "test_scenarios": 140,
+    "exact_feasible": 96,
+    "greedy_feasible": 95,
+    "common_feasible": 95,
+    "exact_total_paise": 4568200,
+    "greedy_total_paise": 4631400,
+    "savings_fraction": 0.013646,
+    "limitations": "Independent exact enumeration of single-store-per-line offers, not live OR-Tools execution."
+  },
+  "not_evaluated": [
+    "real SKU detection mAP/top-k",
+    "real speech WER/CER",
+    "real semantic relevance",
+    "actual road travel/ETA",
+    "live transactional agent recovery",
+    "real waste or profit impact"
+  ],
+  "limitations": [
+    "simulated latent demand and road proxies, no real records",
+    "synthetic price variation not daily price policy simulation",
+    "aggregate expiry loss not FEFO simulation",
+    "test dates overlap across series; no independence claim",
+    "forecast uses prior observed noncensored values and known future calendar/current candidate price; one-day prediction only",
+    "models not deployed; existing service policies unchanged"
+  ]
+}
