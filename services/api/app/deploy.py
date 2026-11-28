@@ -8,7 +8,7 @@ from sqlalchemy import create_engine,text
 from sqlalchemy.engine import make_url
 from app.core.config import get_settings
 
-HEAD='0017_partial_refunds'
+HEAD='0018_partial_damage'
 PROJECT='dwkpwriofssxmlgvyfyt'
 BASE='0003_commerce_core'
 CORE=('users','stores','products','store_inventory','stock_batches','sales','commerce_orders')

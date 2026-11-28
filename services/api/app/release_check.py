@@ -4,7 +4,7 @@ import json
 from urllib.request import build_opener, ProxyHandler, HTTPRedirectHandler, Request
 from urllib.error import HTTPError
 
-HEAD = '0017_partial_refunds'
+HEAD = '0018_partial_damage'
 
 
 class NoRedirect(HTTPRedirectHandler):

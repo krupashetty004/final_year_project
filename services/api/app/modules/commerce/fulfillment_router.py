@@ -155,6 +155,10 @@ class ReleaseReason(BaseModel):
 class Incident(ReleaseReason):
     incident_id:UUID
 
+class DamagedQuantity(BaseModel):
+    reservation_id:UUID
+    quantity:Decimal=Field(gt=0,le=100000000,decimal_places=3,allow_inf_nan=False)
+
 class ReturnedCancellation(BaseModel):
     incident_id:UUID
     resolution_id:UUID
@@ -162,13 +166,19 @@ class ReturnedCancellation(BaseModel):
     reason:str=Field(min_length=5,max_length=350)
     all_goods_sellable:StrictBool
     damaged_store_ids:list[UUID]=Field(default_factory=list,max_length=10)
+    damaged_quantities:list[DamagedQuantity]=Field(default_factory=list,max_length=200)
     damaged_goods_segregated:StrictBool=False
     no_cash_collected:StrictBool
     refunded_cash_paise:int|None=Field(default=None,gt=0,le=9223372036854775807,strict=True)
     @model_validator(mode='after')
     def attest(self):
         self.reason=self.reason.strip()
-        damage_scope(self.returned_store_ids,self.damaged_store_ids,self.all_goods_sellable,self.damaged_goods_segregated)
+        if self.damaged_quantities:
+            if self.damaged_store_ids or self.all_goods_sellable or not self.damaged_goods_segregated or len({x.reservation_id for x in self.damaged_quantities})!=len(self.damaged_quantities):
+                raise ValueError('Use unique exact damaged quantities OR whole damaged parcels, with segregation attested')
+            damage_scope(self.returned_store_ids,[],True,False)
+        else:
+            damage_scope(self.returned_store_ids,self.damaged_store_ids,self.all_goods_sellable,self.damaged_goods_segregated)
         if len(self.reason)<5 or self.no_cash_collected==(self.refunded_cash_paise is not None):
             raise ValueError('Verify physical return and either no cash or exact cash already returned')
         return self
@@ -207,6 +217,19 @@ def return_check(order_id:UUID,user:User=Depends(current_user),db:Session=Depend
     result=service.rows(db,"""SELECT p.store_id,s.name AS store_name FROM public.commerce_pickups p
         JOIN public.stores s ON s.id=p.store_id WHERE p.order_id=:id AND p.collected_at IS NOT NULL ORDER BY p.store_id""",id=order_id)
     return [dict(r) for r in result]
+
+
+@router.get('/orders/{order_id}/return-batches')
+def return_batches(order_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    result=service.rows(db,"""SELECT r.id AS reservation_id,r.quantity,i.unit_type,p.name AS product_name,s.name AS store_name,b.batch_code
+      FROM public.commerce_batch_reservations r JOIN public.commerce_order_items i ON i.id=r.order_item_id
+      JOIN public.commerce_pickups c ON c.order_id=i.order_id AND c.store_id=i.store_id
+      JOIN public.products p ON p.id=i.product_id JOIN public.stores s ON s.id=i.store_id
+      JOIN public.stock_batches b ON b.id=r.batch_id
+      WHERE i.order_id=:id AND c.collected_at IS NOT NULL AND r.status='reserved' ORDER BY s.name,p.name,b.batch_code,r.id LIMIT 201""",id=order_id)
+    if len(result)>200:raise HTTPException(409,'Too many return batches; manual reconciliation required')
+    return [{**dict(r),'quantity':str(r['quantity'])} for r in result]
 
 
 @router.post('/orders/{order_id}/release-assignment')

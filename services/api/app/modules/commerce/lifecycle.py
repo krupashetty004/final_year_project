@@ -18,6 +18,7 @@ from .service import CommerceError
 from .return_policy import return_mode
 from .refund_policy import damage_scope,writeoff_quantities
 from .refund_balance import refund_balance
+from .partial_damage import damage_quantity,split_return
 from app.modules.delivery.batch_lock import lock_group,guard as batch_guard
 
 def one(db, sql, **params):
@@ -256,24 +257,26 @@ def cancel_returned_order(db, user, order_id, payload):
     """Verified complete physical return before customer receipt.
     Release sellable holds; write off explicitly segregated whole damaged parcels.
     Cash-reported orders require exact physical cash-return attestation.
-    Missing or partially classified parcels remain manual.
+    All collected goods must be physically returned; missing goods remain manual.
     """
     if user.role!='admin':
         raise CommerceError(403,'Administrator role required')
     order=order_lock(db,order_id)
     delivery=delivery_lock(db,order_id)
     import hashlib
-    try: damaged=damage_scope(payload.returned_store_ids,payload.damaged_store_ids,payload.all_goods_sellable,payload.damaged_goods_segregated)
+    partial={x.reservation_id:x.quantity for x in payload.damaged_quantities}
+    try: damaged=damage_scope(payload.returned_store_ids,payload.damaged_store_ids,payload.all_goods_sellable or bool(partial),payload.damaged_goods_segregated and not partial)
     except ValueError as exc:raise CommerceError(422,str(exc)) from exc
     evidence=[str(payload.incident_id),sorted(map(str,payload.returned_store_ids)),payload.reason]
     # Preserve compatibility with earlier unpaid cancellation replay hashes.
     if not payload.no_cash_collected:evidence.append(payload.refunded_cash_paise)
     if damaged:evidence.append(sorted(map(str,damaged)))
+    if partial:evidence.append(sorted((str(k),str(v.quantize(Decimal('.001')))) for k,v in partial.items()))
     fingerprint=hashlib.sha256(json.dumps(evidence).encode()).hexdigest()
     stage='returned_cancelled' if payload.no_cash_collected else 'cash_return_cancelled'
-    if damaged:stage='damage_return_cancelled' if payload.no_cash_collected else 'damage_cash_cancelled'
+    if damaged or partial:stage='damage_return_cancelled' if payload.no_cash_collected else 'damage_cash_cancelled'
     cash_note='no cash' if payload.no_cash_collected else 'cash return attested '+str(payload.refunded_cash_paise)+' paise'
-    event_reason='Verified return; '+cash_note+('; damaged parcels written off' if damaged else '')+'; '+fingerprint+': '+payload.reason
+    event_reason='Verified return; '+cash_note+('; damaged parcels written off' if damaged or partial else '')+'; '+fingerprint+': '+payload.reason
     prior=one(db,'SELECT * FROM public.delivery_incidents WHERE id=:id',id=payload.resolution_id)
     if prior:
         if (prior['order_id']==order_id and prior['actor_id']==user.id and
@@ -294,6 +297,7 @@ def cancel_returned_order(db, user, order_id, payload):
     if not items or any(i['status']!='prepared' for i in items):
         raise CommerceError(409,'Unexpected item state')
     today=datetime.now(ZoneInfo('Asia/Kolkata')).date()
+    matched=set()
     for item in items:
         inv=one(db,'SELECT * FROM public.store_inventory WHERE id=:id FOR UPDATE',id=item['inventory_id'])
         if not inv or inv['reserved_qty']<item['quantity'] or inv['available_qty']<item['quantity']:
@@ -304,25 +308,32 @@ def cancel_returned_order(db, user, order_id, payload):
           WHERE r.order_item_id=:id AND r.status='reserved' ORDER BY b.id FOR UPDATE OF b,r""",id=item['id'])
         if sum((b['quantity'] for b in batches),Decimal(0))!=item['quantity']:
             raise CommerceError(409,'Batch reconciliation required')
-        is_damage=item['store_id'] in damaged
-        if any(b['store_inventory_id']!=item['inventory_id'] or b['remaining_qty']<b['quantity'] or
-               b['remaining_qty']<b['quantity']+b['other_held'] or
-               b['status'] not in (('active','expiring_soon','expired') if is_damage else ('active','expiring_soon')) or
-               (not is_damage and b['expiry_date'] and b['expiry_date']<today) for b in batches):
-            raise CommerceError(409,'Batch reconciliation required; do not release another reservation')
-        if is_damage:
-            for b in batches:
-                try:writeoff_quantities(inv['available_qty'],inv['reserved_qty'],b['quantity'],b['remaining_qty'],b['other_held'])
-                except ValueError as exc:raise CommerceError(409,str(exc)) from exc
+        written=Decimal(0)
+        for b in batches:
+            if b['id'] in partial:
+                if item['store_id'] not in collected:raise CommerceError(409,'Damage is not from a collected parcel')
+                matched.add(b['id'])
+            try:
+                d=damage_quantity(partial.get(b['id'],0),b['quantity'],item['unit_type'],whole=item['store_id'] in damaged)
+                split_return(inv['available_qty'],inv['reserved_qty'],b['quantity'],d,b['remaining_qty'],b['other_held'])
+            except ValueError as exc:raise CommerceError(409,str(exc)) from exc
+            all_damaged=d==b['quantity']
+            if (b['store_inventory_id']!=item['inventory_id']
+                or b['status'] not in (('active','expiring_soon','expired') if all_damaged else ('active','expiring_soon'))
+                or (not all_damaged and b['expiry_date'] and b['expiry_date']<today)):
+                raise CommerceError(409,'Batch reconciliation required; sellable remainder must not be expired')
+            if d:
                 run(db,"""UPDATE public.stock_batches SET remaining_qty=remaining_qty-:qty,
-                  status=CASE WHEN remaining_qty=:qty THEN 'depleted' ELSE status END WHERE id=:id""",qty=b['quantity'],id=b['batch_id'])
-            run(db,"""UPDATE public.store_inventory SET available_qty=available_qty-:qty,reserved_qty=reserved_qty-:qty,
-              version=version+1,updated_at_utc=now() WHERE id=:id""",qty=item['quantity'],id=item['inventory_id'])
+                  status=CASE WHEN remaining_qty=:qty THEN 'depleted' ELSE status END WHERE id=:id""",qty=d,id=b['batch_id'])
+            run(db,"""UPDATE public.commerce_batch_reservations SET status=:status,written_off_qty=:damage
+              WHERE id=:id AND status='reserved'""",status='consumed' if all_damaged else 'released',damage=d,id=b['id'])
+            written+=d
+        run(db,"""UPDATE public.store_inventory SET available_qty=available_qty-:damage,reserved_qty=reserved_qty-:qty,
+          version=version+1,updated_at_utc=now() WHERE id=:id""",damage=written,qty=item['quantity'],id=item['inventory_id'])
+        if written:
             run(db,"""INSERT INTO public.commerce_inventory_events(inventory_id,order_item_id,event,quantity_delta)
-              VALUES(:inv,:item,'ORDER_RETURN_WRITEOFF',:delta)""",inv=item['inventory_id'],item=item['id'],delta=-item['quantity'])
-        else:
-            run(db,"UPDATE public.store_inventory SET reserved_qty=reserved_qty-:qty,version=version+1,updated_at_utc=now() WHERE id=:id",qty=item['quantity'],id=item['inventory_id'])
-        run(db,"UPDATE public.commerce_batch_reservations SET status=:status WHERE order_item_id=:id AND status='reserved'",status='consumed' if is_damage else 'released',id=item['id'])
+              VALUES(:inv,:item,'ORDER_RETURN_WRITEOFF',:delta)""",inv=item['inventory_id'],item=item['id'],delta=-written)
+    if matched!=set(partial):raise CommerceError(409,'Damage references an unrelated or inactive reservation')
     found=run(db,"""INSERT INTO public.delivery_incidents(id,order_id,actor_id,stage,reason)
       VALUES(:id,:order,:actor,:stage,:reason) ON CONFLICT(id) DO NOTHING RETURNING id""",
       id=payload.resolution_id,order=order_id,actor=user.id,stage=stage,reason=event_reason).scalar_one_or_none()
