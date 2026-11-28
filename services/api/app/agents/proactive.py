@@ -61,15 +61,15 @@ def analyze_one(db,inv):
     if any(kind=='inventory_discrepancy' for kind,_,_ in flags):
         return 'partial',{'flags':[x[0] for x in flags],'analysis':'blocked by discrepancy'}
     # Do not generate repeated daily price proposals or duplicate active proposals.
-    pending=run(db,"""SELECT p.id FROM public.pricing_recommendations p
+    pending=run(db,"""SELECT p.id,p.current_price_paise,p.recommended_price_paise FROM public.pricing_recommendations p
       JOIN public.agent_runs a ON a.id=p.agent_run_id
       WHERE p.store_id=:store AND p.product_id=:product AND p.status='pending'
       AND a.input_payload->>'inventory_version'=:version
       AND (p.created_at_utc AT TIME ZONE 'Asia/Kolkata')::date=:today
       ORDER BY p.created_at_utc DESC LIMIT 1""",store=inv['store_id'],product=inv['product_id'],
-      version=str(inv['version']),today=today).scalar_one_or_none()
+      version=str(inv['version']),today=today).mappings().one_or_none()
     if pending:
-        alert(db,'pricing_review','info',{'recommendation_id':str(pending),'inventory_version':inv['version'],
+        alert(db,'pricing_review','info',{'recommendation_id':str(pending['id']),'current_price_paise':pending['current_price_paise'],'proposed_price_paise':pending['recommended_price_paise'],'inventory_version':inv['version'],
             'advice':'Review existing proposal; current rules and stock must be revalidated on approval.'},
             today,store=inv['store_id'],inventory=inv['id'])
         return 'checked',{'flags':[x[0] for x in flags],'analysis':'existing pending proposal'}
@@ -93,7 +93,7 @@ def analyze_one(db,inv):
             today,store=inv['store_id'],inventory=inv['id'])
     if result['recommendation_id']:
         alert(db,'pricing_review','info',{'recommendation_id':result['recommendation_id'],
-            'inventory_version':result['inventory_version'],'proposed_price_paise':result['rounded_price_paise'],
+            'inventory_version':result['inventory_version'],'current_price_paise':inv['selling_price_paise'],'proposed_price_paise':result['rounded_price_paise'],
             'advice':'Price proposal only; explicit merchant approval and revalidation required.'},
             today,store=inv['store_id'],inventory=inv['id'])
     return 'checked',{'flags':[x[0] for x in flags],'analysis':'forecast and constrained pricing generated',
@@ -140,7 +140,7 @@ def delivery_alerts(db,limit=100):
       OR (d.status='assigned' AND d.updated_at<now()-interval '10 minutes')
       OR (d.status='accepted' AND d.updated_at<now()-interval '30 minutes')
       OR (d.status IN ('picking_up','picked_up','arrived') AND d.updated_at<now()-interval '60 minutes')
-      ORDER BY d.updated_at,d.order_id LIMIT :limit""",limit=limit).mappings().all()
+      ORDER BY EXISTS(SELECT 1 FROM public.proactive_alerts a WHERE a.dedupe_key=(CASE WHEN d.status IN ('awaiting_assignment','assigned','accepted') THEN 'dispatch_review:' ELSE 'custody_review:' END)||d.order_id::text||':'||CAST(:today AS text)),d.updated_at,d.order_id LIMIT :limit""",limit=limit,today=today.isoformat()).mappings().all()
     for d in rows:
         pre=d['status'] in ('awaiting_assignment','assigned','accepted')
         alert(db,'dispatch_review' if pre else 'custody_review','warning' if pre else 'critical',
@@ -150,7 +150,7 @@ def delivery_alerts(db,limit=100):
     # Partly prepared reservations cannot safely auto-expire.
     partial=run(db,"""SELECT o.id FROM public.commerce_orders o WHERE o.expires_at<=now()
       AND o.status='reserved' AND EXISTS(SELECT 1 FROM public.commerce_order_items i
-      WHERE i.order_id=o.id AND i.status='prepared') ORDER BY o.expires_at LIMIT :limit""",limit=limit).scalars().all()
+      WHERE i.order_id=o.id AND i.status='prepared') ORDER BY EXISTS(SELECT 1 FROM public.proactive_alerts a WHERE a.dedupe_key='partial_reservation_review:'||o.id::text||':'||CAST(:today AS text)),o.expires_at LIMIT :limit""",limit=limit,today=today.isoformat()).scalars().all()
     for oid in partial:alert(db,'partial_reservation_review','warning',{'advice':'Partly prepared reservation expired; verify merchant custody before cancellation.'},today,order=oid)
     return len(rows)+len(partial)
 
