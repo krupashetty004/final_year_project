@@ -63,3 +63,5 @@
 - Docker API/worker use separate non-superuser role with server-side ownership checks and BYPASSRLS. No hosted role alteration. Regional alias ablation compares actual parser against restricted English lexicon on authored text; dispatch comparison uses same solver/candidates and explicitly labelled straight-line fallback.
 
 - Return cancellation is admin-attested only, for verified sellable physical returns and no COD collected. Reuse existing incident audit and cancellation states, no migration. Cash/damaged/missing cases require manual reconciliation.
+
+- Stage 19: fitted weekly fixed effects with regularized pooled trend, eligible only on dense observed history; promote per series only when common chronological MAE improves by >=5%. No untrusted artifacts; no automatic price changes. No-stock price review is deferred and approval expires after 24 hours.

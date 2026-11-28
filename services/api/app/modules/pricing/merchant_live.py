@@ -131,9 +131,11 @@ def decide(db,user,inventory_id,payload):
       id=payload.recommendation_id,store=inv['store_id'],product=inv['product_id'])
     if not rec or rec['input_payload'].get('inventory_id')!=str(inventory_id): raise CommerceError(404,'Recommendation not found')
     desired='accepted' if payload.decision=='approve' else 'rejected'
-    if rec['status']==desired: return {'status':desired,'replayed':True}
+    if rec['status']==desired: return {'status':desired,'price_paise':rec['owner_final_price_paise'],'replayed':True}
     if rec['status']!='pending': raise CommerceError(409,'Recommendation already decided')
     if payload.decision=='approve':
+        if rec['created_at_utc'] < datetime.now(timezone.utc)-timedelta(hours=24):
+            raise CommerceError(409,'Recommendation expired; regenerate before approval')
         if (inv['version']!=payload.expected_inventory_version or inv['version']!=rec['input_payload'].get('inventory_version')
             or inv['selling_price_paise']!=rec['current_price_paise'] or inv['cost_price_paise']!=rec['cost_price_paise']
             or inv['mrp_paise']!=rec['mrp_paise']): raise CommerceError(409,'Inventory or price changed; regenerate recommendation')

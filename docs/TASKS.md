@@ -155,3 +155,6 @@
 
 - [x] Full Docker order journey and private ports verified (46146611122).
 - [ ] Verify guarded return cancellation API and UI regression in latest CI; paid/damaged/missing returns require manual handling.
+
+- [x] Verify post-pickup recovery (46146914387) and locally execute learned seasonal trend, aggregate quality and pricing constraints (11 tests).
+- [ ] Verify updated live selection, actual source audit and pricing approval/expiry/replay against full CI. Independent field data and local deployment remain pending.

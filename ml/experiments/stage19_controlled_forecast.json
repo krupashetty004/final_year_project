@@ -1,0 +1,44 @@
+{
+  "7": {
+    "mae": {
+      "selected": 0.674404,
+      "tsb": 1.393721,
+      "moving_average": 1.33876,
+      "seasonal_naive": 0.901349
+    },
+    "selected_models": {
+      "seasonal_trend": 36,
+      "moving_average": 6,
+      "seasonal_naive": 3,
+      "tsb": 3
+    }
+  },
+  "14": {
+    "mae": {
+      "selected": 0.678176,
+      "tsb": 1.502596,
+      "moving_average": 1.41752,
+      "seasonal_naive": 1.035212
+    },
+    "selected_models": {
+      "seasonal_trend": 36,
+      "tsb": 6,
+      "moving_average": 5,
+      "seasonal_naive": 1
+    }
+  },
+  "30": {
+    "mae": {
+      "selected": 0.593561,
+      "tsb": 1.58679,
+      "moving_average": 1.549554,
+      "seasonal_naive": 1.168039
+    },
+    "selected_models": {
+      "seasonal_trend": 36,
+      "tsb": 9,
+      "moving_average": 3
+    }
+  },
+  "scope": "Controlled synthetic demand, 48 separate 150-day series per horizon, 12 each increasing/decreasing/stationary weekly demand and intermittent demand. Seed 42; final horizon excluded from training/selection. Generic simulated units; not historical or real retail accuracy. Separate series generated for each horizon."
+}

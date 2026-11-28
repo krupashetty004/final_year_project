@@ -10,6 +10,11 @@ from fastapi.testclient import TestClient
 def main():
     assert engine.url.host in ('localhost','127.0.0.1','::1') and engine.url.database=='retail_connect_seed_test'
     data=read_snapshot(ROOT/'database'/'retail_connect.sqlite')
+    from app.modules.forecasting.data_quality import audit_sales
+    from app.verify_stage19_forecast import benchmark
+    import json
+    print('SOURCE_DATA_QUALITY',json.dumps(audit_sales(data['sales'],data['store_inventory'])))
+    print('STAGE19_FORECAST_BENCHMARK',json.dumps(benchmark()))
     passwords={role:token_urlsafe(24) for role in DEMO_ROLES}
     _,store,shift=prepare(data,{role:hash_password(pw) for role,pw in passwords.items()},True)
     import_snapshot(engine,data,shift)

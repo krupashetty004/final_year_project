@@ -12,7 +12,7 @@ router=APIRouter(prefix='/forecasting',tags=['forecasting'])
 
 @router.get('/status')
 def forecasting_module_status():
-    return {'module':'forecasting','available_api_models':['tsb','moving_average','seasonal_naive'],'trained_lightgbm':'available offline when artifact configured; not served by this endpoint'}
+    return {'module':'forecasting','available_api_models':['tsb','moving_average','seasonal_naive','seasonal_trend'],'trained_lightgbm':'available offline when artifact configured; not served by this endpoint'}
 
 @router.get('/stores/{store_id}/products/{product_id}')
 def forecast_store_product(store_id:UUID,product_id:UUID,horizon:int=Query(default=7,ge=1,le=30),history_days:int=Query(default=90,ge=28,le=365),user:User=Depends(current_user),db:Session=Depends(get_db)):
@@ -31,4 +31,4 @@ def forecast_store_product(store_id:UUID,product_id:UUID,horizon:int=Query(defau
         offset=(timestamp.astimezone(timezone.utc).date()-start.date()).days
         if 0<=offset<history_days: daily[offset]+=float(quantity)
     selection=select_live(daily,horizon)
-    return {'store_id':str(store_id),'product_id':str(product_id),'model':selection['model'],'model_selection':{k:v for k,v in selection.items() if k!='forecast_daily'},'unit':inventory.unit_type,'history_start_utc':start.date().isoformat(),'history_end_exclusive_utc':end.date().isoformat(),'forecast_daily':selection['forecast_daily'],'on_hand':str(inventory.available_qty),'reserved':str(inventory.reserved_qty),'sellable_stock':str(inventory.available_qty-inventory.reserved_qty),'limitations':['Days without recorded sales are treated as zero observed sales; stockouts are not distinguished.','Forecast is a statistical estimate, not a reservation or guarantee.']}
+    return {'store_id':str(store_id),'product_id':str(product_id),'model':selection['model'],'model_selection':{k:v for k,v in selection.items() if k!='forecast_daily'},'unit':inventory.unit_type,'history_start_utc':start.date().isoformat(),'history_end_exclusive_utc':end.date().isoformat(),'forecast_daily':selection['forecast_daily'],'on_hand':str(inventory.available_qty),'reserved':str(inventory.reserved_qty),'sellable_stock':str(inventory.available_qty-inventory.reserved_qty),'limitations':['Days without recorded sales are treated as zero observed sales; stockouts are not distinguished.','Forecast is a historical model estimate, not a reservation or guarantee.']}

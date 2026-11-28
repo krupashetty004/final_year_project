@@ -30,6 +30,8 @@ class PricingProposal(BaseModel):
 def propose(x: PricingInput) -> PricingProposal:
     if x.days_to_expiry is not None and x.days_to_expiry <= 0:
         return PricingProposal(status='expired', approval_required=False, explanation=['Expired stock must not be sold.'])
+    if x.sellable_qty == 0:
+        return PricingProposal(status='no_change',proposed_price_paise=x.current_paise,approval_required=False,explanation=['No sellable stock; review replenishment before changing prices.'])
     if x.price_already_changed_today:
         return PricingProposal(status='no_change',proposed_price_paise=x.current_paise,approval_required=False,explanation=['A price change has already been applied today.'])
     current=Decimal(x.current_paise)

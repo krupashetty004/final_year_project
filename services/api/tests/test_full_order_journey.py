@@ -206,6 +206,28 @@ def test_authenticated_order_journey(monkeypatch):
         assert sql("SELECT count(*) FROM public.commerce_batch_reservations r JOIN public.commerce_order_items i ON i.id=r.order_item_id WHERE i.order_id=:id AND r.status='released'",id=order3).scalar_one()==2
         assert sql('SELECT count(*) FROM public.sales WHERE store_id IN (:a,:b)',a=store,b=store2).scalar_one()==3
         assert call('customer','GET',ret)['status']=='cancelled'
+        # Authenticated pricing approval: stale recommendation, ownership,
+        # exact price, version and audit replay on a genuine recorded-sale fixture.
+        sql("""INSERT INTO public.sales(store_id,product_id,sold_at_utc,quantity,unit_type,unit_selling_price_paise,unit_cost_paise,total_revenue_paise,is_synthetic)
+          VALUES(:store,:product,now()-interval '2 days',1,'kg',9100,6000,9100,true)""",store=store,product=product)
+        db.commit()
+        price_path='/merchant/inventory/'+str(inv)
+        call('owner2','POST',price_path+'/analyze',status=404)
+        proposal=call('owner','POST',price_path+'/analyze')
+        assert proposal['approval_required'] and proposal['rounded_price_paise']==8400
+        decision={'recommendation_id':proposal['recommendation_id'],'expected_inventory_version':proposal['inventory_version'],'decision':'approve','reason':'Fixture verified approval'}
+        call('owner2','POST',price_path+'/pricing-decision',decision,404)
+        sql("UPDATE public.pricing_recommendations SET created_at_utc=now()-interval '25 hours' WHERE id=:id",id=proposal['recommendation_id'])
+        db.commit()
+        call('owner','POST',price_path+'/pricing-decision',decision,409)
+        fresh=call('owner','POST',price_path+'/analyze')
+        decision={**decision,'recommendation_id':fresh['recommendation_id'],'expected_inventory_version':fresh['inventory_version']}
+        assert call('owner','POST',price_path+'/pricing-decision',decision)['price_paise']==8400
+        replay=call('owner','POST',price_path+'/pricing-decision',decision)
+        assert replay['replayed'] and replay['price_paise']==8400
+        assert sql('SELECT selling_price_paise,version FROM public.store_inventory WHERE id=:id',id=inv).one()==(8400,fresh['inventory_version']+1)
+        assert sql('SELECT count(*) FROM public.price_history WHERE pricing_recommendation_id=:id',id=fresh['recommendation_id']).scalar_one()==1
+        assert stock()==(Decimal(2),Decimal(0))
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:
