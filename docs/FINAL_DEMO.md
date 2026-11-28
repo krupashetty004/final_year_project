@@ -1,6 +1,6 @@
 # Final local demonstration — Windows
 
-The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Core CI evidence: 107 backend tests, 5 frontend tests and migration head 0013 passed in run 46140061958. This does not certify optional ML or browser inference.
+The authoritative live app is React/Vite → FastAPI → PostgreSQL/Supabase. The original Express/SQLite preview remains separate and is not the demo backend. Latest verified complete core CI: 119 backend tests, five frontend tests, four Chromium portals, offline catalogue and receipt, advisor, and migration head 0014 passed in run 46143489546. Separate model fixture evidence is documented in EVALUATION.md. Windows runtime and hosted seed remain unverified.
 
 ## 1. Pull without losing existing local files
 
@@ -83,3 +83,5 @@ Hosted status: Actions run 46140607124 on 6ebfa9c: 107 backend tests passed in 6
 Actions run 46141337439 on 0153e4c: frontend frozen install, TypeScript, build, five tests passed; isolated migration to 0014 and 114 backend tests passed (6.53s, two warnings), including final delivery budget enforcement and competitor pricing rule. Chromium installed; actual seeded import and four API logins passed; proactive worker checked five listings, zero failures/partials, unchanged stock/price/version snapshot; real customer browser role (mobile viewport, Kannada, catalogue, logout) passed. Merchant browser timed out locating the Your store dropdown; rider/admin browser and IndexedDB checks did not execute. Explicit translated accessible label, robust option readiness and independent role failure collection now committed, awaiting CI. Applied only the CI-verified canonical 0013→0014 SQL delta through Supabase migration transport with empty-target/revision/security guards on 2026-11-28. Direct hosted verification: 0014_order_budget, approved_budget_paise bigint exists, 46/46 application relations RLS, zero Data API role grants, zero users/orders. Hosted seed not applied. Existing extension advisories remain.
 
 Stage 17 part 13: hosted migration head remains 0014; latest full application green run 46142961610 predates offline catalogue/expiry changes. Wait for corrected CI before final local demonstration. Hosted seed/private passwords and actual Windows runtime are still pending.
+
+Current acceptance matrix: docs/ACCEPTANCE_MATRIX.md. Hosted head 0014, private seed and Windows startup pending. Docker deployment must be repaired and verified separately.

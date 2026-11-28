@@ -1,0 +1,154 @@
+{
+  "scope": "Controlled synthetic tool responses and authored similarity fixtures; no real-world model accuracy, payment or stock mutation",
+  "orchestration": [
+    {
+      "mode": "one_shot",
+      "case": "stable",
+      "status": "customer_approval_required",
+      "approval_ready": true,
+      "stock_reads": 1,
+      "tool_calls": 5,
+      "elapsed_ms": 9.446
+    },
+    {
+      "mode": "one_shot",
+      "case": "transient_stock",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 1,
+      "tool_calls": 4,
+      "elapsed_ms": 5.344
+    },
+    {
+      "mode": "one_shot",
+      "case": "permanent_stock",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 1,
+      "tool_calls": 4,
+      "elapsed_ms": 4.892
+    },
+    {
+      "mode": "one_shot",
+      "case": "over_budget",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 1,
+      "tool_calls": 4,
+      "elapsed_ms": 5.295
+    },
+    {
+      "mode": "one_shot",
+      "case": "ambiguous",
+      "status": "clarification",
+      "approval_ready": false,
+      "stock_reads": 0,
+      "tool_calls": 1,
+      "elapsed_ms": 5.766
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "stable",
+      "status": "customer_approval_required",
+      "approval_ready": true,
+      "stock_reads": 1,
+      "tool_calls": 5,
+      "elapsed_ms": 5.629
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "transient_stock",
+      "status": "customer_approval_required",
+      "approval_ready": true,
+      "stock_reads": 2,
+      "tool_calls": 8,
+      "elapsed_ms": 7.002
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "permanent_stock",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 2,
+      "tool_calls": 7,
+      "elapsed_ms": 6.737
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "over_budget",
+      "status": "unavailable",
+      "approval_ready": false,
+      "stock_reads": 2,
+      "tool_calls": 7,
+      "elapsed_ms": 6.517
+    },
+    {
+      "mode": "bounded_refresh",
+      "case": "ambiguous",
+      "status": "clarification",
+      "approval_ready": false,
+      "stock_reads": 0,
+      "tool_calls": 1,
+      "elapsed_ms": 3.495
+    }
+  ],
+  "fusion": [
+    {
+      "case": "clear_rice",
+      "fixture_truth": "rice",
+      "visual_only": "rice",
+      "fusion": "rice",
+      "visual_correct": true,
+      "fusion_correct": true
+    },
+    {
+      "case": "ambiguous_visual",
+      "fixture_truth": "oil",
+      "visual_only": null,
+      "fusion": "oil",
+      "visual_correct": false,
+      "fusion_correct": true
+    },
+    {
+      "case": "barcode_override",
+      "fixture_truth": "rice",
+      "visual_only": "oil",
+      "fusion": "rice",
+      "visual_correct": false,
+      "fusion_correct": true
+    },
+    {
+      "case": "unrelated",
+      "fixture_truth": null,
+      "visual_only": null,
+      "fusion": null,
+      "visual_correct": true,
+      "fusion_correct": true
+    },
+    {
+      "case": "strong_unknown",
+      "fixture_truth": null,
+      "visual_only": "rice",
+      "fusion": null,
+      "visual_correct": false,
+      "fusion_correct": true
+    }
+  ],
+  "summary": {
+    "one_shot": {
+      "approval_ready": 1,
+      "total_cases": 5,
+      "stock_reads": 4
+    },
+    "bounded_refresh": {
+      "approval_ready": 2,
+      "total_cases": 5,
+      "stock_reads": 7
+    }
+  },
+  "fusion_fixture_correct": {
+    "visual": 2,
+    "fusion": 5
+  },
+  "source_run": 46143489546
+}

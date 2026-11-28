@@ -135,3 +135,6 @@
 
 - [x] Two independently owned stores complete authenticated multi-store journey (46143229413).
 - [ ] Verify corrected advisor SQL, exact expiry regression, offline catalogue browser and controlled research report. Independent model accuracy and local deployment remain pending.
+
+- [x] Corrected advisor and offline catalogue verified; controlled agent/fusion comparison executed (46143489546).
+- [ ] Verify chronological recommendation and simulated pricing report; repair and execute reproducible Docker deployment; remaining independent evidence and Windows hosted seed/startup pending.

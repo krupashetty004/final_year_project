@@ -55,3 +55,5 @@
 - Catalogue cache is exact-query, metadata-only, bounded and in memory during authenticated portal session; no cached prices, live stock or offline order mutations. Cross-store fulfillment uses existing atomic reservations and separate owner approvals; no cross-order batching. Earliest expiry ordering is a review aid, not predicted waste savings.
 
 - Controlled research uses the same graph/solver with an internal refresh toggle only, not a customer API option. Visual-only comparison uses authored similarity scores, not measured CLIP performance; no automatic approvals or actual stock changes.
+
+- Policy research is offline only: chronological frozen synthetic sales ranking and paired synthetic pricing simulation; no deployment or causal claims. Preserve all safety bounds and compare policies even if learned performance is worse.

@@ -93,6 +93,8 @@ jobs:
       - run: python -m pytest -q tests --junitxml=pytest-results.xml
       - name: Execute controlled orchestration and fusion comparisons
         run: python -m app.verify_research_comparisons --output /tmp/retail-research-comparisons.json
+      - name: Evaluate chronological recommendations and simulated pricing policies
+        run: python -m app.verify_policy_research --output /tmp/retail-policy-research.json
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -112,6 +114,12 @@ jobs:
         with:
           name: canonical-upgrade-sql
           path: /tmp/retail-upgrade.sql
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: policy-research-comparisons
+          path: /tmp/retail-policy-research.json
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()

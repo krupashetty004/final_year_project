@@ -12,11 +12,11 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Smart pricing and merchant approvals | 7% | 88% |
 | Customer shopping and basket optimization | 7% | 97% |
 | Delivery allocation and fulfillment | 7% | 92% |
-| Four frontend portals | 8% | 96% |
+| Four frontend portals | 8% | 97% |
 | Rural language and speech recognition | 6% | 74% |
 | Multimodal inventory and active learning | 7% | 84% |
-| Multi-agent orchestration and self-correction | 7% | 93% |
-| Advanced enhanced features | 6% | 81% |
+| Multi-agent orchestration and self-correction | 7% | 95% |
+| Advanced enhanced features | 6% | 85% |
 | Security and reliability hardening | 4% | 85% |
 | System testing, evaluation and deployment | 6% | 94% |
 
@@ -79,3 +79,5 @@ Stage 17 part 11: corrected OSRM run 46142682049 passed real engine and OR-Tools
 Stage 17 part 12: core run 46142961610 passed 119 backend tests (6.95s, 2 warnings), five frontend tests, four Chromium portals, seeded worker and offline receipt. Actual seeded advisor: 120 listings, 120 consistent, zero discrepancies/expired listings, 16 near-expiry, 24 low-stock, near-expiry recorded cost exposure 16783297 paise; owner/admin access, customer rejection, unchanged inventory verified. Added bounded in-memory exact-query catalogue snapshots (8 searches, 30 min, metadata only, mounted authenticated customer session, no cold start, no prices/location/token persisted), visible stale status and offline live basket/approval blocking; Chromium offline cache and reconnect assertions. Added independent two-owner two-store checkout/preparation/pickup/COD journey assertions, including cross-owner denial, all-prepared/all-picked-up gates and stock conservation. Advisor now prioritizes earliest near-expiry date within risk category and shows date. New code awaits CI; no hosted writes. Weighted estimate 91.02% only credits verified advisor.
 
 Stage 17 part 13: run 46143229413 passed frontend build/typecheck and five tests, and 119 backend tests (9.29s, two warnings), including independently owned two-store order preparation, owner isolation, mandatory pickups, COD and stock conservation. Seed/browser step failed before browser start: UndefinedColumn next_expiry in merchant advisor CTE. Propagated next_expiry through listing CTE and preserved earliest-expiry ordering in JSON aggregation; added actual transaction-level exact expiry cost/date and owner isolation regression. Added controlled actual LangGraph/OR-Tools one-shot vs bounded-refresh and vision fusion vs visual-only comparisons with simulated tool responses/authored similarity scores; explicit no real-world accuracy claim. New CI pending; offline catalogue browser unverified. Hosted unchanged. Weighted estimate 91.24%, credits only verified multi-store fulfillment.
+
+Stage 17 part 14: full CI 46143489546 passed 119 backend tests (9.07s, two warnings), five frontend tests, seeded advisor, all four Chromium portals, offline exact-query catalogue/blocked live basket/reconnect, IndexedDB receipt and proactive worker. Actual controlled orchestration comparison: 1/5 one-shot versus 2/5 bounded refresh approval-ready, stock reads 4 versus 7, transient recovery with permanent/over-budget rejection and clarification preserved. Fusion authored similarity fixtures: 2/5 visual-only versus 5/5 fusion correct including unknown rejection; not independent SKU accuracy. Stored exact machine-readable CI report. Added frozen chronological synthetic SQLite recommendation evaluation (popularity vs repeat/category/brand affinity) and paired simulated fixed/rule/learned pricing policies with training-only fitted log price coefficient, whole-rupee/MRP/markup/10% daily bounds, stock conservation and expiry cost. New policy report awaits execution, no real-world profit or model promotion. Added current acceptance matrix; hosted unchanged. Weighted estimate 91.70%, credit only verified offline catalogue and controlled research.
