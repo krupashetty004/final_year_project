@@ -67,6 +67,10 @@ def cancel(db:Session,customer_id:uuid.UUID,order_id:uuid.UUID):
     order=db.execute(text('SELECT * FROM public.commerce_orders WHERE id=:id AND customer_id=:customer FOR UPDATE'),{'id':order_id,'customer':customer_id}).mappings().one_or_none()
     if order is None: raise CommerceError(404,'Order not found')
     if order['status']=='cancelled': return {'order_id':str(order_id),'status':'cancelled'}
+    if db.execute(text("SELECT to_regclass('public.delivery_batches')")).scalar_one() is not None:
+        from app.modules.delivery.batch_lock import lock_group
+        delivery=db.execute(text("SELECT * FROM public.commerce_deliveries WHERE order_id=:id FOR UPDATE"),{'id':order_id}).mappings().one_or_none()
+        lock_group(db,delivery)
     items=db.execute(text('SELECT * FROM public.commerce_order_items WHERE order_id=:id ORDER BY inventory_id FOR UPDATE'),{'id':order_id}).mappings().all()
     if order['status'] not in ('reserved','prepared') or any(x['status'] not in ('reserved','prepared') for x in items): raise CommerceError(409,'Order cannot be cancelled in its current state')
     for item in items:

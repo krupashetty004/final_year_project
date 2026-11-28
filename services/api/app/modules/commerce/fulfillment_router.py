@@ -10,7 +10,7 @@ from app.models.entities import User
 from app.modules.auth.router import current_user
 from .router import transact
 from . import lifecycle as service
-from app.modules.delivery.batch_live import preview as preview_batch
+from app.modules.delivery.batch_live import preview as preview_batch,assign_batch
 
 router=APIRouter(prefix='/commerce',tags=['fulfillment'])
 
@@ -48,6 +48,9 @@ class BatchPreview(BaseModel):
     def distinct(self):
         if self.orders[0].order_id==self.orders[1].order_id:raise ValueError('Two distinct orders required')
         return self
+
+class BatchAssignment(BatchPreview):
+    batch_id:UUID
 
 class CashReport(BaseModel):
     collected_paise:int=Field(gt=0)
@@ -198,6 +201,11 @@ def incidents(user:User=Depends(current_user),db:Session=Depends(get_db)):
 def batch_preview(payload:BatchPreview,user:User=Depends(current_user),db:Session=Depends(get_db)):
     require(user,'admin')
     return transact(db,lambda:preview_batch(db,payload))
+
+@router.post('/delivery/assign-batch')
+def batch_assign(payload:BatchAssignment,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return transact(db,lambda:assign_batch(db,payload))
 
 @router.get('/delivery/metrics')
 def metrics(user:User=Depends(current_user),db:Session=Depends(get_db)):

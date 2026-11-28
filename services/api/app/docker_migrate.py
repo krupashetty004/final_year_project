@@ -35,7 +35,7 @@ def configure_runtime():
           WHERE n.nspname='public' AND c.relkind='r' AND NOT EXISTS
           (SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.classid='pg_class'::regclass AND d.deptype='e')
           ORDER BY c.relname""")).scalars().all()
-        if len(tables)!=46 or 'alembic_version' not in tables:
+        if len(tables)!=47 or 'alembic_version' not in tables:
             raise SystemExit('Unexpected application schema; review grant scope manually')
         for name in tables:
             q=sql.Identifier('public',name).as_string()

@@ -16,6 +16,7 @@ from app.core.config import get_settings
 from app.modules.shopping.snapshot import distance_km
 from .service import CommerceError
 from .return_policy import return_mode
+from app.modules.delivery.batch_lock import lock_group,guard as batch_guard
 
 def one(db, sql, **params):
     return db.execute(text(sql), params).mappings().one_or_none()
@@ -38,6 +39,7 @@ def delivery_lock(db, order_id):
     delivery = one(db, "SELECT * FROM public.commerce_deliveries WHERE order_id=:id FOR UPDATE", id=order_id)
     if delivery is None:
         raise CommerceError(404, 'Delivery not found')
+    lock_group(db,delivery)
     return delivery
 
 def notify(db, user_id, order_id, event):
@@ -153,6 +155,7 @@ def release_assignment(db,order_id,reason,actor_id=None):
         raise CommerceError(404,'Delivery not found')
     if one(db,'SELECT store_id FROM public.commerce_pickups WHERE order_id=:id AND collected_at IS NOT NULL LIMIT 1',id=order_id):
         raise CommerceError(409,'Physical pickup already recorded; incident handling required')
+    batch_guard(db,delivery,'release')
     status='declined' if actor_id else 'released'
     # Backfill audit for a pre-0008 active assignment if necessary.
     existing=one(db,"SELECT id FROM public.delivery_assignment_history WHERE order_id=:id AND status IN ('assigned','accepted') FOR UPDATE",id=order_id)
@@ -162,7 +165,7 @@ def release_assignment(db,order_id,reason,actor_id=None):
         run(db,"""INSERT INTO public.delivery_assignment_history(order_id,rider_id,status,route,ended_at,release_reason)
           VALUES(:id,:rider,:status,CAST(:route AS jsonb),now(),:reason)""",id=order_id,rider=delivery['rider_id'],
           status=status,route=json.dumps(delivery['route'] or {}),reason=reason)
-    run(db,"UPDATE public.commerce_deliveries SET rider_id=NULL,route=NULL,load_kg=NULL,status='awaiting_assignment',updated_at=now() WHERE order_id=:id",id=order_id)
+    run(db,"UPDATE public.commerce_deliveries SET rider_id=NULL,route=NULL,load_kg=NULL,batch_id=NULL,status='awaiting_assignment',updated_at=now() WHERE order_id=:id",id=order_id)
     run(db,'UPDATE public.commerce_riders SET available=false WHERE user_id=:id',id=delivery['rider_id'])
     notify(db,order['customer_id'],order_id,'rider_reassignment_needed')
     notify(db,delivery['rider_id'],order_id,'assignment_released')
@@ -207,6 +210,7 @@ def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None)
         pickup=one(db,'SELECT * FROM public.commerce_pickups WHERE order_id=:id AND store_id=:store FOR UPDATE',id=order_id,store=store_id)
         if pickup is None: raise CommerceError(404,'Pickup not found')
         if pickup['collected_at']: return {'status':state,'replayed':True}
+        batch_guard(db,delivery,'pickup')
         # Serialize with stock receipt/sale and other reservation mutations.
         rows(db,"""SELECT v.id FROM public.store_inventory v JOIN public.commerce_order_items i
           ON i.inventory_id=v.id WHERE i.order_id=:id AND i.store_id=:store
@@ -233,6 +237,7 @@ def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None)
             if cash_paise!=p['amount_paise']: raise CommerceError(409,'Cash amount differs')
             return {'status':state,'replayed':True}
         if state!='picked_up' or order['status']!='picked_up': raise CommerceError(409,'All pickups must be collected')
+        batch_guard(db,delivery,'arrive')
         payment=one(db,'SELECT * FROM public.commerce_payments WHERE order_id=:id FOR UPDATE',id=order_id)
         if payment['status']!='pending' or payment['amount_paise']!=cash_paise:
             raise CommerceError(409,'COD amount must match confirmed total')

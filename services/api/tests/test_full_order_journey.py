@@ -292,6 +292,33 @@ def test_authenticated_order_journey(monkeypatch):
         assert stock()==before==(Decimal(2),Decimal(2))
         for p in pair:
             assert sql('SELECT status,rider_id FROM public.commerce_deliveries WHERE order_id=:id',id=p['order_id']).one()==('awaiting_assignment',None)
+        # Actual two-order atomic group assignment, per-order settlement and stock conservation.
+        batch_request={**preview,'batch_id':str(uuid4())}
+        call('customer','POST','/commerce/delivery/assign-batch',batch_request,403)
+        call('admin','POST','/commerce/delivery/assign-batch',{**batch_request,'orders':[{**p,'verified_load_kg':'6'} for p in pair]},409)
+        assigned_batch=call('admin','POST','/commerce/delivery/assign-batch',batch_request)
+        assert assigned_batch['status']=='assigned'
+        assert call('admin','POST','/commerce/delivery/assign-batch',batch_request)['replayed']
+        assert stock()==before
+        drops=[s['id'][6:] for s in assigned_batch['plan']['stops'] if s['id'].startswith('order:')]
+        first,second=['/commerce/orders/'+i for i in drops]
+        call('delivery_partner','POST',first+'/rider/accept')
+        call('delivery_partner','POST',first+'/rider/pickups/'+str(store),status=409)
+        call('delivery_partner','POST',second+'/rider/accept')
+        call('delivery_partner','POST',first+'/rider/pickups/'+str(store))
+        call('delivery_partner','POST',second+'/rider/decline',status=409)
+        call('delivery_partner','POST',first+'/rider/arrive',{'collected_paise':10400},409)
+        call('delivery_partner','POST',second+'/rider/pickups/'+str(store))
+        call('delivery_partner','POST',second+'/rider/arrive',{'collected_paise':10400},409)
+        call('delivery_partner','POST',first+'/rider/arrive',{'collected_paise':10400})
+        call('delivery_partner','POST',second+'/rider/arrive',{'collected_paise':10400},409)
+        call('customer','POST',first+'/confirm-receipt')
+        assert stock()==(Decimal(1),Decimal(1))
+        call('delivery_partner','POST',second+'/rider/arrive',{'collected_paise':10400})
+        call('customer','POST',second+'/confirm-receipt')
+        assert stock()==(Decimal(0),Decimal(0))
+        assert sql("SELECT count(*) FROM public.commerce_deliveries WHERE batch_id=:id AND status='delivered'",id=batch_request['batch_id']).scalar_one()==2
+        assert sql("SELECT count(*) FROM public.commerce_payments WHERE order_id IN (:a,:b) AND status='collected'",a=drops[0],b=drops[1]).scalar_one()==2
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:
