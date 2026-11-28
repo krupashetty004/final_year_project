@@ -1,0 +1,71 @@
+name: Validate stronger speech and visual models
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - '.github/workflows/advanced-model-smoke.yml'
+      - 'services/api/app/verify_speech_model.py'
+      - 'services/vision/verify_visual_models.py'
+      - 'services/vision/pipeline.py'
+permissions:
+  contents: read
+jobs:
+  speech-small:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y espeak-ng
+      - run: python -m pip install -r requirements-speech.txt huggingface-hub==0.29.3
+      - run: python -m app.verify_speech_model --checkpoint small --work-dir "${RUNNER_TEMP}/speech-small" --acquire
+      - name: Run same synthetic speech regression with Small
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python -m app.verify_speech_model --checkpoint small --work-dir "${RUNNER_TEMP}/speech-small"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: whisper-small-fixture-report
+          path: ${{ runner.temp }}/speech-small/speech-report.json
+          if-no-files-found: ignore
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: services/vision
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng libgl1
+      - run: python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements-onnx.txt ultralytics==8.3.200 scikit-image==0.25.2 huggingface-hub==0.29.3 httpx
+      - name: Explicitly acquire upstream research checkpoints
+        run: python verify_visual_models.py --work-dir "${RUNNER_TEMP}/vision-models" --acquire
+      - name: Execute actual detector and visual encoder
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python verify_visual_models.py --work-dir "${RUNNER_TEMP}/vision-models"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-model-fixture-report
+          path: ${{ runner.temp }}/vision-models/visual-report.json
+          if-no-files-found: ignore

@@ -1,0 +1,28 @@
+{
+  "source": "synthetic SQLite snapshot, read-only",
+  "as_of": "2026-11-13",
+  "daily_demand_proxy": "trailing 28-day observed sales mean, not a trained forecast",
+  "items": 975,
+  "fixed_baseline": "retains current price; no counterfactual profit estimate",
+  "proposal_statuses": {
+    "no_change": 232,
+    "approval_required": 743
+  },
+  "proposed_changes": 743,
+  "constraint_violations_among_proposals": 0,
+  "explanation_counts": {
+    "No expiry or excess-stock trigger; retain the current price if feasible.": 232,
+    "Stock exceeds 30 days of forecast demand; propose a 4% markdown.": 743,
+    "Price adjusted to satisfy margin, MRP and daily-change limits.": 171
+  },
+  "price_variation": {
+    "store_product_series": 975,
+    "series_with_multiple_prices": 0
+  },
+  "limitations": [
+    "snapshot-only feasibility, not simulated revenue or waste outcomes",
+    "historical stockouts unknown",
+    "per-store product sales have no price variation; demand response is not identifiable",
+    "approval and persistence not integrated"
+  ]
+}

@@ -1,68 +1,77 @@
+# Local-only enhanced live platform. Never connects to hosted Supabase.
+# Supply private hex secrets via a separate ignored .env.docker file.
 services:
   postgres:
-    image: pgvector/pgvector:pg16
-    container_name: retail_connect_postgres
-    restart: unless-stopped
+    image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-retail_connect}
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${RETAIL_DOCKER_DB_PASSWORD:?Set private local Docker DB password}
+      POSTGRES_DB: retail_connect
     volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+      - retail_pg17:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d retail_connect"]
       interval: 5s
       timeout: 5s
-      retries: 10
-
-  api:
+      retries: 20
+  migrate:
     build:
-      context: ./services/api
-      dockerfile: Dockerfile
-    container_name: retail_connect_api
-    restart: unless-stopped
-    env_file:
-      - .env
+      context: .
+      dockerfile: services/api/Dockerfile
     environment:
-      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/retail_connect
+      DATABASE_URL: postgresql+psycopg://postgres:${RETAIL_DOCKER_DB_PASSWORD:?Set private local Docker DB password}@postgres:5432/retail_connect
+      RETAIL_DOCKER_APP_PASSWORD: ${RETAIL_DOCKER_APP_PASSWORD:?Set separate private application password}
+      JWT_SECRET: ${RETAIL_DOCKER_JWT_SECRET:?Set private local Docker JWT secret}
+      API_ENV: production
+      CORS_ORIGINS: http://127.0.0.1:3000,http://localhost:3000
       VISION_SERVICE_URL: http://vision:8001
-    ports:
-      - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - ./services/api:/app
-      - ./database:/app/database
-
-  vision:
+    command: ["python","-m","app.docker_migrate"]
+  api:
     build:
-      context: ./services/vision
-      dockerfile: Dockerfile
-    container_name: retail_connect_vision
-    restart: unless-stopped
-    env_file:
-      - .env
-    ports:
-      - "8001:8001"
-    volumes:
-      - ./services/vision:/app
-
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment: &runtime_env
+      DATABASE_URL: postgresql+psycopg://retail_app:${RETAIL_DOCKER_APP_PASSWORD:?Set separate private application password}@postgres:5432/retail_connect
+      JWT_SECRET: ${RETAIL_DOCKER_JWT_SECRET:?Set private local Docker JWT secret}
+      API_ENV: production
+      CORS_ORIGINS: http://127.0.0.1:3000,http://localhost:3000
+      VISION_SERVICE_URL: http://vision:8001
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    expose: ["8000"]
+  worker:
+    profiles: ["worker"]
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment: *runtime_env
+    depends_on:
+      api:
+        condition: service_healthy
+    command: ["python","-m","app.agents.proactive_worker","--watch","--interval","60","--limit","25"]
+  vision:
+    profiles: ["vision"]
+    build:
+      context: .
+      dockerfile: services/vision/Dockerfile
+    expose: ["8001"]
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-    container_name: retail_connect_web
-    restart: unless-stopped
     ports:
-      - "3000:3000"
-    environment:
-      VITE_API_BASE_URL: http://localhost:8000/api/v1
+      - "127.0.0.1:3000:8080"
     depends_on:
-      - api
-
+      api:
+        condition: service_healthy
 volumes:
-  pgdata:
+  retail_pg17:

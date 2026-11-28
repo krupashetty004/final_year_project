@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StoreProvider } from './hooks/useStoreContext';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { StoreDashboardPage } from './routes/StoreDashboardPage';
+import { LivePortal } from './routes/LivePortal';
 import { LoginPage } from './routes/LoginPage';
 import { ProductCataloguePage } from './routes/ProductCataloguePage';
 import { InventoryManagementPage } from './routes/InventoryManagementPage';
@@ -30,13 +31,16 @@ const queryClient = new QueryClient({
 });
 
 export default function App() {
+  const liveOnly=import.meta.env.VITE_LIVE_ONLY==='true';
+  if(liveOnly)return <QueryClientProvider client={queryClient}><BrowserRouter><Routes><Route path="/" element={<LivePortal/>}/><Route path="/live" element={<LivePortal/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></BrowserRouter></QueryClientProvider>;
   return (
     <QueryClientProvider client={queryClient}>
-      <StoreProvider>
         <BrowserRouter>
           <Routes>
-            <Route element={<DashboardLayout />}>
-              <Route path="/" element={<StoreDashboardPage />} />
+            <Route path="/" element={<LivePortal />} />
+            <Route path="/live" element={<LivePortal />} />
+            <Route element={<StoreProvider><DashboardLayout /></StoreProvider>}>
+              <Route path="/preview" element={<StoreDashboardPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/catalogue" element={<ProductCataloguePage />} />
               <Route path="/inventory" element={<InventoryManagementPage />} />
@@ -54,7 +58,6 @@ export default function App() {
             </Route>
           </Routes>
         </BrowserRouter>
-      </StoreProvider>
     </QueryClientProvider>
   );
 }

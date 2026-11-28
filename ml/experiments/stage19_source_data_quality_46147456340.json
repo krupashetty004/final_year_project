@@ -1,0 +1,11 @@
+{
+  "source": "Actual tracked synthetic SQLite snapshot; GitHub Actions 46147456340",
+  "sales_rows": 44160,
+  "inventory_listings": 975,
+  "observed_series": 975,
+  "listings_without_sales": 0,
+  "series_with_price_variation": 0,
+  "missing_days_within_observed_span": 126310,
+  "invalid_rows": {},
+  "stockout_status": "unknown; missing sales days are not proven zero demand"
+}

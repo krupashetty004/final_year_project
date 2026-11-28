@@ -1,0 +1,18 @@
+# Consented field-data collection templates
+
+Collect only with documented consent, permitted purpose, approved retention and deletion process; use random research IDs, not names or addresses. Keep raw audio/images and keys outside the repository. Never export customer coordinates or account records from production. Record actual source URL, revision, licence/permission, acquisition date, file size, format, checksum and limitations in a local manifest. Reject records without verified permission. Example headers only, no fabricated observations.
+
+- SKU reference images: research_sku_id, store_group, capture_session, relative_path, image_sha256, product_label, pack_size, permission_id, split. Independent shelf images: image_id, capture_session, relative_path, bbox_x1, bbox_y1, bbox_x2, bbox_y2, actual_sku_or_unknown, permission_id. Split by capture session; isolate reference from test photos; report mAP and SKU top-k separately.
+- Sales/inventory: date, store_group, sku_id, unit, opening_qty, receipts, observed_sales_qty, expiry_qty, closing_qty, price_paise, cost_paise, mrp_paise, stockout_flag, supplier_lead_days, festival_tag. Reconcile quantity arithmetic and never interpret a stockout as zero demand. Chronological split.
+- Shopping relevance: query_id, language, query_text, exact_sku_id, relevance_grade, annotator_id, split. Split by query family and label independently; no PII. Evaluate lexical versus hybrid.
+- Speech: recording_id, speaker_group, language, code_mixed, relative_audio_path, consent_id, reference_transcript, reference_intent_json, split. Speaker-disjoint, human transcript review; no identifying names, phone numbers or addresses.
+- Delivery: scenario_id, date, route_distance_km, road_source_revision, stops, load_kg, assigned_at, accepted_at, arrival_at, incident_flag, synthetic_flag. Use consented aggregate features only; distinguish acceptance delay and travel duration. Chronological split.
+- Agent task evaluation: scenario_id, fixture_version, intended_skus, constraints, expected_state, observed_state, recovery_attempts, duration_ms, approval_required, outcome. Measure actual execution on isolated fixtures; never use real checkout/payment.
+
+Existing SKU-110K converter and speech manifest template are retained. Public dataset candidates in PROJECT_SPEC require separate licence, access, size and revision verification before any download. No external dataset was acquired in Stage 14.
+
+## Stage 23 evaluation commands
+
+From services/api with the API environment active, use `python -m app.modules.language.evaluate D:/retail-field/speech.jsonl --model-dir D:/dev-cache/models/whisper-small --output D:/retail-field/speech-metrics.json`. Include all train/validation/test rows in the manifest for speaker-disjoint checks; each audio path is relative to the manifest, and optional audio_sha256 is verified. Keep the data outside Git.
+
+Shelf evaluation: `python -m app.modules.inventory.evaluate_regions D:/retail-field/shelf.jsonl --output D:/retail-field/shelf-metrics.json`. Each row contains image_id, image_sha256, capture_session, permission_id, source_kind (consented_field/licensed_public/synthetic_fixture), split (reference/train/validation/test); test rows contain truth (list of bbox normalized xyxy and sku, null for out-of-catalogue) and predictions (list of bbox, confidence, ranked_skus up to five, unknown boolean). Include reference and other split metadata for leakage checks. Predictions must come from actual inference, never labels; verify image hash and permissions independently. Fixed-IoU confidence-ordered matching is not mAP; no new field samples supplied. Keep source types separate for interpretation.

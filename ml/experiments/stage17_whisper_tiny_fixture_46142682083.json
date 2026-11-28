@@ -1,0 +1,164 @@
+{
+  "scope": "Synthetic eSpeak NG integration fixture; not human-speaker accuracy evidence",
+  "model": "Systran/faster-whisper-tiny",
+  "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+  "weights_sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1",
+  "observations": [
+    {
+      "group": "en",
+      "transcript": "2 kilograms rice.",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "en",
+        "items": [
+          {
+            "product": "rice",
+            "quantity": "2",
+            "unit": "kg"
+          }
+        ],
+        "budget_paise": null,
+        "clarification": [],
+        "action": "shopping"
+      },
+      "latency_s": 0.2865
+    },
+    {
+      "group": "hi",
+      "transcript": "Doke law Tamil.",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "hi",
+        "items": [],
+        "budget_paise": null,
+        "clarification": [
+          "Some words, products or preferences were not understood. Review the request or use the catalogue.",
+          "Specify each product with a quantity and unit."
+        ],
+        "action": "clarification"
+      },
+      "latency_s": 0.2372
+    },
+    {
+      "group": "kn",
+      "transcript": "EWGKK",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "kn",
+        "items": [],
+        "budget_paise": null,
+        "clarification": [
+          "Some words, products or preferences were not understood. Review the request or use the catalogue.",
+          "Specify each product with a quantity and unit."
+        ],
+        "action": "clarification"
+      },
+      "latency_s": 0.2334
+    },
+    {
+      "group": "te",
+      "transcript": "Renduki lobbyan",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "te",
+        "items": [],
+        "budget_paise": null,
+        "clarification": [
+          "Some words, products or preferences were not understood. Review the request or use the catalogue.",
+          "Specify each product with a quantity and unit."
+        ],
+        "action": "clarification"
+      },
+      "latency_s": 0.2499
+    },
+    {
+      "group": "mixed",
+      "transcript": "There are two K-Gi-Ri smart one-liter Royal Buku.",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "en",
+        "items": [],
+        "budget_paise": null,
+        "clarification": [
+          "Some words, products or preferences were not understood. Review the request or use the catalogue.",
+          "Specify each product with a quantity and unit."
+        ],
+        "action": "clarification"
+      },
+      "latency_s": 0.2853
+    }
+  ],
+  "metrics_auto_language": {
+    "all": {
+      "samples": 5,
+      "wer": 1.1,
+      "cer": 0.75,
+      "intent_exact_match": 0.2,
+      "entity_f1": 0.2857142857142857,
+      "language_accuracy": 0.4,
+      "failures": 0,
+      "mean_latency_s": 0.43995060739999303
+    },
+    "en": {
+      "samples": 2,
+      "wer": 1.0909090909090908,
+      "cer": 0.5,
+      "intent_exact_match": 0.5,
+      "entity_f1": 0.5,
+      "language_accuracy": 1,
+      "failures": 0,
+      "mean_latency_s": 0.46592533299998706
+    },
+    "single_language": {
+      "samples": 4,
+      "wer": 1,
+      "cer": 0.8225806451612904,
+      "intent_exact_match": 0.25,
+      "entity_f1": 0.4,
+      "language_accuracy": 0.25,
+      "failures": 0,
+      "mean_latency_s": 0.4239735839999952
+    },
+    "hi": {
+      "samples": 1,
+      "wer": 1,
+      "cer": 1.0833333333333333,
+      "intent_exact_match": 0,
+      "entity_f1": 0,
+      "language_accuracy": 0,
+      "failures": 0,
+      "mean_latency_s": 0.42330051700000126
+    },
+    "kn": {
+      "samples": 1,
+      "wer": 1.3333333333333333,
+      "cer": 1.2,
+      "intent_exact_match": 0,
+      "entity_f1": 0,
+      "language_accuracy": 0,
+      "failures": 0,
+      "mean_latency_s": 0.41963200399999323
+    },
+    "te": {
+      "samples": 1,
+      "wer": 1,
+      "cer": 0.9411764705882353,
+      "intent_exact_match": 0,
+      "entity_f1": 0,
+      "language_accuracy": 0,
+      "failures": 0,
+      "mean_latency_s": 0.42496984999999654
+    },
+    "code_mixed": {
+      "samples": 1,
+      "wer": 1.25,
+      "cer": 0.631578947368421,
+      "intent_exact_match": 0,
+      "entity_f1": 0,
+      "language_accuracy": 1,
+      "failures": 0,
+      "mean_latency_s": 0.5038587009999844
+    }
+  },
+  "source_run": 46142682083
+}

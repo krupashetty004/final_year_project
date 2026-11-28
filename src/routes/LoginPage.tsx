@@ -37,7 +37,7 @@ export const LoginPage: React.FC = () => {
         body: JSON.stringify({ email, password }),
       });
       setSession(res);
-      navigate('/');
+      navigate('/preview');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
     } finally {
@@ -65,7 +65,7 @@ export const LoginPage: React.FC = () => {
         }),
       });
       setSession(res);
-      navigate('/');
+      navigate('/preview');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {

@@ -1,0 +1,191 @@
+{
+  "nearest_store_baseline": {
+    "store_id": "48f92038-50d8-52fa-acb1-846d0a5743a6",
+    "total_paise": 94700
+  },
+  "dataset": "synthetic SQLite snapshot",
+  "scenario": "one fixed customer location at first verified store; 3 products each one unit; nearby radius 5 km",
+  "products": [
+    [
+      "02905c7c-4519-5ff6-b5bf-7708bb5ad89c",
+      "pcs"
+    ],
+    [
+      "079920bc-92af-5d67-bb7f-f4ddd8c2cbec",
+      "pcs"
+    ],
+    [
+      "08199943-738c-5763-a36c-3355cdf6807c",
+      "pcs"
+    ]
+  ],
+  "offer_count": 36,
+  "delivery_assumption": "straight-line 2000 paise plus 500 paise/km, ETA assumes 15 km/h plus 10 minutes; simulated",
+  "strategies": {
+    "cheapest": {
+      "status": "optimal",
+      "items": [
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "02905c7c-4519-5ff6-b5bf-7708bb5ad89c",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 41600
+        },
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "08199943-738c-5763-a36c-3355cdf6807c",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 44200
+        },
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "079920bc-92af-5d67-bb7f-f4ddd8c2cbec",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 5400
+        }
+      ],
+      "stores": [
+        "d9cb326a-c7ad-5731-ac14-4e97e4471043"
+      ],
+      "total_paise": 93818,
+      "delivery_paise": 2618,
+      "estimated_eta_minutes": 15,
+      "notice": "Synthetic snapshot estimate; revalidate current prices and stock before checkout; not a reservation."
+    },
+    "fastest": {
+      "status": "optimal",
+      "items": [
+        {
+          "store_id": "48f92038-50d8-52fa-acb1-846d0a5743a6",
+          "product_id": "02905c7c-4519-5ff6-b5bf-7708bb5ad89c",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 42000
+        },
+        {
+          "store_id": "48f92038-50d8-52fa-acb1-846d0a5743a6",
+          "product_id": "08199943-738c-5763-a36c-3355cdf6807c",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 45200
+        },
+        {
+          "store_id": "48f92038-50d8-52fa-acb1-846d0a5743a6",
+          "product_id": "079920bc-92af-5d67-bb7f-f4ddd8c2cbec",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 5500
+        }
+      ],
+      "stores": [
+        "48f92038-50d8-52fa-acb1-846d0a5743a6"
+      ],
+      "total_paise": 94700,
+      "delivery_paise": 2000,
+      "estimated_eta_minutes": 10,
+      "notice": "Synthetic snapshot estimate; revalidate current prices and stock before checkout; not a reservation."
+    },
+    "balanced": {
+      "status": "optimal",
+      "items": [
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "02905c7c-4519-5ff6-b5bf-7708bb5ad89c",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 41600
+        },
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "08199943-738c-5763-a36c-3355cdf6807c",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 44200
+        },
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "079920bc-92af-5d67-bb7f-f4ddd8c2cbec",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 5400
+        }
+      ],
+      "stores": [
+        "d9cb326a-c7ad-5731-ac14-4e97e4471043"
+      ],
+      "total_paise": 93818,
+      "delivery_paise": 2618,
+      "estimated_eta_minutes": 15,
+      "notice": "Synthetic snapshot estimate; revalidate current prices and stock before checkout; not a reservation."
+    },
+    "single_store": {
+      "status": "optimal",
+      "items": [
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "02905c7c-4519-5ff6-b5bf-7708bb5ad89c",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 41600
+        },
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "08199943-738c-5763-a36c-3355cdf6807c",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 44200
+        },
+        {
+          "store_id": "d9cb326a-c7ad-5731-ac14-4e97e4471043",
+          "product_id": "079920bc-92af-5d67-bb7f-f4ddd8c2cbec",
+          "unit_type": "pcs",
+          "quantity_milli": 1000,
+          "price_paise": 5400
+        }
+      ],
+      "stores": [
+        "d9cb326a-c7ad-5731-ac14-4e97e4471043"
+      ],
+      "total_paise": 93818,
+      "delivery_paise": 2618,
+      "estimated_eta_minutes": 15,
+      "notice": "Synthetic snapshot estimate; revalidate current prices and stock before checkout; not a reservation."
+    }
+  },
+  "greedy_total_paise": 95415,
+  "recommendation_smoke": [
+    {
+      "id": "4eac7e80-b94a-54ce-b2b9-1664ef32cb22",
+      "name": "Royal Kolam Rice Mini 100g",
+      "brand": "Royal",
+      "category": "Rice and grains",
+      "synthetic_sales_count": 1079,
+      "score": 14.0
+    },
+    {
+      "id": "aa4d70f3-e1fe-5725-be95-df06f9df8499",
+      "name": "Fortune Basmati Rice Fresh Pack 400g",
+      "brand": "Fortune",
+      "category": "Rice and grains",
+      "synthetic_sales_count": 1091,
+      "score": 14.0
+    },
+    {
+      "id": "d26aac28-8dc9-53c7-886a-c55b9f65ee1a",
+      "name": "India Gate Sona Masoori Rice Classic 1kg",
+      "brand": "India Gate",
+      "category": "Rice and grains",
+      "synthetic_sales_count": 1088,
+      "score": 14.0
+    }
+  ],
+  "limitations": [
+    "one synthetic scenario, not general performance",
+    "snapshot stock and prices require authoritative revalidation",
+    "expiry batches and multi-stop routing not checked",
+    "recommendations based on synthetic interactions"
+  ]
+}

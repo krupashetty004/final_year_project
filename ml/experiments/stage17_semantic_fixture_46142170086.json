@@ -1,0 +1,245 @@
+{
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "artifact_fingerprint": "543db7d820f60387ea9c449860be7ed9dd925dac0e67ae2f5df2c18139accce6",
+  "dimension": 384,
+  "index_ms": 4067.85,
+  "fixture_products": 8,
+  "queries": [
+    {
+      "language": "en",
+      "query": "aromatic grain for biryani",
+      "expected_fixture_sku": "rice",
+      "lexical": {
+        "precision_at_k": 0,
+        "recall_at_k": 0,
+        "ndcg_at_k": 0
+      },
+      "semantic": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 15.14
+    },
+    {
+      "language": "en",
+      "query": "milk",
+      "expected_fixture_sku": "milk",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 14.61
+    },
+    {
+      "language": "hi",
+      "query": "चावल",
+      "expected_fixture_sku": "rice",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 14.61
+    },
+    {
+      "language": "hi",
+      "query": "खाने का तेल",
+      "expected_fixture_sku": "oil",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 13
+    },
+    {
+      "language": "kn",
+      "query": "ಅಕ್ಕಿ",
+      "expected_fixture_sku": "rice",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0,
+        "recall_at_k": 0,
+        "ndcg_at_k": 0
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 14.17
+    },
+    {
+      "language": "kn",
+      "query": "ಹಾಲು",
+      "expected_fixture_sku": "milk",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0,
+        "recall_at_k": 0,
+        "ndcg_at_k": 0
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 14.12
+    },
+    {
+      "language": "te",
+      "query": "పప్పు",
+      "expected_fixture_sku": "dal",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 0.6309297535714575
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 14.59
+    },
+    {
+      "language": "te",
+      "query": "చక్కెర",
+      "expected_fixture_sku": "sugar",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 13.11
+    },
+    {
+      "language": "mixed",
+      "query": "akki for dinner",
+      "expected_fixture_sku": "rice",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0,
+        "recall_at_k": 0,
+        "ndcg_at_k": 0
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 12.67
+    },
+    {
+      "language": "mixed",
+      "query": "chai leaves",
+      "expected_fixture_sku": "tea",
+      "lexical": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "semantic": {
+        "precision_at_k": 0,
+        "recall_at_k": 0,
+        "ndcg_at_k": 0
+      },
+      "hybrid": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1,
+        "ndcg_at_k": 1
+      },
+      "combined_query_ms": 12.24
+    }
+  ],
+  "scope": "Synthetic hand-authored integration fixture; not independent relevance evaluation",
+  "limitations": [
+    "No real customer queries",
+    "Kannada/Telugu not explicitly listed by model card; exploratory only",
+    "No acceptance threshold for cross-language relevance",
+    "No model training or hosted indexing"
+  ],
+  "mean_metrics": {
+    "lexical": {
+      "precision_at_k": 0.3,
+      "recall_at_k": 0.9,
+      "ndcg_at_k": 0.9
+    },
+    "semantic": {
+      "precision_at_k": 0.19999999999999998,
+      "recall_at_k": 0.6,
+      "ndcg_at_k": 0.5630929753571458
+    },
+    "hybrid": {
+      "precision_at_k": 0.33333333333333337,
+      "recall_at_k": 1,
+      "ndcg_at_k": 1
+    }
+  },
+  "source_run": 46142170086
+}

@@ -1,0 +1,72 @@
+name: Validate local semantic model
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - '.github/workflows/model-smoke.yml'
+      - 'services/api/app/acquire_semantic_model.py'
+      - 'services/api/app/verify_semantic_model.py'
+      - 'services/api/app/modules/shopping/**'
+permissions:
+  contents: read
+jobs:
+  semantic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ci-only@127.0.0.1:5432/retail_connect_model_test
+      JWT_SECRET: ci-model-only-not-a-real-secret-at-least-32-bytes
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: retail_connect_model_test
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d retail_connect_model_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU-only model dependencies
+        run: |
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt sentence-transformers==3.4.1 transformers==4.49.0 huggingface-hub==0.29.3
+      - name: Create isolated database roles
+        run: |
+          python - <<'PY'
+          import os
+          from sqlalchemy import create_engine,text
+          with create_engine(os.environ['DATABASE_URL']).begin() as c:
+              for role in ('anon','authenticated','service_role'):
+                  c.execute(text('CREATE ROLE '+role+' NOLOGIN'))
+          PY
+      - run: python -m alembic upgrade head
+      - name: Explicitly acquire pinned public safe model files
+        run: python -m app.acquire_semantic_model --output "${RUNNER_TEMP}/retail-semantic-model"
+      - name: Run actual offline CPU inference and database index smoke
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          TEXT_EMBEDDING_MODEL_DIR: ${{ runner.temp }}/retail-semantic-model
+          MODEL_REPORT_PATH: ${{ runner.temp }}/semantic-report.json
+        run: python -m app.verify_semantic_model
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semantic-model-report
+          path: ${{ runner.temp }}/semantic-report.json
+          if-no-files-found: ignore

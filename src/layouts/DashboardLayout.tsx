@@ -36,7 +36,7 @@ interface NavGroup {
 const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Store Overview',
-    items: [{ to: '/', key: 'nav.dashboard', icon: LayoutDashboard }],
+    items: [{ to: '/preview', key: 'nav.dashboard', icon: LayoutDashboard }],
   },
   {
     label: 'O1 · Inventory Agent',
@@ -93,7 +93,7 @@ export const DashboardLayout: React.FC = () => {
       <aside className="hidden lg:flex lg:w-[260px] lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-200 bg-white">
         <div className="h-16 flex items-center px-5 border-b border-slate-200">
           <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
-            AI Powered Retail Connect
+            AI Powered Retail Connect · Preview
           </span>
         </div>
 
@@ -110,7 +110,7 @@ export const DashboardLayout: React.FC = () => {
                     <NavLink
                       key={item.to}
                       to={item.to}
-                      end={item.to === '/'}
+                      end={item.to === '/preview'}
                       className={({ isActive }) =>
                         cn(
                           'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap',

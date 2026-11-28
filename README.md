@@ -1,61 +1,38 @@
-# AI Powered Retail Connect (Objectives O1 & O2)
+# AI Powered Retail Connect
 
-Agentic AI-Powered Hyperlocal Commerce Platform connecting customers with verified Kirana stores.
+Agentic hyperlocal commerce connecting customers with verified Kirana stores. Five specialized agents coordinate inventory/vision/forecasting, constrained pricing, shopping, multilingual intent and delivery.
 
-> **Current Phase:** Stage 1 — Project Foundation (Frontend PWA, Express + SQLite Local Preview Runtime, FastAPI + SQLAlchemy 2 + Alembic Backend, Vision Service Boundary, 18-Table PostgreSQL/Supabase Schema, Deterministic Synthetic Seeder `SEED=42`).
+**Current verified checkpoint:** `7f48d20`, application CI [46149624313](https://github.com/krupashetty004/final_year_project/actions/runs/46149624313): 268 backend tests, five frontend tests, four Chromium roles, seeded integration, waste and offline checks passed. Speech/OCR [46148863596](https://github.com/krupashetty004/final_year_project/actions/runs/46148863596) passed execution checks on generated/printed fixtures. Docker [46149624349](https://github.com/krupashetty004/final_year_project/actions/runs/46149624349) passed full container order journey and restricted-role/port checks at the same verified revision. Hosted schema is verified at `0014_order_budget`; data is empty pending private seed. Read [current handover](docs/FINAL_HANDOVER.md) for limitations and evidence. This is an academic local demo, not production certification.
 
-## Architecture Overview
+## Run on Windows
 
-- **Frontend PWA (`src/`, `apps/web/`)**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Recharts, `react-i18next` (`en`, `hi`, `kn`), and `vite-plugin-pwa`.
-- **Integrated Preview Server (`server.ts`)**: Express + Node 22 `node:sqlite` + Vite middleware on port `3000`, plus server-side `@google/genai` (`gemini-4-hydrogen`) with deterministic fallback.
-- **Python Backend (`services/api/`)**: FastAPI, Pydantic v2, SQLAlchemy 2, Alembic migrations targeting Supabase PostgreSQL (`pgvector`, `pg_trgm`, `PostGIS`).
-- **Computer Vision Service (`services/vision/`)**: Separate FastAPI boundary reserved for RT-DETR, YOLO11 baseline, DINOv2/CLIP embeddings, and EasyOCR (Stage 3).
-- **ML Workspace (`ml/`)**: Reserved for demand forecasting (Seasonal Naive, Moving Average, Croston/TSB, LightGBM) and Smart Pricing (elasticity, expiry markdown, competition, stock pressure) in Stages 4–5.
+Use Git, Python 3.12, Node 22+ and Bun 1.4.5. Clone/switch to `development/complete-agentic-platform` on D:; preserve local changes and private env files. See [Windows guide](docs/FINAL_DEMO.md).
 
-## Windows PowerShell Commands
-
-### Option A: Integrated Full-Stack Runtime (Node 22+ & Python 3.10+)
 ```powershell
-Copy-Item .env.example .env
-npm install
-python database\seed\generate_synthetic_data.py
-npm run dev
-```
-Open: `http://localhost:3000`
-
-### Option B: Docker Compose (PostgreSQL pgvector + FastAPI + Vision + Web)
-```powershell
-Copy-Item .env.example .env
-docker compose up --build -d
-docker compose exec api alembic upgrade head
-```
-- Frontend: `http://localhost:3000`
-- FastAPI Backend: `http://localhost:8000/docs`
-- Vision Service: `http://localhost:8001/docs`
-
-### Option C: Local Python FastAPI & Vision Virtual Environments (Windows PowerShell)
-```powershell
-python -m venv .venv-api
-.\.venv-api\Scripts\Activate.ps1
-pip install -r services\api\requirements.txt
-cd services\api
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+.\scripts\windows\retail.ps1 -Action Setup
+.\scripts\windows\retail.ps1 -Action Check
+.\scripts\windows\retail.ps1 -Action Seed -Rebase
 ```
 
-## Linux / macOS Commands
+Seed only an empty migrated database, with four distinct privately entered passwords. Skip if already initialized. Start `-Action Api` and `-Action Web` in separate terminals; open http://127.0.0.1:5173. Run `-Action Accept` to check readiness and protected proxy (no login or writes). Never run disposable CI seed or integration fixtures against Supabase. Optional models and worker have separate documented setup.
 
-```bash
-cp .env.example .env
-npm install
-python3 database/seed/generate_synthetic_data.py
-npm run dev
-```
+Alternatively use [local Docker](docs/DOCKER_DEMO.md), which uses a separate local database and http://127.0.0.1:3000. Do not mix the two deployment targets.
 
-## Verification & Tests
+## Documentation
 
-```bash
-npm run lint
-npm run build
-npm test
-```
+- [Final handover and acceptance gates](docs/FINAL_HANDOVER.md)
+- [Project specification](docs/PROJECT_SPEC.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Progress](docs/PROGRESS.md)
+- [Research evaluation](docs/EVALUATION.md)
+- [Model registry](docs/MODEL_REGISTRY.md)
+- [Security](docs/SECURITY_HARDENING.md)
+- [Field-data collection](ml/datasets/collection_templates.md)
+
+The React/Vite PWA, FastAPI, PostgreSQL/Supabase, LangGraph and OR-Tools runtime is authoritative. The original Express/SQLite preview is retained separately. No paid services are required for the core demo. No real payments, independent model accuracy or production-readiness claims.
+
+**Current development migration gate:** new code targets `0015_delivery_batches`, pending CI; hosted remains `0014_order_budget`. Do not run the new release against hosted until the migration is reviewed and applied. Existing Docker data requires an explicit backed-up upgrade; fresh disposable CI is separate.
+
+**Current schema:** hosted and validated application both at 0016_refund_reconciliation; see current FINAL_HANDOVER.md. Do not upgrade a nonempty database automatically.
+
+Current verified baseline: f41d691, [370 backend tests and five frontend tests](https://github.com/krupashetty004/final_year_project/actions/runs/46159731013), [Docker](https://github.com/krupashetty004/final_year_project/actions/runs/46159731166). See FINAL_HANDOVER.md for the authoritative current operator steps.

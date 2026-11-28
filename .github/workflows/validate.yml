@@ -1,0 +1,135 @@
+name: Validate Retail Connect
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+permissions:
+  contents: read
+concurrency:
+  group: retail-validate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ci-only@127.0.0.1:5432/retail_connect_test
+      JWT_SECRET: ci-only-not-a-real-secret-at-least-32-bytes
+      RUN_LOCAL_DB_INTEGRATION: '1'
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: retail_connect_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d retail_connect_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt -r ../../ml/forecasting/requirements.txt
+      - run: python -m compileall -q app alembic tests
+      - name: Prepare isolated database roles
+        run: |
+          python - <<'PY'
+          import os
+          from sqlalchemy import create_engine,text
+          engine=create_engine(os.environ['DATABASE_URL'])
+          with engine.begin() as c:
+              for role in ('anon','authenticated','service_role'):
+                  c.execute(text('CREATE ROLE '+role+' NOLOGIN'))
+          PY
+      - name: Test exact hosted-version upgrade in isolation
+        run: |
+          python -m alembic upgrade 0003_commerce_core
+          python -m alembic upgrade 0003_commerce_core:head --sql > /tmp/retail-upgrade.sql
+          if grep -E '%%[Is]' /tmp/retail-upgrade.sql; then echo 'Invalid offline SQL format escaping'; exit 1; fi
+          echo 'RETAIL_ALEMBIC_SQL_BEGIN'
+          cat /tmp/retail-upgrade.sql
+          echo 'RETAIL_ALEMBIC_SQL_END'
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import psycopg
+          from sqlalchemy.engine import make_url
+          url=make_url(os.environ['DATABASE_URL']).set(drivername='postgresql')
+          with psycopg.connect(url.render_as_string(hide_password=False),autocommit=True) as c:
+              c.execute(Path('/tmp/retail-upgrade.sql').read_text(),prepare=False)
+          PY
+      - name: Create isolated seed verification database
+        run: |
+          python - <<'PY'
+          import os
+          from sqlalchemy import create_engine,text
+          e=create_engine(os.environ['DATABASE_URL'],isolation_level='AUTOCOMMIT')
+          with e.connect() as c:c.execute(text('CREATE DATABASE retail_connect_seed_test TEMPLATE retail_connect_test'))
+          e.dispose()
+          PY
+      - run: python -m alembic current
+      - run: python -m pytest -q tests --junitxml=pytest-results.xml
+      - name: Execute controlled orchestration and fusion comparisons
+        run: python -m app.verify_research_comparisons --output /tmp/retail-research-comparisons.json
+      - name: Evaluate chronological recommendations and simulated pricing policies
+        run: python -m app.verify_policy_research --output /tmp/retail-policy-research.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Install browser test dependencies
+        working-directory: .
+        run: |
+          bun install --frozen-lockfile
+          python -m pip install playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Verify tracked synthetic snapshot, proactive worker and browser portals
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:ci-only@127.0.0.1:5432/retail_connect_seed_test
+        run: python -m app.verify_demo_seed --browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canonical-upgrade-sql
+          path: /tmp/retail-upgrade.sql
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: policy-research-comparisons
+          path: /tmp/retail-policy-research.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: controlled-research-comparisons
+          path: /tmp/retail-research-comparisons.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: services/api/pytest-results.xml
+          if-no-files-found: ignore

@@ -1,0 +1,169 @@
+{
+  "scope": "Synthetic eSpeak NG integration fixture; not human-speaker accuracy evidence",
+  "model": "Systran/faster-whisper-small",
+  "revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "weights_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+  "observations": [
+    {
+      "group": "en",
+      "transcript": "2 Kilograms rice",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "en",
+        "items": [
+          {
+            "product": "rice",
+            "quantity": "2",
+            "unit": "kg"
+          }
+        ],
+        "budget_paise": null,
+        "clarification": [],
+        "action": "shopping"
+      },
+      "latency_s": 1.2343
+    },
+    {
+      "group": "hi",
+      "transcript": "वोकिलो चामल",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "hi",
+        "items": [],
+        "budget_paise": null,
+        "clarification": [
+          "Some words, products or preferences were not understood. Review the request or use the catalogue.",
+          "Specify each product with a quantity and unit."
+        ],
+        "action": "clarification"
+      },
+      "latency_s": 1.2051
+    },
+    {
+      "group": "kn",
+      "transcript": "ಸಾರಿಲಿಲಿಲಿಲಿಲಿಲಿ",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "kn",
+        "items": [],
+        "budget_paise": null,
+        "clarification": [
+          "Some words, products or preferences were not understood. Review the request or use the catalogue.",
+          "Specify each product with a quantity and unit."
+        ],
+        "action": "clarification"
+      },
+      "latency_s": 1.7511
+    },
+    {
+      "group": "te",
+      "transcript": "ಸಾರಿಲಿಲಿಲಿಲಿಲಿ",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "te",
+        "items": [],
+        "budget_paise": null,
+        "clarification": [
+          "Some words, products or preferences were not understood. Review the request or use the catalogue.",
+          "Specify each product with a quantity and unit."
+        ],
+        "action": "clarification"
+      },
+      "latency_s": 1.5045
+    },
+    {
+      "group": "mixed",
+      "transcript": "iradu keiji rice mat 1 liter oil biku",
+      "requires_review": true,
+      "structured_intent": {
+        "language": "en",
+        "items": [
+          {
+            "product": "oil",
+            "quantity": "1",
+            "unit": "l"
+          }
+        ],
+        "budget_paise": null,
+        "clarification": [
+          "Some words, products or preferences were not understood. Review the request or use the catalogue."
+        ],
+        "action": "clarification"
+      },
+      "latency_s": 1.2222
+    }
+  ],
+  "metrics_auto_language": {
+    "all": {
+      "samples": 5,
+      "wer": 0.95,
+      "cer": 0.73,
+      "intent_exact_match": 0.2,
+      "entity_f1": 0.2857142857142857,
+      "language_accuracy": 0.4,
+      "failures": 0,
+      "mean_latency_s": 2.117150864200005
+    },
+    "en": {
+      "samples": 2,
+      "wer": 0.6363636363636364,
+      "cer": 0.2857142857142857,
+      "intent_exact_match": 0.5,
+      "entity_f1": 0.5,
+      "language_accuracy": 1,
+      "failures": 0,
+      "mean_latency_s": 2.147042721999995
+    },
+    "single_language": {
+      "samples": 4,
+      "wer": 1.0833333333333333,
+      "cer": 0.967741935483871,
+      "intent_exact_match": 0.25,
+      "entity_f1": 0.4,
+      "language_accuracy": 0.25,
+      "failures": 0,
+      "mean_latency_s": 2.0870809692500103
+    },
+    "hi": {
+      "samples": 1,
+      "wer": 1,
+      "cer": 1.25,
+      "intent_exact_match": 0,
+      "entity_f1": 0,
+      "language_accuracy": 0,
+      "failures": 0,
+      "mean_latency_s": 2.0662553170000137
+    },
+    "kn": {
+      "samples": 1,
+      "wer": 2,
+      "cer": 1.6666666666666667,
+      "intent_exact_match": 0,
+      "entity_f1": 0,
+      "language_accuracy": 0,
+      "failures": 0,
+      "mean_latency_s": 2.0917224890000057
+    },
+    "te": {
+      "samples": 1,
+      "wer": 1,
+      "cer": 1,
+      "intent_exact_match": 0,
+      "entity_f1": 0,
+      "language_accuracy": 0,
+      "failures": 0,
+      "mean_latency_s": 2.1336910710000154
+    },
+    "code_mixed": {
+      "samples": 1,
+      "wer": 0.75,
+      "cer": 0.34210526315789475,
+      "intent_exact_match": 0,
+      "entity_f1": 0,
+      "language_accuracy": 1,
+      "failures": 0,
+      "mean_latency_s": 2.2374304439999833
+    }
+  },
+  "source_run": 46142682084
+}

@@ -18,6 +18,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
+from pgvector.sqlalchemy import Vector
 
 from app.database.session import Base
 
@@ -100,6 +101,7 @@ class ProductImage(Base):
     image_url: Mapped[str] = mapped_column(Text, nullable=False)
     storage_path: Mapped[str] = mapped_column(Text, nullable=False)
     is_reference: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    embedding: Mapped[Optional[list[float]]] = mapped_column(Vector(512), nullable=True)
     embedding_model: Mapped[str] = mapped_column(String(64), nullable=False, default="dinov2-small")
     ocr_extracted_text: Mapped[Optional[str]] = mapped_column(Text)
     created_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)

@@ -1,0 +1,81 @@
+name: Validate local container deployment
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - 'docker-compose.yml'
+      - '.dockerignore'
+      - '**/Dockerfile'
+      - 'apps/web/nginx.conf'
+      - '.github/workflows/docker-smoke.yml'
+      - 'services/api/app/docker_migrate.py'
+      - 'services/api/app/demo_seed.py'
+      - 'services/api/alembic/**'
+      - 'services/api/app/deploy.py'
+      - 'services/api/app/verify_docker.py'
+      - 'services/api/app/main.py'
+      - 'services/api/app/release_check.py'
+      - 'services/api/app/modules/commerce/**'
+      - 'services/api/app/modules/delivery/**'
+      - 'src/routes/LivePortal.tsx'
+      - 'src/App.tsx'
+      - 'scripts/windows/**'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: retail-container-ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create ephemeral local secrets
+        run: |
+          for key in RETAIL_DOCKER_DB_PASSWORD RETAIL_DOCKER_APP_PASSWORD RETAIL_DOCKER_JWT_SECRET; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+      - name: Build local-only images and start fresh PostgreSQL, API and web
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:3000/ready
+          curl -fsS http://127.0.0.1:3000/ | grep -q 'AI Powered Retail Connect'
+          curl -fsS http://127.0.0.1:3000/live | grep -q 'AI Powered Retail Connect'
+      - name: Verify credential-free runtime acceptance through host loopback
+        run: python services/api/app/release_check.py --mode docker
+      - name: Verify actual seed and HTTP proxy
+        run: docker compose run --rm --no-deps -e RETAIL_DISPOSABLE_COMPOSE_CI=1 -v "$PWD/database/retail_connect.sqlite:/fixture/retail_connect.sqlite:ro" api python -m app.verify_docker
+      - name: Verify idempotent migration and private ports
+        run: |
+          docker compose run --rm --no-deps migrate
+          # EXPOSE is not publication. Inspect actual container host bindings;
+          # compose port can report a nonempty placeholder for an exposed port.
+          for service in postgres api; do
+            cid="$(docker compose ps -q "$service")"
+            test -n "$cid"
+            docker inspect "$cid" | python -c 'import json,sys; c=json.load(sys.stdin)[0]; assert not any(c["HostConfig"].get("PortBindings",{}).values()), "Unexpected configured host binding"; assert not any((c["NetworkSettings"].get("Ports") or {}).values()), "Unexpected active host binding"; assert c["HostConfig"]["NetworkMode"]!="host", "Host network forbidden"'
+          done
+          cid="$(docker compose ps -q web)"
+          test -n "$cid"
+          docker inspect "$cid" | python -c 'import json,sys; c=json.load(sys.stdin)[0]; p=c["NetworkSettings"]["Ports"]; active={k:v for k,v in p.items() if v}; assert active=={"8080/tcp":[{"HostIp":"127.0.0.1","HostPort":"3000"}]}, "Unexpected web host binding"'
+          echo 'Verified actual private database/API ports and loopback-only web publication.'
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --no-color --tail 100 migrate api web
+      - if: always()
+        run: docker compose down -v --remove-orphans
+  windows-script:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Windows PowerShell script syntax
+        shell: pwsh
+        run: |
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'scripts/windows/retail.ps1').Path,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List; throw 'Invalid PowerShell syntax' }
+          Write-Host 'Windows PowerShell parser passed (not full local startup).'
