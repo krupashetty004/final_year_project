@@ -11,3 +11,5 @@
 - Live frontend is default / and /live with separate sessionStorage token and /live-api proxy to FastAPI. Express preview remains /preview with legacy API; do not expose it publicly. User role is server-derived from /auth/me. Public signup is customer-only. All data writes require backend authorization.
 
 - Demo seed is a one-time empty-target import, never a reset. Simulated snapshot reservations have no backing order and are cleared; placeholder references are excluded; only four privately provisioned demo accounts are active. Date rebase is optional and synthetic. Stock receipt and offline sale share checkout inventory locks and retain an append-only operation record.
+
+- Stage 5 uses optional multilingual Faster-Whisper CPU int8 with local model directory and Silero VAD. Audio is transient, authenticated and bounded; no automatic downloading or cloud speech. Transcripts and stock drafts require explicit human review. TTS uses installed local browser/OS voices only.

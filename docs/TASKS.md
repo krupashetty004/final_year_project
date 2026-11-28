@@ -53,3 +53,6 @@
 
 - [ ] T3d Validate 0005, stock receipt and offline sales with concurrent checkout and duplicate operation tests.
 - [ ] T4e Execute synthetic snapshot dry run and empty-target import; verify counts, demo logins and stock invariants. Data acquisition and real samples still pending.
+
+- [ ] T7b Install optional speech model and dependencies on D:, run real multilingual/code-mixed consented speech tests, report actual WER/CER and entity/quantity/unit metrics. Local ASR and voice UI code added; no inference executed.
+- [ ] T7c Broaden language grammar, localize all portal UI, evaluate code-mixed speech, merchant drafts and TTS availability.

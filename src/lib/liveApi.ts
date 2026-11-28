@@ -32,3 +32,17 @@ export type Proposal = {status:string;trace:string[];message?:string;intent?:{cl
 export type Order = {order_id:string;status:string;delivery_status?:string;payment_status?:string;payable_paise?:number;merchandise_total_paise?:number;store_id?:string;product_id?:string;quantity?:string;unit_type?:string;total_paise?:number;address?:string;route?:{basis:string;stops:{id:string;arrival_min:number}[]}};
 export type Notification = {id:string;order_id:string;event:string;created_at:string;read_at:string|null};
 export const money=(paise:number|undefined|null)=>paise==null?'—':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(paise/100);
+
+export type Transcript={text:string;language:string;language_probability:number|null;language_selection:string;requires_review:boolean;duration_seconds:number};
+export async function liveUpload<T>(path:string,blob:Blob):Promise<T>{
+  const headers=new Headers({'Content-Type':blob.type||'application/octet-stream',Accept:'application/json'});
+  const token=liveToken();if(token)headers.set('Authorization','Bearer '+token);
+  const response=await fetch(base+path,{method:'POST',headers,body:blob,cache:'no-store'});
+  const data=await response.json().catch(()=>null);
+  if(!response.ok){
+    if(response.status===401&&token){setLiveToken(null);window.dispatchEvent(new Event('rc-live-session-expired'));}
+    throw new LiveError(response.status,typeof data?.detail==='string'?data.detail:'Audio request failed ('+response.status+')');
+  }
+  if(data===null)throw new Error('Invalid speech response');
+  return data as T;
+}

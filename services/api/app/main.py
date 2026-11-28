@@ -13,6 +13,7 @@ from app.modules.forecasting.router import router as forecasting_router
 from app.modules.inventory.router import router as inventory_router
 from app.modules.pricing.router import router as pricing_router
 from app.schemas.common import HealthResponse
+from app.modules.language.router import router as language_router
 from app.modules.inventory.stock_router import router as stock_router
 from app.modules.portal.router import router as portal_router
 from app.modules.shopping.router import router as shopping_router
@@ -44,6 +45,7 @@ app.include_router(shopping_router, prefix="/api/v1")
 app.include_router(merchant_router, prefix="/api/v1")
 app.include_router(portal_router, prefix="/api/v1")
 app.include_router(stock_router, prefix="/api/v1")
+app.include_router(language_router, prefix="/api/v1")
 
 
 @app.get("/health", response_model=HealthResponse, tags=["system"])

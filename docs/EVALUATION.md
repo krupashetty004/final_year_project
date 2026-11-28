@@ -27,3 +27,5 @@ Live agents: added request validation, clarification, mocked server-offer and ro
 Live role portal code added; no executed browser, build or end-to-end test results. A seeded database and migration 0004 are necessary for exercising fulfillment.
 
 Synthetic import and stock operation contract tests added, not executed. No imported counts, observed sales, model metrics or concurrency outcomes claimed by this session.
+
+Stage 5: real-audio JSONL evaluation harness and mock/grammar tests added. No speech recordings, model inference or evaluation results available in this connector session. WER/CER are calculated on normalized text; code-mixed subgroup is manifest-labeled; exact tuple F1 is not a substitute for separate quantity/unit metrics.

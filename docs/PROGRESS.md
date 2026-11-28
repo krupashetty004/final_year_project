@@ -1,0 +1,23 @@
+# Enhanced project progress tracker
+
+Weighted engineering estimate, not test coverage or production readiness. Preserve these weights and update evidence after each stage. Mandatory features count as complete only after adequate validation. Baseline before stage 5: 58.8%. After stage 5 implementation: 61.2% (61% rounded). No credit assigned for unexecuted tests.
+
+| Workstream | Weight | Progress |
+|---|---:|---:|
+| Project foundation and architecture | 5% | 100% |
+| Database, authentication and authorization | 8% | 85% |
+| Transactional commerce and checkout | 8% | 80% |
+| Data engineering and dataset preparation | 7% | 65% |
+| Demand forecasting and replenishment | 7% | 80% |
+| Smart pricing and merchant approvals | 7% | 80% |
+| Customer shopping and basket optimization | 7% | 75% |
+| Delivery allocation and fulfillment | 7% | 65% |
+| Four frontend portals | 8% | 65% |
+| Rural language and speech recognition | 6% | 65% |
+| Multimodal inventory and active learning | 7% | 30% |
+| Multi-agent orchestration and self-correction | 7% | 45% |
+| Advanced enhanced features | 6% | 10% |
+| Security and reliability hardening | 4% | 40% |
+| System testing, evaluation and deployment | 6% | 15% |
+
+Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
