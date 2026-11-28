@@ -144,3 +144,7 @@
 
 - [x] Verify prior application, speech/OCR and Windows parser (46144672905, 46144673066, 46144673040).
 - [ ] Verify corrected Compose build/runtime role, numerical grammar, regional alias and dispatch comparisons. Hosted and actual Windows runtime remain unchanged.
+
+- [x] Fourteen new ambiguous numerical intent regressions and Windows parser verified.
+- [ ] Corrected local Compose and runtime role validation (46145168351).
+- [ ] Regional alias and dispatch comparison report, latest complete core workflow (46145168366).

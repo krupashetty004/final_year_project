@@ -13,12 +13,12 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Customer shopping and basket optimization | 7% | 97% |
 | Delivery allocation and fulfillment | 7% | 92% |
 | Four frontend portals | 8% | 97% |
-| Rural language and speech recognition | 6% | 74% |
+| Rural language and speech recognition | 6% | 77% |
 | Multimodal inventory and active learning | 7% | 84% |
 | Multi-agent orchestration and self-correction | 7% | 95% |
 | Advanced enhanced features | 6% | 86% |
 | Security and reliability hardening | 4% | 85% |
-| System testing, evaluation and deployment | 6% | 94% |
+| System testing, evaluation and deployment | 6% | 95% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -85,3 +85,5 @@ Stage 17 part 14: full CI 46143489546 passed 119 backend tests (9.07s, two warni
 Stage 17 part 15: full core CI 46144372913 passed 119 backend tests (7.56s, two warnings), five frontend tests, all four browser roles, offline cache and receipt, seeded worker/advisor. Actual policy research: 35,313 training and 8,847 held-out synthetic sales, 1,250 customer-day groups, 120 candidate products; popularity/personalization identical precision@10 .13112, recall .2034432, NDCG .161437. Paired pricing simulation: 80 SKUs, 7,200 training observations, 400 held-out episodes, fixed/rule/learned expired units 6964/2557/1913 and contribution after purchase cost 45338500/44304200/66860200 paise; zero price constraint violations. Simulation only; no live promotion or real profit claim. Stored actual JSON report. Replaced broken local Compose with dedicated PG17 volume, guarded one-shot migration, revision-aware readiness, live-only frozen Bun build and same-origin Nginx proxy, secret-excluding allowlist, private database/API ports, optional worker/OCR profiles and explicit private seed. Added actual container HTTP smoke and Windows parser workflow; execution pending. Hosted unchanged. Weighted estimate 91.90% only credits executed policy research.
 
 Stage 17 part 16: core run 46144672905 passed 119 backend tests (7.46s, two warnings), five frontend tests and four Chromium roles; speech/OCR run 46144673066 passed. Docker run 46144673040 passed Windows PowerShell parser but failed Bun 1.3.5 lockfile version 2; regular CI uses Bun 1.4.5. Commit e7a71b0 corrected pin, added masked disposable secrets, dedicated local non-superuser runtime role with app DML/BYPASSRLS and explicit denial tests for DDL/temp/revision/truncate, and 14 numeric intent regressions rejecting ambiguous fractions, leading-dot decimals and unsupported symbols or budgets. Added actual regional alias ablation and nearest-partner vs optimized dispatch controlled comparisons. New test evidence pending, no hosted writes. User requests +1 percentage point per Continue; aim for broader verified milestones without artificially increasing tracker. Previous verified weighted estimate 91.90%; revise only after results.
+
+Stage 17 part 16 verified checkpoint: run 46145002079 completed 133 backend tests (6.97s, two warnings) and frontend tests before newer commit superseded browser step; 14 new numeric parser tests passed. Prior full core 46144672905 and speech/OCR 46145001993 passed; Windows PowerShell parser passed. Corrected Bun 1.4.5 lockfile build passed; fresh migration exposed missing local anon role in 46145002022. Fixed with inert NOLOGIN compatibility roles in 5e744a0. Corrected Compose run 46145168351 status: in_progress/null; latest core 46145168366: in_progress/null. Additional regional/dispatch report pending. Docker non-superuser runtime role not yet verified. Hosted unchanged. Weighted estimate 92.14% (+0.24 points), only executed improvements credited; 1-point target not automatic.
