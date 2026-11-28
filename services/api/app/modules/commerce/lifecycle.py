@@ -15,6 +15,7 @@ from app.modules.delivery.dispatch import rank_routes
 from app.core.config import get_settings
 from app.modules.shopping.snapshot import distance_km
 from .service import CommerceError
+from .return_policy import return_mode
 
 def one(db, sql, **params):
     return db.execute(text(sql), params).mappings().one_or_none()
@@ -245,29 +246,33 @@ def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None)
     return {'order_id':str(order_id),'status':next_state,'replayed':False}
 
 def cancel_returned_order(db, user, order_id, payload):
-    """Only verified complete physical return before cash collection.
+    """Only verified complete physical return before customer receipt.
     Release reservations without increasing on-hand inventory or recording sales.
-    Damaged, missing, expired or paid parcels require manual reconciliation.
+    Cash-reported orders require exact physical cash-return attestation.
+    Damaged, missing, expired or completed sales require manual reconciliation.
     """
     if user.role!='admin':
         raise CommerceError(403,'Administrator role required')
     order=order_lock(db,order_id)
     delivery=delivery_lock(db,order_id)
     import hashlib
-    fingerprint=hashlib.sha256(json.dumps([str(payload.incident_id),sorted(map(str,payload.returned_store_ids)),payload.reason]).encode()).hexdigest()
-    event_reason='Verified return; no cash; '+fingerprint+': '+payload.reason
+    evidence=[str(payload.incident_id),sorted(map(str,payload.returned_store_ids)),payload.reason]
+    # Preserve compatibility with earlier unpaid cancellation replay hashes.
+    if not payload.no_cash_collected:evidence.append(payload.refunded_cash_paise)
+    fingerprint=hashlib.sha256(json.dumps(evidence).encode()).hexdigest()
+    stage='returned_cancelled' if payload.no_cash_collected else 'cash_return_cancelled'
+    cash_note='no cash' if payload.no_cash_collected else 'cash return attested '+str(payload.refunded_cash_paise)+' paise'
+    event_reason='Verified return; '+cash_note+'; '+fingerprint+': '+payload.reason
     prior=one(db,'SELECT * FROM public.delivery_incidents WHERE id=:id',id=payload.resolution_id)
     if prior:
         if (prior['order_id']==order_id and prior['actor_id']==user.id and
-            prior['stage']=='returned_cancelled' and prior['reason']==event_reason and order['status']=='cancelled'):
+            prior['stage']==stage and prior['reason']==event_reason and order['status']=='cancelled'):
             return {'status':'cancelled','replayed':True}
         raise CommerceError(409,'Resolution identifier already used')
-    if order['status'] not in ('picking_up','picked_up') or delivery['status']!=order['status']:
-        raise CommerceError(409,'Return cancellation only after pickup and before COD report')
     payment=one(db,'SELECT * FROM public.commerce_payments WHERE order_id=:id FOR UPDATE',id=order_id)
-    if not payment or payment['status']!='pending' or payment['collected_at'] is not None:
-        raise CommerceError(409,'Cash reconciliation required')
-    incident=one(db,"SELECT id FROM public.delivery_incidents WHERE id=:id AND order_id=:order AND stage IN ('picking_up','picked_up')",id=payload.incident_id,order=order_id)
+    try: return_mode(order['status'],delivery['status'],payment,payload.no_cash_collected,payload.refunded_cash_paise)
+    except ValueError as exc: raise CommerceError(409,str(exc)) from exc
+    incident=one(db,"SELECT id FROM public.delivery_incidents WHERE id=:id AND order_id=:order AND stage IN ('picking_up','picked_up','arrived')",id=payload.incident_id,order=order_id)
     if not incident:
         raise CommerceError(409,'A post-pickup incident report is required')
     pickups=rows(db,'SELECT store_id,collected_at FROM public.commerce_pickups WHERE order_id=:id ORDER BY store_id FOR UPDATE',id=order_id)
@@ -293,18 +298,18 @@ def cancel_returned_order(db, user, order_id, payload):
         run(db,"UPDATE public.store_inventory SET reserved_qty=reserved_qty-:qty,version=version+1,updated_at_utc=now() WHERE id=:id",qty=item['quantity'],id=item['inventory_id'])
         run(db,"UPDATE public.commerce_batch_reservations SET status='released' WHERE order_item_id=:id AND status='reserved'",id=item['id'])
     found=run(db,"""INSERT INTO public.delivery_incidents(id,order_id,actor_id,stage,reason)
-      VALUES(:id,:order,:actor,'returned_cancelled',:reason) ON CONFLICT(id) DO NOTHING RETURNING id""",
-      id=payload.resolution_id,order=order_id,actor=user.id,reason=event_reason).scalar_one_or_none()
+      VALUES(:id,:order,:actor,:stage,:reason) ON CONFLICT(id) DO NOTHING RETURNING id""",
+      id=payload.resolution_id,order=order_id,actor=user.id,stage=stage,reason=event_reason).scalar_one_or_none()
     if not found:raise CommerceError(409,'Resolution identifier already used')
     run(db,"UPDATE public.commerce_order_items SET status='cancelled' WHERE order_id=:id",id=order_id)
     run(db,"UPDATE public.commerce_orders SET status='cancelled' WHERE id=:id",id=order_id)
     run(db,"UPDATE public.commerce_deliveries SET status='cancelled',updated_at=now() WHERE order_id=:id",id=order_id)
     run(db,"UPDATE public.commerce_payments SET status='cancelled' WHERE order_id=:id",id=order_id)
-    run(db,"UPDATE public.delivery_assignment_history SET status='cancelled',ended_at=now(),release_reason=:reason WHERE order_id=:id AND status='accepted'",id=order_id,reason=event_reason)
+    run(db,"UPDATE public.delivery_assignment_history SET status='cancelled',ended_at=now(),release_reason=:reason WHERE order_id=:id AND status IN ('accepted','arrived')",id=order_id,reason=event_reason)
     run(db,"UPDATE public.commerce_riders SET available=false WHERE user_id=:id",id=delivery['rider_id'])
-    notify(db,order['customer_id'],order_id,'returned_cancelled')
-    notify(db,delivery['rider_id'],order_id,'returned_cancelled')
-    for s in stores_for_order(db,order_id):notify(db,s['owner_id'],order_id,'returned_cancelled')
+    notify(db,order['customer_id'],order_id,stage)
+    notify(db,delivery['rider_id'],order_id,stage)
+    for s in stores_for_order(db,order_id):notify(db,s['owner_id'],order_id,stage)
     return {'status':'cancelled','replayed':False}
 
 

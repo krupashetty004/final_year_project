@@ -243,6 +243,34 @@ def test_authenticated_order_journey(monkeypatch):
         assert sql('SELECT selling_price_paise,version FROM public.store_inventory WHERE id=:id',id=inv).one()==(8400,fresh['inventory_version']+1)
         assert sql('SELECT count(*) FROM public.price_history WHERE pricing_recommendation_id=:id',id=fresh['recommendation_id']).scalar_one()==1
         assert stock()==(Decimal(2),Decimal(0))
+        # Cash was reported, but receipt was never confirmed. The admin can
+        # attest full cash return and complete sellable physical return only.
+        p4=call('customer','POST','/shopping/proposal',{**loc,'items':[{'product_id':str(product),'quantity_milli':1000,'unit_type':'kg'}],'budget_paise':15000})
+        order4=call('customer','POST','/shopping/sessions/'+p4['session_id']+'/approve',{'revision':1})['order_id']
+        ret4='/commerce/orders/'+order4
+        q4=call('customer','POST',ret4+'/delivery-quote',loc)
+        call('customer','POST',ret4+'/confirm-delivery-quote',{**loc,'address':'Fixture return destination','expected_fee_paise':q4['delivery_fee_paise']})
+        call('owner','POST',ret4+'/stores/'+str(store)+'/prepare')
+        call('delivery_partner','PUT','/commerce/rider/profile',{**loc,'capacity_kg':'10','available':True})
+        call('admin','POST',ret4+'/assign-rider',{'verified_load_kg':'1'})
+        call('delivery_partner','POST',ret4+'/rider/accept')
+        call('delivery_partner','POST',ret4+'/rider/pickups/'+str(store))
+        call('delivery_partner','POST',ret4+'/rider/arrive',{'collected_paise':q4['payable_paise']})
+        incident4=str(uuid4())
+        call('delivery_partner','POST',ret4+'/incident',{'incident_id':incident4,'reason':'Fixture customer declined receipt'})
+        paid={**body,'incident_id':incident4,'resolution_id':str(uuid4()),'no_cash_collected':False,'refunded_cash_paise':q4['payable_paise']}
+        call('owner','POST',ret4+'/cancel-returned',paid,403)
+        call('admin','POST',ret4+'/cancel-returned',{**paid,'refunded_cash_paise':q4['payable_paise']-1},409)
+        call('admin','POST',ret4+'/cancel-returned',{**paid,'all_goods_sellable':False},422)
+        assert stock()==(Decimal(2),Decimal(1))
+        sale_count=sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()
+        assert not call('admin','POST',ret4+'/cancel-returned',paid)['replayed']
+        assert call('admin','POST',ret4+'/cancel-returned',paid)['replayed']
+        call('customer','POST',ret4+'/confirm-receipt',status=409)
+        assert stock()==(Decimal(2),Decimal(0))
+        assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
+        assert sql("SELECT status FROM public.commerce_payments WHERE order_id=:id",id=order4).scalar_one()=='cancelled'
+        assert sql("SELECT stage FROM public.delivery_incidents WHERE id=:id",id=paid['resolution_id']).scalar_one()=='cash_return_cancelled'
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:

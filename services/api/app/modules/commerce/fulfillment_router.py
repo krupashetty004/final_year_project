@@ -143,11 +143,12 @@ class ReturnedCancellation(BaseModel):
     reason:str=Field(min_length=5,max_length=350)
     all_goods_sellable:StrictBool
     no_cash_collected:StrictBool
+    refunded_cash_paise:int|None=Field(default=None,gt=0,le=9223372036854775807,strict=True)
     @model_validator(mode='after')
     def attest(self):
         self.reason=self.reason.strip()
-        if len(self.reason)<5 or not self.all_goods_sellable or not self.no_cash_collected:
-            raise ValueError('Explicit sellable physical return and no cash attestations required')
+        if len(self.reason)<5 or not self.all_goods_sellable or self.no_cash_collected==(self.refunded_cash_paise is not None):
+            raise ValueError('Verify sellable physical return and either no cash or exact cash already returned')
         return self
 
 @router.post('/orders/{order_id}/cancel-returned')

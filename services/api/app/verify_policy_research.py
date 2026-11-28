@@ -111,7 +111,7 @@ def pricing(seed=20261128):
                     floor=max((current*9+9)//10,(s['cost']*11000+9999)//10000)
                     ceiling=min(s['mrp'],current*11//10)
                     candidates=list(range((floor+99)//100*100,ceiling//100*100+1,100))
-                    assert candidates
+                    if policy=='learned':assert candidates
                     chosen=current
                     if stock and policy=='rule':
                         proposal=propose(PricingInput(cost_paise=s['cost'],current_paise=current,mrp_paise=s['mrp'],min_margin_bps=1000,
@@ -125,7 +125,8 @@ def pricing(seed=20261128):
                             expected=min(stock,days*exp(intercept[s['sku']]+beta*log(p/s['ref'])))
                             return p*expected
                         chosen=max(candidates,key=lambda p:(value(p),-abs(p-current),-p))
-                    violation=not(floor<=chosen<=ceiling and chosen%100==0)
+                    violation=not(floor<=chosen<=ceiling and (policy=='rule' or chosen%100==0))
+                    out['exact_paise_decisions']+=int(chosen%100!=0)
                     out['constraint_violations']+=int(violation)
                     assert not violation
                     out['price_changes']+=int(chosen!=current)
@@ -148,7 +149,7 @@ def pricing(seed=20261128):
         'seed':seed,'training_observations':len(train),'training_days_per_sku':90,'skus':len(series),'heldout_episodes':episodes,
         'pooled_log_price_coefficient':beta,'policies':{m:{**dict(v),'sell_through':v['sold_units']/v['opening_units'],
           'demand_fill_rate':v['sold_units']/v['demand_units'] if v['demand_units'] else None} for m,v in totals.items()},
-        'limitations':['Independent test episodes use identical opening stocks, lifetimes and random shocks across policies; demand differs by price','Simulated demand function and randomized uncensored training; not actual sales, no causality claim','One daily price decision, whole rupees, MRP, 10% cap and 10% markup enforced; all simulated proposals assumed approved','Single batch expires after final day, no replenishment, overhead, delivery or competitor response','No live model promotion or automatic price changes']}
+        'limitations':['Independent test episodes use identical opening stocks, lifetimes and random shocks across policies; demand differs by price','Simulated demand function and randomized uncensored training; not actual sales, no causality claim','One daily price decision, MRP, 10% cap and 10% markup enforced; fixed/learned whole rupees, rule allows exact paise to preserve direction. All simulated proposals assumed approved','Single batch expires after final day, no replenishment, overhead, delivery or competitor response','No live model promotion or automatic price changes']}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
