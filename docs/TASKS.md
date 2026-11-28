@@ -92,3 +92,6 @@
 
 - [x] Verify initial backend CI: 105 passed and migration head 0013 confirmed in disposable database (run 46139803896).
 - [ ] Verify new full authenticated order journey, stock/household integration tests and pickup-lock change in subsequent CI. Browser E2E and hosted upgrade remain pending.
+
+- [x] Stage 16 latest CI: full authenticated order journey, stock/household integration and pickup-lock change passed on disposable PostgreSQL (run 46140061958).
+- [ ] Stage 17 validate deployment instructions and local bootstrap, canonical hosted migration strategy, seed, actual browser and optional model setup/evaluation. Retain open scope gaps and avoid unverified completion claims.

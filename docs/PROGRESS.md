@@ -6,19 +6,19 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 |---|---:|---:|
 | Project foundation and architecture | 5% | 100% |
 | Database, authentication and authorization | 8% | 95% |
-| Transactional commerce and checkout | 8% | 85% |
+| Transactional commerce and checkout | 8% | 95% |
 | Data engineering and dataset preparation | 7% | 80% |
 | Demand forecasting and replenishment | 7% | 85% |
 | Smart pricing and merchant approvals | 7% | 85% |
 | Customer shopping and basket optimization | 7% | 90% |
-| Delivery allocation and fulfillment | 7% | 80% |
+| Delivery allocation and fulfillment | 7% | 85% |
 | Four frontend portals | 8% | 90% |
 | Rural language and speech recognition | 6% | 70% |
 | Multimodal inventory and active learning | 7% | 75% |
-| Multi-agent orchestration and self-correction | 7% | 85% |
-| Advanced enhanced features | 6% | 60% |
+| Multi-agent orchestration and self-correction | 7% | 90% |
+| Advanced enhanced features | 6% | 65% |
 | Security and reliability hardening | 4% | 80% |
-| System testing, evaluation and deployment | 6% | 65% |
+| System testing, evaluation and deployment | 6% | 75% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -47,3 +47,5 @@ Stage 16 initial integration pass: 78.50% retained pending executed validation. 
 Stage 16 checkpoint: 79.80% (+1.30 points from Stage 15). Frontend frozen install, TypeScript, production build and five tests passed in Actions run 46139803896; four exact Git-blob-verified forecasting tests passed locally (0.05s). Backend job was in_progress when recorded; only completed successful individual steps are verified. No credit for unexecuted backend tests, migrations or browser end-to-end testing. Stage 16 remains open before Stage 17.
 
 Stage 16 part 2 checkpoint: 82.10% (+2.30 points). Actions run 46139803896: backend 105 passed, 2 warnings, 6.27s; disposable migration chain through 0013 succeeded, grant checks and existing local DB integration tests passed. Added full authenticated API order journey and stock/household transaction tests plus pickup locking; new tests and locking await a separate CI run. No hosted DDL, real model, browser or deployment claims.
+
+Stage 16 part 3 checkpoint: 84.50% (+2.40 percentage points from 82.10%). Actions run 46140061958 on 8911c7c: frontend frozen dependency install, TypeScript, build, 5 tests passed; backend compilation, isolated PostgreSQL migration head 0013_security_sessions, 107 tests passed in 8.22 seconds, 2 warnings, no skips or failures reported. Both added integration tests executed under RUN_LOCAL_DB_INTEGRATION=1. Authenticated HTTP journey includes graph and optimizer, reservation replay, delivery quote, preparation, assignment with explicitly straight-line fallback, pickup, COD, receipt replay, stock and revenue conservation, authorization and logout. Stock receipt/offline-sale replay, stale version, saved-list isolation and consent tests passed. No actual OSRM, speech, vision, embedding, LLM or browser E2E execution. No hosted schema changes. Stage 16 core automated verification gate passed; remaining manual/device/model tests must be tracked rather than treated as complete. Next Stage 17: deployment, migration and demo readiness, with hosted upgrade only through reviewed canonical Alembic path.
