@@ -13,6 +13,7 @@ from app.modules.forecasting.router import router as forecasting_router
 from app.modules.inventory.router import router as inventory_router
 from app.modules.pricing.router import router as pricing_router
 from app.schemas.common import HealthResponse
+from app.modules.shopping.household_router import router as household_router
 from app.agents.proactive_router import router as intelligence_router
 from app.modules.inventory.vision_router import router as vision_router
 from app.modules.language.router import router as language_router
@@ -44,6 +45,7 @@ app.include_router(inventory_router, prefix="/api/v1")
 app.include_router(forecasting_router, prefix="/api/v1")
 app.include_router(pricing_router, prefix="/api/v1")
 app.include_router(shopping_router, prefix="/api/v1")
+app.include_router(household_router, prefix="/api/v1")
 app.include_router(merchant_router, prefix="/api/v1")
 app.include_router(portal_router, prefix="/api/v1")
 app.include_router(stock_router, prefix="/api/v1")

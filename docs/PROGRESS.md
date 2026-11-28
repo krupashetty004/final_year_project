@@ -10,13 +10,13 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Data engineering and dataset preparation | 7% | 65% |
 | Demand forecasting and replenishment | 7% | 85% |
 | Smart pricing and merchant approvals | 7% | 85% |
-| Customer shopping and basket optimization | 7% | 85% |
+| Customer shopping and basket optimization | 7% | 90% |
 | Delivery allocation and fulfillment | 7% | 80% |
-| Four frontend portals | 8% | 65% |
+| Four frontend portals | 8% | 70% |
 | Rural language and speech recognition | 6% | 65% |
 | Multimodal inventory and active learning | 7% | 75% |
 | Multi-agent orchestration and self-correction | 7% | 85% |
-| Advanced enhanced features | 6% | 35% |
+| Advanced enhanced features | 6% | 60% |
 | Security and reliability hardening | 4% | 40% |
 | System testing, evaluation and deployment | 6% | 15% |
 
@@ -33,3 +33,5 @@ Stage 9 implementation: 66.40% (66.4% rounded), up 1.05 percentage points from 6
 Stage 10 implementation: 68.90% (68.9% rounded), up 2.50 percentage points from 66.40%. Versioned approval, persisted traces, bounded replanning, savepoint checkout and optional local LLM draft added. Runtime tests, proactive events and unified operational tracing pending. Next Stage 11: proactive inventory, expiry and pricing intelligence.
 
 Stage 11 implementation: 71.50% (71.5% rounded), up 2.60 percentage points from 68.90%. Proactive scheduled checks, proposals, alerts, operational panels and global cleanup added. Worker execution, integration tests and measured outcomes pending. Next Stage 12: offline synchronization and predictive shopping.
+
+Stage 12 implementation: 73.75% (73.8% rounded), up 2.25 percentage points from 71.50%. Offline stock queue, repeat purchase suggestions, saved lists, recipe drafts and list OCR added. Browser/runtime validation, conflict reconciliation UI, offline cold start, actual predictive/OCR evaluation pending. Next Stage 13: remaining frontend features and UI improvements.

@@ -41,3 +41,5 @@ Stage 9: added mocked OSRM matrix tests, unreachable and fallback checks; not ex
 Stage 10 adds deterministic mocked refresh and draft schema tests, sanitized tool-call timing and aggregate counts. Tests not executed; no observed agent success, recovery rate, model accuracy or latency claimed.
 
 Stage 11 adds pure stock flag tests and operational worker counters. No test execution, real alert precision, sales uplift, waste reduction or measured scheduler latency claimed. Revenue and estimated gross profit are recorded sales arithmetic, not predicted impact; synthetic row counts exposed.
+
+Stage 12 added repeat interval and list contract tests; not executed. No measured offline synchronization success, repeat prediction accuracy or shopping-list OCR accuracy claimed. Use chronological holdout for repeat dates and independent real printed/handwritten samples for OCR.

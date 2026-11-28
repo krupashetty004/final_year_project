@@ -84,3 +84,32 @@ async def extract(request:Request):
 @router.post('/internal/reference')
 async def reference(request:Request):
     return await run_in_threadpool(features,await read_image(request),True)
+
+@router.post('/internal/list-ocr')
+async def list_ocr(request:Request,language:str='en'):
+    from typing import Any
+    import shutil
+    import subprocess
+    langs={'en':'eng','kn':'kan+eng','hi':'hin+eng','te':'tel+eng'}
+    if language not in langs:raise HTTPException(422,'Unsupported OCR language')
+    data=await read_image(request)
+    def recognize():
+        if not slot.acquire(blocking=False):raise HTTPException(429,'Vision worker busy')
+        try:
+            image=decode_image(data)
+            executable=os.getenv('VISION_TESSERACT') or shutil.which('tesseract')
+            if not executable or not Path(executable).is_file():raise HTTPException(503,'Local Tesseract unavailable')
+            gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY)
+            h,w=gray.shape;scale=min(1.,2400/max(h,w))
+            if scale<1:gray=cv2.resize(gray,(max(1,round(w*scale)),max(1,round(h*scale))))
+            ok,encoded=cv2.imencode('.png',gray)
+            if not ok:raise HTTPException(422,'Invalid list image')
+            r=subprocess.run([executable,'stdin','stdout','-l',langs[language],'--psm','6'],
+                input=encoded.tobytes(),capture_output=True,timeout=20,check=True)
+            result=r.stdout.decode('utf-8',errors='replace').strip()
+            if not result or len(result)>2000:raise HTTPException(422,'No usable list text or list too long')
+            return {'text':result}
+        except (OSError,subprocess.SubprocessError):raise HTTPException(503,'OCR model or language pack unavailable')
+        except ValueError:raise HTTPException(422,'Invalid image')
+        finally:slot.release()
+    return await run_in_threadpool(recognize)

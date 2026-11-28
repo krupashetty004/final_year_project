@@ -1,5 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
+import {OfflineQueue} from '../components/OfflineQueue';
+import {enqueue,sync,type StockBody} from '../lib/offlineStock';
+import {Household} from '../components/Household';
 import {ProactivePanel} from '../components/ProactivePanel';
 import {Discovery} from '../components/Discovery';
 import {ShelfVision} from '../components/ShelfVision';
@@ -123,6 +126,7 @@ function Customer(){
   return <div className="grid xl:grid-cols-[1.25fr_1fr] gap-5">
     <div className="space-y-5"><Section title="Intelligent grocery shopping">
       <Feedback {...w}/>
+      <Household cart={cart} language={language} disabled={!!reserved||w.busy} onCart={c=>{setCart(c);setMode('cart');invalidate()}} onText={(s,l)=>{setText(s);setLanguage(l);setBindings({});setMode('text');invalidate()}}/>
       <div className="flex gap-2"><Button variant={mode==='text'?'primary':'secondary'} disabled={!!reserved} onClick={()=>{setMode('text');invalidate()}}>AI shopping</Button><Button variant={mode==='cart'?'primary':'secondary'} disabled={!!reserved} onClick={()=>{setMode('cart');invalidate()}}>Catalogue cart</Button></div>
       <LocationFields lat={lat} lon={lon} setLat={v=>{setLat(v);invalidate()}} setLon={v=>{setLon(v);invalidate()}} disabled={!!quote||done||w.busy}/>
       <div className="grid sm:grid-cols-2 gap-3"><Field label="Budget in rupees (optional)"><input className={field} type="number" min="1" step=".01" value={budget} disabled={!!reserved||w.busy} onChange={e=>{setBudget(e.target.value);invalidate()}}/></Field>
@@ -156,21 +160,22 @@ function Customer(){
 type Store={id:string;name:string;city:string;is_verified:boolean};
 type Inventory={id:string;product_id:string;name:string;brand:string;unit_type:string;available_qty:string;reserved_qty:string;selling_price_paise:number;version:number};
 type Analysis={recommendation_id:string|null;inventory_version:number;rounded_price_paise:number|null;forecast:number[];inventory:{order_quantity:string;low_stock:boolean;expiry_alert:boolean};pricing:{explanation:string[]};limitations:string[]};
-function StockActions({item,onSaved,onAnalyze}:{item:Inventory;onSaved:()=>Promise<void>;onAnalyze:()=>void}){
+function StockActions({actor,item,onSaved,onAnalyze}:{actor:string;item:Inventory;onSaved:()=>Promise<void>;onAnalyze:()=>void}){
   const w=useWork(),[kind,setKind]=useState<'receive'|'offline-sale'>('receive'),[qty,setQty]=useState(''),[batch,setBatch]=useState(''),[cost,setCost]=useState(''),[expiry,setExpiry]=useState(''),[operationId,setOperationId]=useState(''),[history,setHistory]=useState<{id:string;operation:string;quantity_delta:string;created_at:string}[]>([]);
   const [voiceText,setVoiceText]=useState('');
   const draft=()=>void w.work(async()=>{const d=await live<{action:string;quantity:string|null}>('/language/stock-draft','POST',{text:voiceText,unit:item.unit_type});if(d.action==='check'){w.setNotice('On hand '+item.available_qty+' '+item.unit_type+'; reserved '+item.reserved_qty);return;}if(d.action==='reorder'){onAnalyze();return;}if(d.action==='receive'||d.action==='offline-sale'){setKind(d.action);setQty(d.quantity||'');setOperationId('');w.setNotice('Voice draft only. Review the selected SKU, quantity and batch details before confirming.')}});
   const submit=()=>void w.work(async()=>{
     if(!qty.trim()||Number(qty)<=0)throw new Error('Enter a positive quantity.');
-    const id=operationId||crypto.randomUUID();setOperationId(id);
-    const body={operation_id:id,expected_version:item.version,quantity:qty};
+    const id=operationId||crypto.randomUUID();
+    const body:StockBody={operation_id:id,expected_version:item.version,quantity:qty};
     if(kind==='receive'){
-      if(!batch.trim()||!cost.trim()||Number(cost)<0)throw new Error('Batch and cost are required.');
-      await live('/merchant/inventory/'+item.id+'/receive','POST',{...body,batch_code:batch,cost_price_paise:Math.round(Number(cost)*100),expiry_date:expiry||null});
-    }else{
-      await live('/merchant/inventory/'+item.id+'/offline-sale','POST',{...body,expected_unit_price_paise:item.selling_price_paise});
-    }
-    setOperationId('');setQty('');await onSaved();w.setNotice('Stock operation committed.');
+      if(!batch.trim()||!cost.trim()||!Number.isFinite(Number(cost))||Number(cost)<0)throw new Error('Batch and cost are required.');
+      Object.assign(body,{batch_code:batch,cost_price_paise:Math.round(Number(cost)*100),expiry_date:expiry||null});
+    }else body.expected_unit_price_paise=item.selling_price_paise;
+    await enqueue(actor,item.id,item.name,kind,body);
+    setOperationId('');setQty('');
+    w.setNotice('Draft saved locally; stock is unchanged until server confirmation.');
+    if(navigator.onLine){const n=await sync(actor);if(n){await onSaved();w.setNotice('Server confirmed queued operations. Review queue for unresolved items.')}}
   });
   return <div className="rounded-lg border p-3 space-y-2"><Feedback {...w}/><div className="flex flex-wrap gap-2"><Button size="sm" variant={kind==='receive'?'primary':'secondary'} disabled={w.busy} onClick={()=>{setKind('receive');setOperationId('')}}>Receive stock</Button><Button size="sm" variant={kind==='offline-sale'?'primary':'secondary'} disabled={w.busy} onClick={()=>{setKind('offline-sale');setOperationId('')}}>Record offline sale</Button></div>
     <details><summary className="text-sm font-medium">Voice stock command (selected product only)</summary><div className="space-y-2 mt-2"><VoiceInput disabled={w.busy} onTranscript={t=>setVoiceText(t.text)}/><Field label="Review command"><textarea className={field} value={voiceText} onChange={e=>setVoiceText(e.target.value)} placeholder={'add stock 2 '+item.unit_type}/></Field><Button size="sm" variant="secondary" disabled={w.busy||!voiceText.trim()} onClick={draft}>Interpret voice command</Button><p className={small}>This only fills a draft or reads current stock; no voice command changes inventory directly.</p></div></details><Field label={'Quantity ('+item.unit_type+')'}><input className={field} type="number" min=".001" step=".001" value={qty} disabled={w.busy} onChange={e=>{setQty(e.target.value);setOperationId('')}}/></Field>
@@ -180,7 +185,7 @@ function StockActions({item,onSaved,onAnalyze}:{item:Inventory;onSaved:()=>Promi
     {history.map(h=><p className={small} key={h.id}>{h.operation} · {h.quantity_delta} · {new Date(h.created_at).toLocaleString()}</p>)}
   </div>
 }
-function Merchant(){
+function Merchant({actor}:{actor:string}){
   const w=useWork();
   const [stores,setStores]=useState<Store[]>([]),[store,setStore]=useState(''),[items,setItems]=useState<Inventory[]>([]),[selected,setSelected]=useState<Inventory|null>(null),[analysis,setAnalysis]=useState<Analysis|null>(null),[stockSelected,setStockSelected]=useState('');
   const [runs,setRuns]=useState<{id:string;agent_type:string;status:string;model_name:string;latency_ms:number}[]>([]);
@@ -193,11 +198,11 @@ function Merchant(){
     setAnalysis(null);await list(store);w.setNotice('Pricing decision recorded.');
   });
   return <div className="grid xl:grid-cols-[1.25fr_1fr] gap-5"><div className="space-y-5">
-    <Section title="Merchant inventory and AI intelligence"><Feedback {...w}/>
+    <Section title="Merchant inventory and AI intelligence"><Feedback {...w}/><OfflineQueue actor={actor} onSynced={async()=>{if(store)await list(store)}}/><p className={small}>Inventory is a snapshot; refresh after reconnecting. Offline drafts do not alter displayed quantities.</p>
       <Field label="Your store"><select className={field} value={store} disabled={w.busy} onChange={e=>{const id=e.target.value;setStore(id);setAnalysis(null);setStockSelected('');setItems([]);if(id)void w.work(()=>list(id))}}><option value="">Select store</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name} · {s.is_verified?'Verified':'Awaiting verification'}</option>)}</select></Field>
       {store&&<Button variant="secondary" disabled={w.busy} onClick={()=>void w.work(()=>list(store))}>Refresh inventory</Button>}
       {!items.length&&<p className={small}>No inventory returned.</p>}
-      {items.map(i=><div className="border-b pb-3 space-y-1" key={i.id}><div className="flex justify-between gap-2"><div><p className="font-medium">{i.name}</p><p className={small}>{i.brand} · on hand {i.available_qty} {i.unit_type} · reserved {i.reserved_qty}</p><p className="text-sm">{money(i.selling_price_paise)}</p></div><div className="flex flex-wrap gap-2"><Button size="sm" disabled={w.busy} onClick={()=>analyze(i)}>Analyze</Button><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>setStockSelected(stockSelected===i.id?'':i.id)}>Stock actions</Button></div></div>{stockSelected===i.id&&<StockActions key={i.id} item={i} onAnalyze={()=>analyze(i)} onSaved={async()=>{setAnalysis(null);await list(store)}}/>}</div>)}
+      {items.map(i=><div className="border-b pb-3 space-y-1" key={i.id}><div className="flex justify-between gap-2"><div><p className="font-medium">{i.name}</p><p className={small}>{i.brand} · on hand {i.available_qty} {i.unit_type} · reserved {i.reserved_qty}</p><p className="text-sm">{money(i.selling_price_paise)}</p></div><div className="flex flex-wrap gap-2"><Button size="sm" disabled={w.busy} onClick={()=>analyze(i)}>Analyze</Button><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>setStockSelected(stockSelected===i.id?'':i.id)}>Stock actions</Button></div></div>{stockSelected===i.id&&<StockActions key={i.id} actor={actor} item={i} onAnalyze={()=>analyze(i)} onSaved={async()=>{setAnalysis(null);await list(store)}}/>}</div>)}
       {analysis&&<div className="bg-slate-50 p-4 rounded-lg space-y-2"><h3 className="font-semibold">{selected?.name} — AI recommendations</h3><p>Suggested replenishment: {analysis.inventory.order_quantity}</p><p>Expiry alert: {analysis.inventory.expiry_alert?'Yes':'No'}</p><p className="text-sm">Forecast: {analysis.forecast.map(x=>x.toFixed(2)).join(', ')}</p><p className="text-sm">Proposed price: {money(analysis.rounded_price_paise)}</p>{analysis.pricing.explanation.map((x,i)=><p key={i} className="text-sm">{x}</p>)}{analysis.limitations.map((x,i)=><p className={small} key={i}>{x}</p>)}{analysis.recommendation_id&&<div className="flex gap-2"><Button disabled={w.busy} onClick={()=>{if(window.confirm('Apply this price recommendation?'))decide('approve')}}>Approve price</Button><Button variant="secondary" disabled={w.busy} onClick={()=>decide('reject')}>Reject</Button></div>}</div>}
     </Section>
     {store&&<ProactivePanel key={'intelligence-'+store} storeId={store} onStock={id=>{setStockSelected(id);setAnalysis(null)}}/>}
@@ -256,6 +261,6 @@ export function LivePortal(){
     return()=>{active=false;window.removeEventListener('rc-live-session-expired',expired)}
   },[]);
   return <div className="min-h-screen bg-slate-50 text-slate-900"><header className="border-b bg-white sticky top-0 z-10"><div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-3 items-center justify-between"><div><p className="font-bold text-teal-800 text-lg">AI Powered Retail Connect</p><p className={small}>Live PostgreSQL workspace · {account?.role.replaceAll('_',' ')||'Sign in'}</p></div><div className="flex flex-wrap gap-2 items-center"><OfflineIndicator live/><PWAInstallButton/>{account?<><span className="text-sm">{account.full_name}</span><Button variant="secondary" onClick={()=>{setLiveToken(null);setAccount(null);setError('')}}>Sign out</Button></>:null}<Link className="text-xs underline text-slate-600" to="/preview">Legacy preview</Link></div></div></header>
-    <main className="max-w-7xl mx-auto px-4 py-6 space-y-4">{error&&<p className="bg-amber-50 p-3 rounded-lg text-sm" role="alert">{error}</p>}{loading?<p>Checking session…</p>:!account?<Auth onLogin={u=>{setAccount(u);setError('')}}/>:account.role==='customer'?<Customer key={account.id}/>:account.role==='owner'?<Merchant key={account.id}/>:account.role==='delivery_partner'?<Rider key={account.id}/>:account.role==='admin'?<Admin key={account.id}/>:<p>Staff portal requires administrator provisioning and scoped permissions; no privileged actions are available.</p>}</main>
+    <main className="max-w-7xl mx-auto px-4 py-6 space-y-4">{error&&<p className="bg-amber-50 p-3 rounded-lg text-sm" role="alert">{error}</p>}{loading?<p>Checking session…</p>:!account?<Auth onLogin={u=>{setAccount(u);setError('')}}/>:account.role==='customer'?<Customer key={account.id}/>:account.role==='owner'?<Merchant key={account.id} actor={account.id}/>:account.role==='delivery_partner'?<Rider key={account.id}/>:account.role==='admin'?<Admin key={account.id}/>:<p>Staff portal requires administrator provisioning and scoped permissions; no privileged actions are available.</p>}</main>
   </div>
 }

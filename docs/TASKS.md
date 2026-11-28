@@ -73,3 +73,6 @@
 
 - [ ] Stage 11 validate migration 0010, concurrent worker execution, due-queue fairness, alert deduplication, scoped acknowledgement, proposal limits, retention cleanup, prepared-order custody and actual scheduled run. No tests executed.
 - [ ] Evaluate alert precision/recall, false alerts, simulated stockout/waste effects and worker latency on labelled/reproducible data; no measured business benefits yet.
+
+- [ ] Stage 12 test IndexedDB persistence/reconnection/account isolation, response-loss idempotency, stale version blocking and server reconciliation; offline cold start and explicit conflict resolution UI pending.
+- [ ] Validate 0011, saved-list isolation, repeat prediction opt-in/opt-out, real printed/handwritten OCR and catalogue grounding. Actual repeat purchase and OCR metrics pending.

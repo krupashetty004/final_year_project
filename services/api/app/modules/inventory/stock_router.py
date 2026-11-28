@@ -44,3 +44,11 @@ def history(inventory_id:UUID,user:User=Depends(current_user),db:Session=Depends
             FROM public.merchant_stock_operations WHERE inventory_id=:id ORDER BY created_at DESC LIMIT 100"""),
             {'id':inventory_id}).mappings().all()]
     return transact(db,operation)
+
+@router.get('/{inventory_id}/operations/{operation_id}')
+def operation_status(inventory_id:UUID,operation_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    authorized_inventory(db,user,inventory_id)
+    found=db.execute(text("""SELECT id FROM public.merchant_stock_operations
+      WHERE id=:op AND inventory_id=:inv AND actor_id=:actor"""),
+      {'op':operation_id,'inv':inventory_id,'actor':user.id}).scalar_one_or_none()
+    return {'committed':found is not None}
