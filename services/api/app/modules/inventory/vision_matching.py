@@ -7,6 +7,7 @@ from uuid import UUID
 from sqlalchemy import text
 from pydantic import BaseModel,Field,model_validator
 from typing import Any
+from .pack_evidence import guarded_score
 
 class Feature(BaseModel):
     bbox:list[float]=Field(min_length=4,max_length=4)
@@ -60,20 +61,22 @@ def fuse(catalogue,feature,visual,top_k=5):
         lexical=len(query&terms)/len(query|terms) if query and terms else 0.
         similarity=max(0.,min(1.,float(visual.get(pid,0.))))
         score=1. if match else .45*lexical+.55*similarity
+        score,pack_conflict=guarded_score(score,match,feature.ocr_text,r['name'])
         if score>0:
             candidates.append({'product_id':pid,'name':r['name'],'brand':r['brand'],
                 'unit_type':r['unit_type'],'inventory_id':str(r['inventory_id']),
-                'score':round(score,5),'barcode_match':match,'text_score':round(lexical,5),
+                'score':round(score,5),'barcode_match':match,'pack_conflict':pack_conflict,'text_score':round(lexical,5),
                 'visual_score':round(similarity,5)})
     candidates.sort(key=lambda c:(-c['score'],c['product_id']))
     best=candidates[:top_k]
     margin=best[0]['score']-best[1]['score'] if len(best)>1 else (best[0]['score'] if best else 0)
     # Exact duplicate barcodes and near ties stay unknown. Thresholds are uncalibrated.
-    unknown=not best or len(exact_ids)>1 or (not exact_ids and (best[0]['score']<.55 or margin<.08))
+    contradictory=any(c['barcode_match'] and c['pack_conflict'] for c in candidates)
+    unknown=not best or len(exact_ids)>1 or contradictory or (bool(best) and best[0]['pack_conflict']) or (not exact_ids and (best[0]['score']<.55 or margin<.08))
     return {'bbox':feature.bbox,'detector_class':feature.detector_class,
         'detector_confidence':feature.detector_confidence,'ocr_text':feature.ocr_text,
         'barcodes':feature.barcodes,'candidates':best,'unknown':unknown,
-        'requires_merchant_confirmation':True,'warnings':feature.warnings,
+        'requires_merchant_confirmation':True,'warnings':(feature.warnings+(['Explicit package-size conflict; verify physical SKU.'] if contradictory or any(c['pack_conflict'] for c in best) else []))[:11],
         'score_type':'uncalibrated heuristic, not probability'}
 
 CATALOGUE_SQL="""SELECT p.id,p.name,p.brand,p.barcode,p.unit_type,i.id AS inventory_id,

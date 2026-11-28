@@ -3,13 +3,14 @@ import {Card,CardHeader,CardContent} from './ui/Card';
 import {Button} from './ui/Button';
 import {live,liveUpload,liveBlob} from '../lib/liveApi';
 
-type Candidate={product_id:string;inventory_id:string;name:string;brand:string;unit_type:string;score:number;barcode_match:boolean;text_score:number;visual_score:number};
+type Candidate={product_id:string;inventory_id:string;name:string;brand:string;unit_type:string;score:number;barcode_match:boolean;text_score:number;visual_score:number;pack_conflict?:boolean};
 type Product={id:string;name:string;brand:string;unit_type:string;inventory_id:string};
 type Detection={id:string;bbox:number[];detector_confidence:number|null;ocr_text:string;barcodes:string[];candidates:Candidate[];unknown:boolean;warnings:string[];owner_action:string;selected_product_id:string|null};
 type Scan={upload_id:string;detections:Detection[];detector_count:number;truncated:boolean;notice:string;preview_retained:boolean};
 type Summary={id:string;status:string;detected_count:number;created_at_utc:string;preview_retained:boolean};
 type Reference={reference_id:string;name:string;provenance:string;embedding_model:string};
 type Feedback={id:string;upload_id:string;owner_action:string;selected_name:string|null;image_eligible:boolean};
+type ReviewMetrics={regions:number;reviewed:number;identity_labels:number;abstained:number;consented_feedback_regions:number;top1_review_agreement:number|null;top5_review_agreement:number|null;notice:string;truncated:boolean};
 const input='w-full border rounded-lg p-2 text-sm';
 function validImage(f:File){return f.size<=8*1024*1024&&['image/jpeg','image/png','image/webp'].includes(f.type)}
 export function ShelfVision({storeId,onStock}:{storeId:string;onStock?:(inventoryId:string)=>void}){
@@ -17,11 +18,12 @@ export function ShelfVision({storeId,onStock}:{storeId:string;onStock?:(inventor
   const [file,setFile]=useState<File|null>(null),[preview,setPreview]=useState<Blob|null>(null),[url,setUrl]=useState(''),[result,setResult]=useState<Scan|null>(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[retain,setRetain]=useState(false);
   const [scans,setScans]=useState<Summary[]>([]),[products,setProducts]=useState<Product[]>([]),[refs,setRefs]=useState<Reference[]>([]),[feedback,setFeedback]=useState<Feedback[]>([]);
+  const [metrics,setMetrics]=useState<ReviewMetrics|null>(null);
   const [choices,setChoices]=useState<Record<string,string>>({}),[notes,setNotes]=useState<Record<string,string>>({});
   const [refFile,setRefFile]=useState<File|null>(null),[refProduct,setRefProduct]=useState(''),[source,setSource]=useState(''),[consent,setConsent]=useState(false);
   useEffect(()=>{if(!preview){setUrl('');return}const next=URL.createObjectURL(preview);setUrl(next);return()=>URL.revokeObjectURL(next)},[preview]);
   async function work(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError('');setNotice('');try{await fn()}catch(e){setError(e instanceof Error?e.message:'Vision request failed')}finally{setBusy(false)}}
-  async function refresh(){const [s,p,r,f]=await Promise.all([live<Summary[]>(base+'/scans'),live<Product[]>(base+'/products'),live<Reference[]>(base+'/references'),live<Feedback[]>(base+'/feedback')]);setScans(s);setProducts(p);setRefs(r);setFeedback(f)}
+  async function refresh(){const [s,p,r,f,m]=await Promise.all([live<Summary[]>(base+'/scans'),live<Product[]>(base+'/products'),live<Reference[]>(base+'/references'),live<Feedback[]>(base+'/feedback'),live<ReviewMetrics>(base+'/review-metrics')]);setScans(s);setProducts(p);setRefs(r);setFeedback(f);setMetrics(m)}
   useEffect(()=>{void work(refresh)},[storeId]);
   async function open(id:string){const s=await live<Scan>(base+'/scans/'+id);setResult(s);setPreview(s.preview_retained?await liveBlob(base+'/scans/'+id+'/preview'):null);setChoices({});setNotes({})}
   async function scan(){if(!file)return;const s=await liveUpload<Scan>(base+'/scan?retain_preview='+retain,file);setResult(s);setPreview(file);setChoices({});setNotes({});await refresh();setNotice('Scan saved. Review each region.')}
@@ -40,7 +42,7 @@ export function ShelfVision({storeId,onStock}:{storeId:string;onStock?:(inventor
       {result.preview_retained&&<Button variant="danger" size="sm" disabled={busy} onClick={()=>{if(window.confirm('Remove retained preview and withdraw image eligibility for training?'))void work(async()=>{await live(base+'/scans/'+result.upload_id+'/preview','DELETE');await open(result.upload_id);await refresh()})}}>Remove retained preview</Button>}
       {result.detections.map((d,i)=><div key={d.id} className="border rounded-lg p-3 space-y-2"><p className="font-medium">Region {i+1} · {d.owner_action} · {d.unknown?'Unknown / ambiguous':'Candidate found'}</p>
         <p className="text-xs">OCR: {d.ocr_text||'None'} · Barcodes: {d.barcodes.join(', ')||'None'}</p>
-        {d.candidates.map(c=><p key={c.product_id} className="text-sm">{c.name} · heuristic {c.score.toFixed(3)} (text {c.text_score.toFixed(3)}, visual {c.visual_score.toFixed(3)})</p>)}
+        {d.candidates.map(c=><p key={c.product_id} className="text-sm">{c.name} · heuristic {c.score.toFixed(3)} (text {c.text_score.toFixed(3)}, visual {c.visual_score.toFixed(3)}){c.pack_conflict?' · Pack size conflict — verify SKU':''}</p>)}
         {d.warnings.map((w,j)=><p key={j} className="text-xs text-amber-700">{w}</p>)}
         {d.owner_action==='pending'?<><label className="block text-sm">Correct identity<select className={input} value={choices[d.id]||''} disabled={busy} onChange={e=>setChoices(c=>({...c,[d.id]:e.target.value}))}><option value="">Choose actual SKU</option>{products.map(p=><option key={p.id} value={p.id}>{p.name} · {p.brand}</option>)}</select></label>
         <input className={input} aria-label="Review reason" placeholder="Reason (required for correction)" value={notes[d.id]||''} onChange={e=>setNotes(n=>({...n,[d.id]:e.target.value}))}/>
@@ -54,6 +56,7 @@ export function ShelfVision({storeId,onStock}:{storeId:string;onStock?:(inventor
     <Button disabled={busy||!refFile||!refProduct||!consent||source.trim().length<3} onClick={()=>void work(async()=>{if(!refFile)return;await liveUpload(base+'/references/'+refProduct+'?consent=true&provenance='+encodeURIComponent(source),refFile);setRefFile(null);await refresh();setNotice('Reference registered for future matching.')})}>Register reference</Button>
     {refs.map(r=><div className="border-b py-2 text-sm" key={r.reference_id}>{r.name} · {r.provenance}<Button className="ml-2" size="sm" variant="secondary" disabled={busy} onClick={()=>{if(window.confirm('Remove this reference and its vector?'))void work(async()=>{await live(base+'/references/'+r.reference_id,'DELETE');await refresh()})}}>Remove</Button></div>)}
     <h3 className="font-semibold border-t pt-3">Active-learning candidate queue</h3><p className="text-xs">Reviewed corrections and unknowns are candidate labels, not automatically validated training data. No automatic model retraining.</p>
+    {metrics&&<div className="rounded-lg border p-3 text-sm space-y-1"><p>Reviewed regions: {metrics.reviewed}/{metrics.regions} · Identity labels: {metrics.identity_labels} · Abstained: {metrics.abstained}</p><p>Top-1 merchant agreement: {metrics.top1_review_agreement===null?'Not enough labels':(metrics.top1_review_agreement*100).toFixed(1)+'%'} · Top-5: {metrics.top5_review_agreement===null?'Not enough labels':(metrics.top5_review_agreement*100).toFixed(1)+'%'}</p><p>Consented feedback: {metrics.consented_feedback_regions}{metrics.truncated?' · Latest 1000 regions only':''}</p><p className="text-xs text-slate-600">{metrics.notice}</p></div>}
     {feedback.map(f=><div key={f.id} className="text-sm border-b py-2">{f.owner_action} · {f.selected_name||'No label'} · {f.image_eligible?'Consent retained':'Metadata only'} <Button size="sm" variant="ghost" disabled={busy} onClick={()=>void work(()=>open(f.upload_id))}>Open scan</Button></div>)}
   </CardContent></Card>
 }

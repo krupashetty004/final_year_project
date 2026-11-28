@@ -8,6 +8,7 @@ import unicodedata
 from decimal import Decimal
 from typing import Literal
 from pydantic import BaseModel,Field
+from .list_order import normalize_product_first
 
 ALIASES={
  'rice':['rice','akki','ಅಕ್ಕಿ','चावल','బియ్యం'],
@@ -70,7 +71,7 @@ class Intent(BaseModel):
 
 def parse(text:str,language:str='en')->Intent:
     if language not in LANGUAGES or not text.strip() or len(text)>2000:raise ValueError('invalid text or language')
-    value=normalize(text);items=[];issues=[];spans=[]
+    value=normalize_product_first(normalize(text),NAME,NUMBER,UNIT);items=[];issues=[];spans=[]
     # Reject numeric fragments instead of interpreting .5 as 5 or a
     # fraction/grouped number as its last numeric fragment.
     if re.search(r'(?<!\d)\.\d|\d[,/]\s*\d|\d\s*/\s*\d',value):

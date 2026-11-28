@@ -17,6 +17,7 @@ from app.database.session import get_db
 from app.models.entities import User
 from app.modules.auth.router import current_user
 from .vision_matching import FeatureResponse,match_live
+from .review_metrics import summarize_reviews
 
 router=APIRouter(prefix='/merchant/vision',tags=['inventory vision'])
 slot=BoundedSemaphore(1)
@@ -124,6 +125,16 @@ def remove_preview(store_id:UUID,upload_id:UUID,user:User=Depends(current_user),
         if not found:raise CommerceError(404,'Scan not found')
         return {'removed':True}
     return transact(db,operation)
+
+@router.get('/stores/{store_id}/review-metrics')
+def review_metrics(store_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    authorize(db,user,store_id)
+    rows=db.execute(text("""SELECT d.owner_action,d.is_unknown,d.selected_product_id,d.top_matches_json,
+      a.feedback_consent AND a.preview IS NOT NULL AS image_eligible
+      FROM public.detected_products d JOIN public.inventory_image_uploads u ON u.id=d.upload_id
+      JOIN public.vision_scan_assets a ON a.upload_id=u.id WHERE u.store_id=:store
+      ORDER BY u.created_at_utc DESC,d.id LIMIT 1001"""),{'store':store_id}).mappings().all()
+    return {**summarize_reviews(rows[:1000]),'truncated':len(rows)>1000,'scope':'Latest up to 1000 store regions'}
 
 @router.get('/stores/{store_id}/feedback')
 def feedback(store_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):

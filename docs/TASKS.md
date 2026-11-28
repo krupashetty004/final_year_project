@@ -158,3 +158,6 @@
 
 - [x] Verify post-pickup recovery (46146914387) and locally execute learned seasonal trend, aggregate quality and pricing constraints (11 tests).
 - [ ] Verify updated live selection, actual source audit and pricing approval/expiry/replay against full CI. Independent field data and local deployment remain pending.
+
+- [x] Stage 19 full CI and source audit verified (46147456340); Stage 20 recognition helpers 21 local tests passed.
+- [ ] Stage 20 live fusion, product-first parser and merchant review metrics full CI. Independent speech/handwriting/SKU samples remain pending.

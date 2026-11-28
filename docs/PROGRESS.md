@@ -7,16 +7,16 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Project foundation and architecture | 5% | 100% |
 | Database, authentication and authorization | 8% | 100% |
 | Transactional commerce and checkout | 8% | 99% |
-| Data engineering and dataset preparation | 7% | 94% |
+| Data engineering and dataset preparation | 7% | 97% |
 | Demand forecasting and replenishment | 7% | 97% |
-| Smart pricing and merchant approvals | 7% | 93% |
+| Smart pricing and merchant approvals | 7% | 96% |
 | Customer shopping and basket optimization | 7% | 97% |
 | Delivery allocation and fulfillment | 7% | 97% |
 | Four frontend portals | 8% | 97% |
-| Rural language and speech recognition | 6% | 82% |
-| Multimodal inventory and active learning | 7% | 84% |
+| Rural language and speech recognition | 6% | 87% |
+| Multimodal inventory and active learning | 7% | 89% |
 | Multi-agent orchestration and self-correction | 7% | 95% |
-| Advanced enhanced features | 6% | 86% |
+| Advanced enhanced features | 6% | 87% |
 | Security and reliability hardening | 4% | 97% |
 | System testing, evaluation and deployment | 6% | 98% |
 
@@ -93,3 +93,5 @@ Stage 17 part 17: 93.17% (+1.03 points from 92.14%). Full core run 46145168366 p
 Stage 17 part 18: Docker run 46146611122 fully green: actual container order journey, restricted DB role, Nginx proxy, seeded logins, migration replay and inspected private ports passed; Windows parser passed. Added admin-only verified post-pickup return cancellation using existing tables, no schema change: exact collected store attestation, no cash, sellable condition, incident and idempotency audit, locked reservation release without on-hand increase or sales, notifications, UI and isolated partial multi-store return regression. Damaged/missing/expired/paid returns are blocked for manual reconciliation; no real refund or payment. New changes await CI. Hosted untouched. Verified weighted estimate 93.39%; no credit for pending return validation.
 
 Stage 17 part 19: 94.51% (+1.12 points). Full prior core CI 46146914387 green: 133 backend tests (7.34s, two warnings), five frontend tests, four browser roles, seeded worker and partial multi-store return recovery. Added learned CPU weekly fixed-effects trend candidate in shared live forecast selector (both merchant graph and forecast API), conservative 5% validation gain, sparse/missing coverage rejection, nonnegative bounded forecast, baseline fallback. Executed 11 focused local tests (0.09s) including seven forecast, two aggregate source audit and two pricing tests with 2000 deterministic constraint cases; no violations in approval proposals. Controlled independent final-horizon synthetic benchmark, 48 series per horizon: selector MAE 0.674404/0.678176/0.593561 vs best individual baseline 0.901349/1.035212/1.168039 at 7/14/30 days. This is designed synthetic signal, not actual retail accuracy. Added source audit of UTC timestamps, units, positive observations, prices, coverage and unknown stockouts; actual tracked seed audit awaiting CI. Added no-stock pricing guard (locally tested), 24h approval expiry and replay price, actual isolated approval audit regression (pending CI). No credit for new unexecuted integration checks. Hosted unchanged; no production promotion of LightGBM or learned pricing, real stockout/field accuracy still pending.
+
+Stage 17 part 20: 95.64% (+1.13 points). Core CI 46147456340 green: 144 backend tests (6.33s, 2 warnings), five frontend tests, four browser roles; actual pricing approval expiry/replay and updated forecasting verified. Real tracked synthetic source audit: 44160 rows, 975 listings and observed series, zero invalid rows or listings without sales, zero price-varying series, 126310 missing days within observed spans; historical stockout state unknown. CI independently reproduced stage 19 synthetic forecast benchmark. Implemented explicit single pack-size conflict guard (mass/volume normalization, ambiguous multipack/fraction abstention, barcode conflicts remain unknown), product-first line normalization with no guessed quantities, and bounded store-scoped review-agreement/consent summary. Executed 21 focused local helper tests (0.07s); exact Git blobs checked. Integrated into live fusion, language parser, owner metrics API/UI and added full-route grammar/fusion regressions awaiting CI; no credit for unexecuted tests. OCR/ASR remain reviewed drafts, no new actual audio/handwriting or independent SKU accuracy claims. Hosted data and schema unchanged. Engineering estimate reflects verified previous integration and local helper regressions, not completed field evaluation.

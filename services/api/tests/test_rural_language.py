@@ -56,3 +56,13 @@ def test_unsupported_numeric_notation_requires_clarification(text):
 @pytest.mark.parametrize('text',['0.5 kg rice','2 kg rice, 1 l oil','2 kg rice.','2 kg rice ₹200.50'])
 def test_unambiguous_numeric_notation_still_supported(text):
     assert parse(text).action=='shopping'
+
+@pytest.mark.parametrize('value,language',[('rice 2 kg\noil 1 l','en'),('ಅಕ್ಕಿ 2 ಕೆಜಿ; ಎಣ್ಣೆ 1 ಲೀಟರ್','kn'),('चावल 2 किलो; तेल 1 लीटर','hi'),('బియ్యం 2 కిలో; నూనె 1 లీటర్','te')])
+def test_product_first_list(value,language):
+    result=parse(value,language)
+    assert not result.clarification
+    assert [(i.product,i.quantity,i.unit) for i in result.items]==[('rice',Decimal(2),'kg'),('oil',Decimal(1),'l')]
+
+@pytest.mark.parametrize('value',['rice -2 kg','rice 1/2 kg','rice 1,000 g','rice .5 kg'])
+def test_product_first_ambiguous(value):
+    assert parse(value).action=='clarification'

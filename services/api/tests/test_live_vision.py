@@ -27,3 +27,16 @@ def test_indic_tokens():
 def test_tie_requires_review():
     result=fuse(catalogue(),feature(ocr_text='Brand'),{'a':.9,'b':.9})
     assert result['unknown'] and result['requires_merchant_confirmation']
+
+def test_pack_conflict_overrides_barcode():
+    rows=catalogue()
+    rows[0]['name']='Rice 1kg'
+    r=fuse(rows,feature(ocr_text='Rice 500 g',barcodes=['123']),{'a':1.})
+    assert r['unknown'] and r['candidates'][0]['pack_conflict']
+    assert any('package-size conflict' in w for w in r['warnings'])
+
+def test_equivalent_pack_size_and_barcode():
+    rows=catalogue()
+    rows[0]['name']='Rice 1kg'
+    r=fuse(rows,feature(ocr_text='Rice 1000 g',barcodes=['123']),{'a':1.})
+    assert not r['unknown'] and not r['candidates'][0]['pack_conflict']
