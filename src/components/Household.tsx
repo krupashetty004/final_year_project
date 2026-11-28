@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Button} from './ui/Button';
 import {live,liveUpload,type Product} from '../lib/liveApi';
 
@@ -10,8 +10,9 @@ export function Household({cart,language,disabled,onCart,onText}:{cart:Cart;lang
  const [name,setName]=useState(''),[lists,setLists]=useState<Saved[]>([]),[repeat,setRepeat]=useState<{enabled:boolean;items:Repeat[];notice?:string}|null>(null),[recipes,setRecipes]=useState<Recipe[]>([]);
  const [file,setFile]=useState<File|null>(null),[ocr,setOCR]=useState(''),[ocrLang,setOCRLang]=useState(language),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function work(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError('');try{await fn()}catch(e){setError(e instanceof Error?e.message:'Request failed')}finally{setBusy(false)}}
- async function refresh(){const [l,r,c]=await Promise.all([live<Saved[]>('/household/lists'),live<{enabled:boolean;items:Repeat[];notice?:string}>('/household/repeat'),live<Recipe[]>('/household/recipes')]);setLists(l);setRepeat(r);setRecipes(c)}
- useEffect(()=>{void work(refresh)},[]);
+ const consentEpoch=useRef(0);
+ async function refresh(){const epoch=consentEpoch.current;const [l,r,c]=await Promise.all([live<Saved[]>('/household/lists'),live<{enabled:boolean;items:Repeat[];notice?:string}>('/household/repeat'),live<Recipe[]>('/household/recipes')]);setLists(l);if(epoch===consentEpoch.current)setRepeat(r);setRecipes(c)}
+ useEffect(()=>{void work(refresh);const change=()=>{consentEpoch.current++;setRepeat(null)};window.addEventListener('rc-preferences-changed',change);return()=>window.removeEventListener('rc-preferences-changed',change)},[]);
  return <div className="border rounded-lg p-3 space-y-3">
   <h3 className="font-semibold">Household shopping planner</h3>
   <Button size="sm" variant="secondary" disabled={busy} onClick={()=>void work(refresh)}>Refresh lists and reminders</Button>

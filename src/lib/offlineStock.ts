@@ -28,8 +28,20 @@ export async function enqueue(actor:string,inventoryId:string,name:string,kind:P
   await transaction('readwrite',s=>s.add(entry)).catch(e=>{if(e instanceof DOMException&&e.name==='ConstraintError')throw Error('This SKU already has an unresolved local operation. Review the queue first.');throw e});
   changed();return entry;
 }
-async function remove(entry:PendingStock){await transaction('readwrite',s=>s.delete(entry.key));changed()}
-async function block(entry:PendingStock,error:string){await transaction('readwrite',s=>s.put({...entry,state:'blocked',error}));changed()}
+async function updateMatching(entry:PendingStock,error?:string){
+  const db=await open();
+  try{await new Promise<void>((resolve,reject)=>{
+    const tx=db.transaction(STORE,'readwrite'),s=tx.objectStore(STORE),req=s.get(entry.key);
+    req.onsuccess=()=>{const current=req.result as PendingStock|undefined;
+      if(current?.body.operation_id!==entry.body.operation_id)return;
+      if(error===undefined)s.delete(entry.key);else s.put({...current,state:'blocked',error});
+    };
+    tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error('Queue update aborted'));tx.onerror=()=>reject(tx.error);
+  })}finally{db.close()}
+  changed();
+}
+async function remove(entry:PendingStock){await updateMatching(entry)}
+async function block(entry:PendingStock,error:string){await updateMatching(entry,error)}
 const running=new Map<string,Promise<number>>();
 export function sync(actor:string):Promise<number>{
   if(!navigator.onLine)return Promise.resolve(0);

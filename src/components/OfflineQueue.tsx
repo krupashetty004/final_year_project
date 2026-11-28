@@ -1,10 +1,11 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Button} from './ui/Button';
 import {pending,sync,reconcile,queueEvent,type PendingStock} from '../lib/offlineStock';
 export function OfflineQueue({actor,onSynced}:{actor:string;onSynced:()=>Promise<void>}){
   const [items,setItems]=useState<PendingStock[]>([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+  const latest=useRef(onSynced);latest.current=onSynced;
   async function refresh(){try{setItems(await pending(actor))}catch(e){setMessage(e instanceof Error?e.message:'Local storage unavailable')}}
-  async function flush(){setBusy(true);try{const n=await sync(actor);if(n){setMessage(n+' operations confirmed by server');await onSynced()}await refresh()}catch(e){setMessage(e instanceof Error?e.message:'Sync unavailable; drafts retained')}finally{setBusy(false)}}
+  async function flush(){setBusy(true);try{const n=await sync(actor);if(n){setMessage(n+' operations confirmed by server');await latest.current()}await refresh()}catch(e){setMessage(e instanceof Error?e.message:'Sync unavailable; drafts retained')}finally{setBusy(false)}}
   useEffect(()=>{
     const update=()=>void refresh(),online=()=>void flush();
     update();if(navigator.onLine)online();
