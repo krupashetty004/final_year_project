@@ -5,9 +5,9 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Workstream | Weight | Progress |
 |---|---:|---:|
 | Project foundation and architecture | 5% | 100% |
-| Database, authentication and authorization | 8% | 95% |
+| Database, authentication and authorization | 8% | 100% |
 | Transactional commerce and checkout | 8% | 95% |
-| Data engineering and dataset preparation | 7% | 80% |
+| Data engineering and dataset preparation | 7% | 90% |
 | Demand forecasting and replenishment | 7% | 85% |
 | Smart pricing and merchant approvals | 7% | 85% |
 | Customer shopping and basket optimization | 7% | 90% |
@@ -17,8 +17,8 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Multimodal inventory and active learning | 7% | 75% |
 | Multi-agent orchestration and self-correction | 7% | 90% |
 | Advanced enhanced features | 6% | 65% |
-| Security and reliability hardening | 4% | 80% |
-| System testing, evaluation and deployment | 6% | 75% |
+| Security and reliability hardening | 4% | 85% |
+| System testing, evaluation and deployment | 6% | 85% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -53,3 +53,5 @@ Stage 16 part 3 checkpoint: 84.50% (+2.40 percentage points from 82.10%). Action
 Stage 17 preparation: 84.50% retained until new execution evidence. Hosted revision 0003 and zero users/stores/products/sales/orders directly reverified. Windows setup/start/health/validation script, guarded canonical upgrade/seed path, current README and final demo runbook committed. CI now generates canonical offline upgrade SQL from 0003 to head, applies it to isolated PostgreSQL, and verifies actual tracked SQLite import in a separate disposable database. Execution pending at commit time. No hosted DDL, seed or local Windows startup claimed.
 
 Stage 17 part 2: run 46140466810 frontend passed, exact 0003→0013 SQL executed, backend 106 passed/1 failed (schema privacy assertion). Offline SQL doubled PostgreSQL format placeholders (%I/%s became %%I/%%s), causing the migration's conditional grant loop to skip relations. Fixed 0013 before hosted application by constructing format placeholders via chr(37), added failing table diagnostics and explicit offline escape guard. Synthetic import was skipped by prior failure. New CI required; no hosted DDL or seed. Progress remains 84.50% until confirmed.
+
+Stage 17 part 3: 86.40% (+1.90 percentage points from 84.50%). Actions run 46140607124 on 6ebfa9c: 107 backend tests passed in 6.28s (2 warnings), 5 frontend tests passed; corrected canonical 0003→0013 offline SQL, schema permission checks, actual tracked SQLite snapshot import, stock conservation, duplicate import rejection and four demo logins passed. Isolated import counts: users 81, stores 20, products 800, aliases 800, suppliers 20, inventory listings 975, batches 975, sales 44160, price history 975, competitor prices 855. On 2026-11-28 applied the exact CI-generated Alembic SQL body via Supabase migration transport `alembic_0003_to_0013_verified_ci_46140607124` with transaction guards for base revision, empty application tables and post-migration security. Direct hosted verification: head 0013_security_sessions, 46/46 application relations including alembic_version have RLS, zero table grants to anon/authenticated/service_role, zero users/stores/products/sales. Hosted seed not applied; user enters private passwords locally. Supabase transport records deployment history; Alembic remains authoritative schema revision. PostGIS extension advisories remain; no production readiness claim. Remaining: hosted seed, Windows startup/browser smoke, actual local model/OSRM execution, independent real-world research evaluation and incomplete advanced features.

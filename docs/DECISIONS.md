@@ -37,3 +37,5 @@
 - Stage 16 CI uses disposable loopback retail_connect_test only, no hosted credentials or DDL; public repository standard Linux runner. Store pickup limit aligned between basket and checkout. Keep progress unchanged until executed checks support an increase.
 
 - Stage 17 keeps Alembic as sole schema authority; CI renders 0003:head offline SQL and applies it to an isolated database to verify the exact upgrade. No hosted migration attempted before verification. Windows script never replaces private env, installs optional model weights, resets database or exposes services beyond loopback. Seed passwords generated only in disposable CI; hosted passwords entered privately.
+
+- Stage 17 part 3: Supabase migration transport applied the exact verified canonical Alembic SQL body plus empty-target and security guards; the recorded Supabase migration is a delivery receipt, not a competing schema definition. Alembic head verified at 0013; no seed until user chooses private passwords locally.

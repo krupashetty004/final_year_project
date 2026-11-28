@@ -2,7 +2,7 @@
 
 Agentic AI-powered hyperlocal commerce platform connecting customers with verified Kirana stores, including inventory forecasting and vision, constrained pricing, customer shopping, multilingual assistance and delivery allocation.
 
-**Authoritative runtime:** React/TypeScript Vite PWA, FastAPI, PostgreSQL/Supabase, LangGraph and OR-Tools. The original Express/SQLite preview remains isolated. Start with [Windows deployment and demonstration guide](docs/FINAL_DEMO.md). The last verified core CI run (46140061958) passed 107 backend and 5 frontend tests on disposable PostgreSQL through revision 0013. Hosted database upgrade and demo seed, local browser/device and optional model validation require separate evidence.
+**Authoritative runtime:** React/TypeScript Vite PWA, FastAPI, PostgreSQL/Supabase, LangGraph and OR-Tools. The original Express/SQLite preview remains isolated. Start with [Windows deployment and demonstration guide](docs/FINAL_DEMO.md). The corrected deployment CI run (46140607124) passed 107 backend and 5 frontend tests, exact 0003→0013 migration and real tracked synthetic snapshot import. Hosted database is now verified at 0013_security_sessions. Hosted demo seed, local browser/device and optional model validation remain pending.
 
 - [Enhanced project specification](docs/PROJECT_SPEC.md)
 - [Architecture](docs/ARCHITECTURE.md)
