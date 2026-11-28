@@ -17,3 +17,6 @@
 
 - [x] T4b Evaluate recursive 7/14/30 day forecasts against baselines by unit using earlier-cutoff rolling origins; store results and validated input contracts.
 - [ ] T5a Integrate merchant approval and transactionally enforce price constraints; gather suitable price-variation data for modelling. Rule proposals and feasibility evaluation exist, but are not live.
+
+- [ ] T4c Curate licensed annotated retail images and SKU reference photos; validate OCR/CLIP inference and evaluate recognition. Generic ONNX detector smoke-tested; matching heuristics and review contract remain uncalibrated and review is not persisted.
+- [ ] T6a Build real catalogue retrieval and basket optimization; transactional availability and prices must be revalidated on authoritative backend.
