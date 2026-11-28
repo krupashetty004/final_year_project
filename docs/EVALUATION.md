@@ -53,3 +53,5 @@ Stage 15: read-only hosted permission/advisor audit executed. Added security bou
 Stage 16 initial pass adds integration and schema grant checks and enables branch CI. Full CI results pending; no unexecuted pass or hosted migration claim.
 
 Stage 16 actual results: [GitHub Actions run 46139803896](https://github.com/krupashetty004/final_year_project/actions/runs/46139803896), frontend lint/build success, 5 tests passed, 0 failed. Local exact-source forecast baseline pytest: 4 passed in 0.05 seconds. Backend job was in_progress when recorded; only completed successful individual steps are verified. No claim of browser or real model inference validation.
+
+Stage 16 part 2 observed backend result: Actions run 46139803896, job 140962992843, 105 passed, 2 warnings in 6.27 seconds; clean database upgraded from 0001 to 0013. New full workflow and stock/household integration tests added, not yet executed at commit time. No inference accuracy or real business outcomes inferred.

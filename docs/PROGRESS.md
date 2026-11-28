@@ -5,7 +5,7 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Workstream | Weight | Progress |
 |---|---:|---:|
 | Project foundation and architecture | 5% | 100% |
-| Database, authentication and authorization | 8% | 90% |
+| Database, authentication and authorization | 8% | 95% |
 | Transactional commerce and checkout | 8% | 85% |
 | Data engineering and dataset preparation | 7% | 80% |
 | Demand forecasting and replenishment | 7% | 85% |
@@ -17,8 +17,8 @@ Weighted engineering estimate, not test coverage or production readiness. Preser
 | Multimodal inventory and active learning | 7% | 75% |
 | Multi-agent orchestration and self-correction | 7% | 85% |
 | Advanced enhanced features | 6% | 60% |
-| Security and reliability hardening | 4% | 70% |
-| System testing, evaluation and deployment | 6% | 40% |
+| Security and reliability hardening | 4% | 80% |
+| System testing, evaluation and deployment | 6% | 65% |
 
 Stage 5: local ASR adapter, bounded upload, alias grammar, customer voice and merchant draft UI, optional local TTS, evaluation harness added. Actual model weights, real speech tests, full localization and broader intent/brand support pending. Next stage: multimodal computer vision and SKU recognition. Hosted database untouched.
 
@@ -45,3 +45,5 @@ Stage 15 implementation: 78.50% (78.5% rounded), up 1.60 percentage points from 
 Stage 16 initial integration pass: 78.50% retained pending executed validation. Fixed ten-store dispatch compatibility, expired quote validation, offline operation status errors and session-aware test mocks. Branch push CI now checks frontend and complete backend suite with disposable pgvector database and explicit test-only role creation. Hosted schema remains untouched; CI results not yet verified.
 
 Stage 16 checkpoint: 79.80% (+1.30 points from Stage 15). Frontend frozen install, TypeScript, production build and five tests passed in Actions run 46139803896; four exact Git-blob-verified forecasting tests passed locally (0.05s). Backend job was in_progress when recorded; only completed successful individual steps are verified. No credit for unexecuted backend tests, migrations or browser end-to-end testing. Stage 16 remains open before Stage 17.
+
+Stage 16 part 2 checkpoint: 82.10% (+2.30 points). Actions run 46139803896: backend 105 passed, 2 warnings, 6.27s; disposable migration chain through 0013 succeeded, grant checks and existing local DB integration tests passed. Added full authenticated API order journey and stock/household transaction tests plus pickup locking; new tests and locking await a separate CI run. No hosted DDL, real model, browser or deployment claims.

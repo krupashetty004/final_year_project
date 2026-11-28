@@ -203,6 +203,13 @@ def rider_action(db, rider_id, order_id, action, store_id=None, cash_paise=None)
         pickup=one(db,'SELECT * FROM public.commerce_pickups WHERE order_id=:id AND store_id=:store FOR UPDATE',id=order_id,store=store_id)
         if pickup is None: raise CommerceError(404,'Pickup not found')
         if pickup['collected_at']: return {'status':state,'replayed':True}
+        # Serialize with stock receipt/sale and other reservation mutations.
+        rows(db,"""SELECT v.id FROM public.store_inventory v JOIN public.commerce_order_items i
+          ON i.inventory_id=v.id WHERE i.order_id=:id AND i.store_id=:store
+          ORDER BY v.id FOR UPDATE OF v""",id=order_id,store=store_id)
+        rows(db,"""SELECT b.id FROM public.stock_batches b JOIN public.commerce_batch_reservations r ON r.batch_id=b.id
+          JOIN public.commerce_order_items i ON i.id=r.order_item_id
+          WHERE i.order_id=:id AND i.store_id=:store ORDER BY b.id FOR UPDATE OF b,r""",id=order_id,store=store_id)
         # Expired or depleted reserved stock must not be handed to a rider.
         bad=one(db,"""SELECT r.id FROM public.commerce_batch_reservations r
           JOIN public.commerce_order_items i ON i.id=r.order_item_id

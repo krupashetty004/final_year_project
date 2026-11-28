@@ -1,0 +1,110 @@
+"""Real HTTP handlers, PostgreSQL, LangGraph and OR-Tools; no external model or payment service."""
+import os
+from uuid import uuid4
+from decimal import Decimal
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine,text
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session
+from app.core.config import Settings
+from app.core.security import hash_password
+from app.database.session import get_db
+from app.main import app
+from app.modules.auth import router as auth
+
+@pytest.mark.skipif(os.environ.get('RUN_LOCAL_DB_INTEGRATION')!='1',reason='disposable database opt-in required')
+def test_authenticated_order_journey(monkeypatch):
+    url=Settings().DATABASE_URL
+    parsed=make_url(url)
+    assert parsed.host in ('localhost','127.0.0.1','::1') and parsed.database=='retail_connect_test'
+    engine=create_engine(url,hide_parameters=True)
+    conn=engine.connect()
+    outer=conn.begin()
+    db=Session(bind=conn,join_transaction_mode='create_savepoint',expire_on_commit=False)
+    previous=app.dependency_overrides.copy()
+    auth._attempts.clear()
+    try:
+        monkeypatch.setattr('app.modules.commerce.lifecycle.get_settings',lambda: type('LocalSettings',(),{'OSRM_BASE_URL':''})())
+        def sql(statement,**params):
+            return db.execute(text(statement),params)
+        actors={role:uuid4() for role in ('customer','other','owner','admin','delivery_partner')}
+        password='isolated-journey-test-password'
+        hashed=hash_password(password)
+        for role,uid in actors.items():
+            sql("""INSERT INTO public.users(id,email,password_hash,full_name,role,is_synthetic)
+                VALUES(:id,:email,:password,'CI fixture',:role,true)""",
+                id=uid,email=f'{uid.hex}@example.invalid',password=hashed,role='customer' if role=='other' else role)
+        store,product,inv,batch=[uuid4() for _ in range(4)]
+        sql("""INSERT INTO public.stores(id,owner_id,store_code,name,address,city,state,pincode,latitude,longitude,is_verified,is_synthetic)
+            VALUES(:id,:owner,:code,'CI Store','Fixture address','Test','Test','000000',12,77,true,true)""",
+            id=store,owner=actors['owner'],code=store.hex[:24])
+        sql("""INSERT INTO public.products(id,sku_code,name,brand,category,unit_type,pack_size_value,pack_size_unit,
+            mrp_paise,default_cost_paise,expiry_category,is_synthetic)
+            VALUES(:id,:sku,'CI Rice','CI','Test','kg',1,'kg',10000,6000,'grocery',true)""",id=product,sku=product.hex)
+        sql("""INSERT INTO public.store_inventory(id,store_id,product_id,available_qty,reserved_qty,unit_type,selling_price_paise,cost_price_paise,mrp_paise)
+            VALUES(:id,:store,:product,5,0,'kg',9000,6000,10000)""",id=inv,store=store,product=product)
+        sql("""INSERT INTO public.stock_batches(id,store_inventory_id,store_id,product_id,batch_code,initial_qty,remaining_qty,cost_price_paise,expiry_date)
+            VALUES(:id,:inv,:store,:product,'fixture',5,5,6000,current_date+10)""",id=batch,inv=inv,store=store,product=product)
+        db.commit()
+        app.dependency_overrides[get_db]=lambda:db
+        client=TestClient(app)
+        headers={}
+        for role,uid in actors.items():
+            r=client.post('/api/v1/auth/login',json={'email':f'{uid.hex}@example.invalid','password':password})
+            assert r.status_code==200,r.text
+            headers[role]={'Authorization':'Bearer '+r.json()['access_token']}
+        def call(role,method,path,payload=None,status=200):
+            kw={'headers':headers[role]}
+            if payload is not None:kw['json']=payload
+            result=client.request(method,'/api/v1'+path,**kw)
+            assert result.status_code==status,(method,path,result.status_code,result.text)
+            return result.json()
+        def stock():
+            return sql('SELECT available_qty,reserved_qty FROM public.store_inventory WHERE id=:id',id=inv).one()
+        proposal=call('customer','POST','/shopping/proposal',{'latitude':12,'longitude':77,'items':[{'product_id':str(product),'quantity_milli':2000,'unit_type':'kg'}],'budget_paise':22000})
+        assert proposal['status']=='customer_approval_required'
+        assert proposal['basket']['total_paise']==20000
+        assert stock()==(Decimal(5),Decimal(0))
+        sid=proposal['session_id']
+        call('other','POST',f'/shopping/sessions/{sid}/approve',{'revision':1},404)
+        approval=call('customer','POST',f'/shopping/sessions/{sid}/approve',{'revision':1})
+        oid=approval['order_id']; base='/commerce/orders/'+oid
+        assert stock()==(Decimal(5),Decimal(2))
+        assert call('customer','POST',f'/shopping/sessions/{sid}/approve',{'revision':1})['order_id']==oid
+        call('other','GET',base,status=404)
+        call('customer','POST',base+'/assign-rider',{'verified_load_kg':'2'},403)
+        loc={'latitude':12,'longitude':77}
+        quote=call('customer','POST',base+'/delivery-quote',loc)
+        assert quote['payable_paise']==20000
+        call('customer','POST',base+'/confirm-delivery-quote',{**loc,'address':'Fixture destination','expected_fee_paise':1999},409)
+        call('customer','POST',base+'/confirm-delivery-quote',{**loc,'address':'Fixture destination','expected_fee_paise':2000})
+        call('owner','POST',base+'/stores/'+str(store)+'/prepare')
+        call('delivery_partner','PUT','/commerce/rider/profile',{**loc,'capacity_kg':'10','available':True})
+        assigned=call('admin','POST',base+'/assign-rider',{'verified_load_kg':'2'})
+        assert assigned['rider_id']==str(actors['delivery_partner'])
+        assert assigned['route']['distance_type']=='straight_line'
+        rider_orders=call('delivery_partner','GET','/commerce/orders')
+        assert rider_orders[0]['address'] is None
+        call('delivery_partner','POST',base+'/rider/accept')
+        assert call('delivery_partner','GET','/commerce/orders')[0]['address']=='Fixture destination'
+        call('customer','POST',base+'/confirm-receipt',status=409)
+        call('delivery_partner','POST',base+'/rider/pickups/'+str(store))
+        call('customer','POST',base+'/cancel',status=409)
+        call('delivery_partner','POST',base+'/rider/arrive',{'collected_paise':19999},409)
+        call('delivery_partner','POST',base+'/rider/arrive',{'collected_paise':20000})
+        assert call('customer','POST',base+'/confirm-receipt')['status']=='delivered'
+        assert call('customer','POST',base+'/confirm-receipt')['replayed']
+        assert stock()==(Decimal(3),Decimal(0))
+        assert sql('SELECT remaining_qty FROM public.stock_batches WHERE id=:id',id=batch).scalar_one()==Decimal(3)
+        assert sql('SELECT count(*),sum(quantity),sum(total_revenue_paise) FROM public.sales WHERE store_id=:id',id=store).one()==(1,Decimal(2),18000)
+        assert sql("SELECT status FROM public.commerce_payments WHERE order_id=:id",id=oid).scalar_one()=='collected'
+        assert sql('SELECT count(*) FROM public.commerce_inventory_events WHERE inventory_id=:id',id=inv).scalar_one()==1
+        assert call('customer','GET',base)['items'][0]['product_name']=='CI Rice'
+        call('customer','POST','/auth/logout')
+        call('customer','GET','/auth/me',status=401)
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+        auth._attempts.clear()
+        db.close();outer.rollback();conn.close();engine.dispose()

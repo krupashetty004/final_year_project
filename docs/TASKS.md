@@ -89,3 +89,6 @@
 
 - [x] Stage 16 verify frontend CI lint/build/test and local forecast baseline tests (run 46139803896).
 - [ ] Stage 16 finish backend CI and resolve failures before declaring stage complete; actual browser and full fulfillment workflow tests remain outstanding.
+
+- [x] Verify initial backend CI: 105 passed and migration head 0013 confirmed in disposable database (run 46139803896).
+- [ ] Verify new full authenticated order journey, stock/household integration tests and pickup-lock change in subsequent CI. Browser E2E and hosted upgrade remain pending.
