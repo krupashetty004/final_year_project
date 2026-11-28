@@ -1,0 +1,357 @@
+{
+  "workflow": 46162117783,
+  "handwriting": {
+    "scope": "General English handwritten lines, not multilingual grocery-list accuracy; no project training. Upstream pretraining overlap unknown.",
+    "source": "Teklia/IAM-line",
+    "source_revision": "9194bf9bf87c9cd52c1be9e0db781367c359bed4",
+    "source_split": "test",
+    "shard_sha256": "589e05a7db328287d380f33ebc566ebba43baf9f879eb7e102b2706a4212f61b",
+    "terms": "Original IAM non-commercial research only: https://fki.tic.heia-fr.ch/databases/iam-handwriting-database",
+    "seed": 32,
+    "model": "Tesseract English through actual list OCR HTTP route",
+    "sample_count": 32,
+    "samples": [
+      {
+        "row_index": 173,
+        "image_sha256": "adb14eaace5aafb00f99ac006d438e6932241261c55de40e2fd5877b68ce5335",
+        "seconds": 0.17404044500000282
+      },
+      {
+        "row_index": 2470,
+        "image_sha256": "6c4dd3f429b14d1fed71250aa971addcc6dcb03ed522d5b258ab4a8262e43737",
+        "seconds": 0.11142750899999498
+      },
+      {
+        "row_index": 2677,
+        "image_sha256": "b9eb4a4a234371aa010221e4fb124edce51d081ad8ffbddf2b7bfa555695b64e",
+        "seconds": 0.10721938099999306
+      },
+      {
+        "row_index": 160,
+        "image_sha256": "6b81fdb9d1fbfca1c5e977b7c7d5c5c178e6af750194a1016c3ffaed55f67848",
+        "seconds": 0.10803869800000143
+      },
+      {
+        "row_index": 1215,
+        "image_sha256": "5d04854faab5bd958b1a9b7162a069547f882384346d2d025c1a3be26c36e730",
+        "seconds": 0.1223244620000088
+      },
+      {
+        "row_index": 1666,
+        "image_sha256": "1bf43f7cc86eceb68682470bddeb3fa1d0ffb5781ea933f914eff9f8fdd4dde4",
+        "seconds": 0.09856848500000126
+      },
+      {
+        "row_index": 489,
+        "image_sha256": "ac6eed9a8390597646cd27510e224832f194d7604408185fb9bf08d0865e3fbf",
+        "seconds": 0.11385646300000474
+      },
+      {
+        "row_index": 767,
+        "image_sha256": "5525f8b07c4abe590a15e5d89e1ca8fbf961cf34d907c3456ba012058677bd2b",
+        "seconds": 0.11694931499999939
+      },
+      {
+        "row_index": 555,
+        "image_sha256": "d0f96c737f550e2773048e1c73a5313237d79c2bb497b2373809484965251c60",
+        "seconds": 0.08803027399999053
+      },
+      {
+        "row_index": 1029,
+        "image_sha256": "a0133b3628a5c224cddf076e36fd44c32b55184daf403826f53da392c2f89a2b",
+        "seconds": 0.11903901799999517
+      },
+      {
+        "row_index": 1269,
+        "image_sha256": "4bc9fb47d0a37ab7f16005c88a04dd67ad54876c68e19d071a1a55a69e0c1dc1",
+        "seconds": 0.11402329300000247
+      },
+      {
+        "row_index": 509,
+        "image_sha256": "9f4f89793e48873de6870ff79a4478efcfb17a4d1f3710479150a956b19c4a44",
+        "seconds": 0.09952481400000579
+      },
+      {
+        "row_index": 2731,
+        "image_sha256": "ea24f1a3167c7991fab9fdd7964d78948f3fad873c4551e3292d09d416a08ae3",
+        "seconds": 0.1256833089999958
+      },
+      {
+        "row_index": 2287,
+        "image_sha256": "56a92669755ab2e105ac9a095c9250a0a8ddb9f1a32f25b05a20dcaedfcc363e",
+        "seconds": 0.10614350699999875
+      },
+      {
+        "row_index": 2455,
+        "image_sha256": "971179c1c4fbc7a461cfae2591c18af03d056f2840364ff1d3092158cea4be5f",
+        "seconds": 0.11921055599999875
+      },
+      {
+        "row_index": 2138,
+        "image_sha256": "363db5fd4ee1f055a4bffe6c5d60b7f66deaaab63c229c5f3229c5aa897f9d05",
+        "seconds": 0.10559091000000365
+      },
+      {
+        "row_index": 1559,
+        "image_sha256": "b552c5305e1ae7e9b3a6b1026672aa92d22ac043b1717926b39130ef8b6a98a5",
+        "seconds": 0.10820266999999717
+      },
+      {
+        "row_index": 2676,
+        "image_sha256": "720d4956b7d673d9903b9d0604b3632262587eccdc5ca6d63ed94f556f5467d0",
+        "seconds": 0.10497926099999688
+      },
+      {
+        "row_index": 2463,
+        "image_sha256": "d3bbbcab1fe8dbf44e6adfef86b8b9feb663d783477e5cf4f9924b393d6a9a70",
+        "seconds": 0.10476454300000171
+      },
+      {
+        "row_index": 462,
+        "image_sha256": "b8a5166921a6eef826ba60346fa8ee1c3822c8419b6d8e931b8da597e445da53",
+        "seconds": 0.09697523299999489
+      },
+      {
+        "row_index": 1591,
+        "image_sha256": "33cdf0beffeeb90dd47b06958bc2382093647b835c9df7da52ff5c5f33a51a4e",
+        "seconds": 0.09798908900000924
+      },
+      {
+        "row_index": 1384,
+        "image_sha256": "ad1523e5b65f0d4582d9f848367488b8557c235b2432ba456b4fc12d1416d2fb",
+        "seconds": 0.09822725900001217
+      },
+      {
+        "row_index": 871,
+        "image_sha256": "e80ae188ec96a8d38b3edd356fc39716e1c90aa4ede3db477bf3f23432ba0e8e",
+        "seconds": 0.09867421200000592
+      },
+      {
+        "row_index": 1506,
+        "image_sha256": "6997f3d2e41688fe99b90b07d09362ad19db9fc8be2ff8bb6ef05692555d96f3",
+        "seconds": 0.10081542400000387
+      },
+      {
+        "row_index": 2515,
+        "image_sha256": "a29cb4c79bbcd9b229d45cf7f22b61e0eedcf7a70c1af78aea1ab74c0c27ed42",
+        "seconds": 0.11570717799999386
+      },
+      {
+        "row_index": 1289,
+        "image_sha256": "84a69c408f2ff0952f7cd9867b2aa2e8e08457168adde3b6d2b12dad0ed3cc47",
+        "seconds": 0.13103590599999393
+      },
+      {
+        "row_index": 2831,
+        "image_sha256": "ac10e2fd36b26720a719729e9ac57e41d766846f0690183151110d618ec095e0",
+        "seconds": 0.12142495599999847
+      },
+      {
+        "row_index": 483,
+        "image_sha256": "54527e27a53c00f26c35876e870ccbc024a195d158f66698be98155ae781370f",
+        "seconds": 0.09520468099999846
+      },
+      {
+        "row_index": 28,
+        "image_sha256": "9adcdf8493088e5a91bdd2547a37d04915c2065ab8ee39961d69b2385d350492",
+        "seconds": 0.11824856400001238
+      },
+      {
+        "row_index": 2418,
+        "image_sha256": "96566c32af88a571d433c034f58e03317176a99dad83fd09e6572cec68e5404f",
+        "seconds": 0.10424393600000315
+      },
+      {
+        "row_index": 2864,
+        "image_sha256": "6733b5e49eba8acfe5b50b17c8c53f74e866533b4cae8b7f7d331ef9342984fd",
+        "seconds": 0.0904818439999957
+      },
+      {
+        "row_index": 125,
+        "image_sha256": "1c4c5fe4144079ff3bc24b0f8cd16b503d225720db6a9b10d622a50e18445be0",
+        "seconds": 0.10987487699999576
+      }
+    ],
+    "words": 253,
+    "word_errors": 228,
+    "chars": 1092,
+    "char_errors": 582,
+    "failures": 0,
+    "wer": 0.9011857707509882,
+    "cer_no_spaces": 0.532967032967033,
+    "mean_latency_s": 0.11020375225000034
+  },
+  "grocery": {
+    "scope": "Eight-class closed-set whole-image grocery recognition pilot; one separate train image per class and two test images per class. Not shelf detection, Indian SKU accuracy or calibrated confidence. Repository MIT license; natural images only, no image redistribution.",
+    "source": "marcusklasson/GroceryStoreDataset",
+    "revision": "fc80ba90f803d79d0383df52c5a4ac5de99ff6fc",
+    "model": "Xenova/clip-vit-base-patch32",
+    "model_revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+    "model_sha256": "fd6e1402a588279d1723c7534d4bcba5bc0b14b47dfab0e46f8c47b8270d7d40",
+    "seed": 32,
+    "reference_count": 8,
+    "test_count": 16,
+    "images": [
+      {
+        "path": "train/Fruit/Lime/Lime_004.jpg",
+        "label": 9,
+        "split": "reference",
+        "sha256": "02d687ecdc17586f800b53cd627d10b4f7c4112bc24c8328d2be5e0d3109db3d"
+      },
+      {
+        "path": "train/Fruit/Satsumas/Satsumas_043.jpg",
+        "label": 27,
+        "split": "reference",
+        "sha256": "66f25a7ddd94eade375e464a5b96ca0e083097984852e55595cb1f2c46d99245"
+      },
+      {
+        "path": "train/Fruit/Passion-Fruit/Passion-Fruit_023.jpg",
+        "label": 18,
+        "split": "reference",
+        "sha256": "5d637df115fa1057ef66ce962e72f58be06fbe3bf9b946ad67bde0c1d1cc67e2"
+      },
+      {
+        "path": "train/Packages/Milk/Arla-Ecological-Medium-Fat-Milk/Arla-Ecological-Medium-Fat-Milk_020.jpg",
+        "label": 38,
+        "split": "reference",
+        "sha256": "037051a4ca9af44c695b14afda53184b406b9e735e16dcf30427e00fc8052564"
+      },
+      {
+        "path": "train/Packages/Juice/God-Morgon-Apple-Juice/God-Morgon-Apple-Juice_005.jpg",
+        "label": 30,
+        "split": "reference",
+        "sha256": "f7b96c699035ebc160d940a19e8c0b53e9e44b651718058dc4f262a876a15201"
+      },
+      {
+        "path": "train/Vegetables/Cucumber/Cucumber_016.jpg",
+        "label": 63,
+        "split": "reference",
+        "sha256": "71b84d85725eaeb54abc6d0f6369c94db1878382d2d8a47ce5e3e86b7a3ae19f"
+      },
+      {
+        "path": "train/Fruit/Apple/Red-Delicious/Red-Delicious_013.jpg",
+        "label": 3,
+        "split": "reference",
+        "sha256": "5d16925feb2a65ab37cad37b2365ee7c3ad24689c2ebf866f6fda93d39c1b060"
+      },
+      {
+        "path": "train/Fruit/Apple/Royal-Gala/Royal-Gala_058.jpg",
+        "label": 4,
+        "split": "reference",
+        "sha256": "df71622233d1c79f9a48f6e10b0e10b7c4563408e43498faf0919000906fdbf8"
+      },
+      {
+        "path": "test/Fruit/Lime/Lime_011.jpg",
+        "label": 9,
+        "split": "test",
+        "sha256": "cde3082af24ff79a1e58931c8e0281bb2370e4b0d96a267a431f591b2ee3eb20"
+      },
+      {
+        "path": "test/Fruit/Lime/Lime_017.jpg",
+        "label": 9,
+        "split": "test",
+        "sha256": "a01db9b69966fcdec255eb8a6ba272198c65ef74894b4a497a3cdbbe1cc4f2ba"
+      },
+      {
+        "path": "test/Fruit/Satsumas/Satsumas_008.jpg",
+        "label": 27,
+        "split": "test",
+        "sha256": "e04370becd0063716da2a23629c5a8d4a7e5f434f9ea9c965cfbbe0077ef6ffd"
+      },
+      {
+        "path": "test/Fruit/Satsumas/Satsumas_067.jpg",
+        "label": 27,
+        "split": "test",
+        "sha256": "2e2b632af16ed2ba6ab677113c9013313d79effea621277d3512fe03e98ab5e9"
+      },
+      {
+        "path": "test/Fruit/Passion-Fruit/Passion-Fruit_016.jpg",
+        "label": 18,
+        "split": "test",
+        "sha256": "c6858504e06834b062ab268de894742308eddc233adf297a364e1143b4a1176a"
+      },
+      {
+        "path": "test/Fruit/Passion-Fruit/Passion-Fruit_012.jpg",
+        "label": 18,
+        "split": "test",
+        "sha256": "8dedc9a23a7656e5d5d44a6ac7230228163c3c1765df91c88cfa243acc4e11ee"
+      },
+      {
+        "path": "test/Packages/Milk/Arla-Ecological-Medium-Fat-Milk/Arla-Ecological-Medium-Fat-Milk_001.jpg",
+        "label": 38,
+        "split": "test",
+        "sha256": "84ff61de8d1588e70bf51021d4d3d1a05cb3b2a0bbf97fbc04e18c37ecdc0186"
+      },
+      {
+        "path": "test/Packages/Milk/Arla-Ecological-Medium-Fat-Milk/Arla-Ecological-Medium-Fat-Milk_018.jpg",
+        "label": 38,
+        "split": "test",
+        "sha256": "1c33291408c617ecbf2a5602d0dc36562426f3dc5013500381f15753b5e709d3"
+      },
+      {
+        "path": "test/Packages/Juice/God-Morgon-Apple-Juice/God-Morgon-Apple-Juice_017.jpg",
+        "label": 30,
+        "split": "test",
+        "sha256": "6114c8c747e407babb6ce9ec79f060059f76c7d1999ecca924200eaaa5795500"
+      },
+      {
+        "path": "test/Packages/Juice/God-Morgon-Apple-Juice/God-Morgon-Apple-Juice_001.jpg",
+        "label": 30,
+        "split": "test",
+        "sha256": "8bcd319d75dd4d0cc5f852015e8272d7b22584f9526f282dc9f8841b756233ad"
+      },
+      {
+        "path": "test/Vegetables/Cucumber/Cucumber_024.jpg",
+        "label": 63,
+        "split": "test",
+        "sha256": "efd996cea6bf931f261b7f3a75b31cf7db68378577e9737e8fd1bceeeaa689cf"
+      },
+      {
+        "path": "test/Vegetables/Cucumber/Cucumber_025.jpg",
+        "label": 63,
+        "split": "test",
+        "sha256": "5442c2412cf41050b888d47f79be6dfc2065310402f3b74eb9e3abf4fe7787ff"
+      },
+      {
+        "path": "test/Fruit/Apple/Red-Delicious/Red-Delicious_019.jpg",
+        "label": 3,
+        "split": "test",
+        "sha256": "d360cccbed6f53f7e96c099df9888856c7ce9da593a31698e810fa0846ea0f89"
+      },
+      {
+        "path": "test/Fruit/Apple/Red-Delicious/Red-Delicious_013.jpg",
+        "label": 3,
+        "split": "test",
+        "sha256": "4a8a6ffc5932f882e0b93228d05a2172b72084ff5d64dd0f525505b84599be39"
+      },
+      {
+        "path": "test/Fruit/Apple/Royal-Gala/Royal-Gala_011.jpg",
+        "label": 4,
+        "split": "test",
+        "sha256": "ad0ed002735ca862181fdbdc560f368be4b6896ce28686bd65bb1d5bc76ad6a1"
+      },
+      {
+        "path": "test/Fruit/Apple/Royal-Gala/Royal-Gala_043.jpg",
+        "label": 4,
+        "split": "test",
+        "sha256": "99a6a10d7fe4f2358ba1710a5cc8abb1fd2a07e67d7b801405964b18e9d12f21"
+      }
+    ],
+    "metrics": {
+      "visual_only": {
+        "top1": 13,
+        "top5": 16,
+        "unknown": 10,
+        "top1_rate": 0.8125,
+        "top5_rate": 1
+      },
+      "visual_ocr": {
+        "top1": 13,
+        "top5": 16,
+        "unknown": 10,
+        "top1_rate": 0.8125,
+        "top5_rate": 1
+      }
+    }
+  }
+}

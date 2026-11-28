@@ -9,3 +9,7 @@ HTTP boundary: JSON/non-media bodies <=64 KiB, media <=8 MiB; existing endpoint-
 Explicit local cleanup: python -m app.modules.auth.maintenance (bounded 1000 rows per table; old throttle windows 2d, expired sessions 7d, auth events 90d). Run periodically in local scheduler after validating policy. No job automatically started. Security events contain actor ID and event type only; existing business audit tables retained.
 
 Test tests/test_security_primitives.py and tests/test_security_boundary.py, then disposable PostgreSQL and browser session tests, including token tampering, logout, expiry, password change, concurrent revocation, rate limit, grants and every role's ownership boundaries. Existing test fixtures that create schemas or mock auth may require migration-aware updates. No claim of production readiness.
+
+## Follow-up hosted extension audit
+
+The three public st_estimatedextent SECURITY DEFINER overloads and spatial_ref_sys are owned by managed role supabase_admin. Connected postgres has neither owner-role membership nor relevant grant option; no DDL attempted. PostGIS is non-relocatable; moving pg_trgm/vector needs dependency verification in a disposable database, not an untested hosted change. Application Data API access remains intentionally revoked. The managed objects still require project-owner/Supabase remediation or review of disabling the unused Data API. See the current audit in FINAL_HANDOVER.md; no public exposure or production-readiness certification is made.

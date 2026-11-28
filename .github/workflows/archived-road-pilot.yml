@@ -1,0 +1,48 @@
+name: Evaluate archived Bengaluru road network
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - '.github/workflows/archived-road-pilot.yml'
+      - 'services/api/app/verify_archived_roads.py'
+permissions:
+  contents: read
+jobs:
+  road:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      OSRM_IMAGE: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Fetch the published Nextzen Bengaluru extract and build OSRM
+        run: |
+          mkdir -p "${RUNNER_TEMP}/archived-roads"
+          python -m app.verify_archived_roads --graph "${RUNNER_TEMP}/archived-roads/region.osm.pbf" --acquire
+          docker run --rm -v "${RUNNER_TEMP}/archived-roads:/data" "$OSRM_IMAGE" osrm-extract -p /opt/car.lua /data/region.osm.pbf
+          docker run --rm -v "${RUNNER_TEMP}/archived-roads:/data" "$OSRM_IMAGE" osrm-partition /data/region.osrm
+          docker run --rm -v "${RUNNER_TEMP}/archived-roads:/data" "$OSRM_IMAGE" osrm-customize /data/region.osrm
+          docker run -d --name retail-archived-osrm -p 127.0.0.1:5000:5000 -v "${RUNNER_TEMP}/archived-roads:/data" "$OSRM_IMAGE" osrm-routed --algorithm mld /data/region.osrm
+          for i in $(seq 1 30); do
+            if curl -fsS 'http://127.0.0.1:5000/route/v1/driving/77.5946,12.9716;77.59,12.976' >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs retail-archived-osrm
+          exit 1
+      - run: python -m app.verify_archived_roads --graph "${RUNNER_TEMP}/archived-roads/region.osm.pbf" --output "${RUNNER_TEMP}/archived-road-report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archived-regional-road-report
+          path: ${{ runner.temp }}/archived-road-report.json
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f retail-archived-osrm || true

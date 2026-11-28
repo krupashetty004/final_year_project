@@ -341,6 +341,21 @@ def test_authenticated_order_journey(monkeypatch):
         assert sql('SELECT amount_paise FROM public.commerce_refunds WHERE order_id=:id',id=drops[0]).scalar_one()==10400
         assert stock()==(Decimal(0),Decimal(0))
         assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
+        partial={**refund,'resolution_id':str(uuid4()),'refunded_cash_paise':4000,'reason':'Fixture partial physical refund'}
+        call('owner','POST',second+'/record-refund',partial,403)
+        result=call('admin','POST',second+'/record-refund',partial)
+        assert result['status']=='partially_refunded' and result['remaining_paise']==6400
+        assert call('admin','POST',second+'/record-refund',partial)['replayed']
+        call('admin','POST',second+'/record-refund',{**partial,'refunded_cash_paise':4001},409)
+        call('admin','POST',second+'/record-refund',{**partial,'resolution_id':str(uuid4()),'refunded_cash_paise':6401},409)
+        remainder={**partial,'resolution_id':str(uuid4()),'refunded_cash_paise':6400}
+        call('admin','POST',second+'/record-full-refund',remainder,409)
+        assert call('admin','POST',second+'/record-refund',remainder)['status']=='refunded'
+        assert call('admin','POST',second+'/record-refund',partial)['replayed']
+        assert call('customer','GET',second)['refunded_total_paise']==10400
+        assert sql('SELECT sum(amount_paise) FROM public.commerce_refunds WHERE order_id=:id',id=drops[1]).scalar_one()==10400
+        assert stock()==(Decimal(0),Decimal(0))
+        assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
         # Fresh fixture stock, two independent holds; damaged parcel write-off
         # must preserve the other order's reservation and not create a sale.
         fresh_batch=uuid4()
@@ -367,14 +382,21 @@ def test_authenticated_order_journey(monkeypatch):
         damage_body={'incident_id':incident_id,'resolution_id':str(uuid4()),'returned_store_ids':[str(store)],'reason':'Fixture whole parcel segregated','all_goods_sellable':False,'damaged_store_ids':[str(store)],'damaged_goods_segregated':True,'no_cash_collected':True}
         call('admin','POST',damage+'/cancel-returned',{**damage_body,'damaged_goods_segregated':False},422)
         assert stock()==(Decimal(2),Decimal(2))
-        assert not call('admin','POST',damage+'/cancel-returned',damage_body)['replayed']
-        assert call('admin','POST',damage+'/cancel-returned',damage_body)['replayed']
-        assert stock()==(Decimal(1),Decimal(1))
-        assert sql('SELECT remaining_qty FROM public.stock_batches WHERE id=:id',id=fresh_batch).scalar_one()==Decimal(1)
-        assert sql("SELECT quantity_delta FROM public.commerce_inventory_events WHERE event='ORDER_RETURN_WRITEOFF' AND inventory_id=:id",id=inv).scalar_one()==Decimal(-1)
+        batch_evidence=call('admin','GET',damage+'/return-batches')
+        assert len(batch_evidence)==1
+        partial_damage={**damage_body,'damaged_store_ids':[],'damaged_quantities':[{'reservation_id':batch_evidence[0]['reservation_id'],'quantity':'0.250'}]}
+        call('admin','POST',damage+'/cancel-returned',{**partial_damage,'damaged_quantities':[{'reservation_id':str(uuid4()),'quantity':'0.250'}]},409)
+        call('admin','POST',damage+'/cancel-returned',{**partial_damage,'damaged_quantities':[{'reservation_id':batch_evidence[0]['reservation_id'],'quantity':'1.001'}]},409)
+        assert stock()==(Decimal(2),Decimal(2))
+        assert not call('admin','POST',damage+'/cancel-returned',partial_damage)['replayed']
+        assert call('admin','POST',damage+'/cancel-returned',partial_damage)['replayed']
+        assert stock()==(Decimal('1.750'),Decimal(1))
+        assert sql('SELECT remaining_qty FROM public.stock_batches WHERE id=:id',id=fresh_batch).scalar_one()==Decimal('1.750')
+        assert sql('SELECT written_off_qty FROM public.commerce_batch_reservations WHERE id=:id',id=batch_evidence[0]['reservation_id']).scalar_one()==Decimal('.250')
+        assert sql("SELECT quantity_delta FROM public.commerce_inventory_events WHERE event='ORDER_RETURN_WRITEOFF' AND inventory_id=:id",id=inv).scalar_one()==Decimal('-.250')
         assert sql('SELECT count(*) FROM public.sales WHERE store_id=:id',id=store).scalar_one()==sale_count
         call('customer','POST',other+'/cancel')
-        assert stock()==(Decimal(1),Decimal(0))
+        assert stock()==(Decimal('1.750'),Decimal(0))
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:

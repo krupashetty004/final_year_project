@@ -91,3 +91,5 @@
 - Part 31: completed full COD refunds are separate audit records and payment state; no automatic restock or real payment. Pre-receipt damaged entire returned parcels are explicitly segregated and written off against original reservations; no sale. Other holds preserved. 0015 hosted migration verified, 0016 awaits CI.
 
 - Part 31 acceptance: 0016 tested and hosted synchronized; completed full COD refund preserves gross sales and no automatic restock. Public benchmark uses immutable four-language SIB-FLEURS derivative and reports general WER/CER, not retail intent.
+
+- Final: preserve per-resolution refund rows and lock order/payment before calculating cumulative balance. Persist exact damaged reservation quantity and release only physically returned sellable remainder. No payment initiated, no automatic completed-sale stock reentry; missing goods remain manual. Public speech review mandatory; weak regional accuracy not obscured.

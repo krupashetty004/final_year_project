@@ -74,7 +74,12 @@ def start_browser_smoke(passwords,store):
                             if role=='customer':
                                 page.get_by_label('Interface language').select_option('kn')
                                 expect(page.get_by_role('heading',name='ಬುದ್ಧಿವಂತ ದಿನಸಿ ಖರೀದಿ')).to_be_visible()
-                                page.get_by_label('Interface language').select_option('en')
+                                page.get_by_label('ಇಂಟರ್ಫೇಸ್ ಭಾಷೆ',exact=True).select_option('hi')
+                                expect(page.get_by_role('heading',name='स्मार्ट किराना खरीदारी')).to_be_visible()
+                                page.get_by_label('इंटरफेस की भाषा',exact=True).select_option('te')
+                                expect(page.get_by_role('heading',name='తెలివైన కిరాణా కొనుగోలు')).to_be_visible()
+                                page.get_by_label('ఇంటర్‌ఫేస్ భాష',exact=True).select_option('en')
+                                expect(page.get_by_role('heading',name=heading,exact=True)).to_be_visible()
                                 page.get_by_role('button',name='Catalogue cart',exact=True).click()
                                 expect(page.get_by_label('Search catalogue')).to_be_visible()
                                 expect(page.get_by_role('button',name='Add',exact=True).first).to_be_visible(timeout=30000)

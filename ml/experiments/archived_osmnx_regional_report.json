@@ -1,0 +1,73 @@
+{
+  "source": {
+    "nodes": 327876,
+    "ways": 105213,
+    "osm_timestamp": "2025-09-28T09:32:15Z",
+    "scope": "Archived drive-network node/way extract; turn-restriction relations are not reconstructed.",
+    "source": "https://raw.githubusercontent.com/vivek2589/bangalore_graph_package/7fbf27e54acc09a4087c753e33aaba5462c1f494/cache/9acbd3866194d5ac7e41b4fc75eaed75c1e2fd85.json",
+    "source_commit": "7fbf27e54acc09a4087c753e33aaba5462c1f494",
+    "source_git_blob": "570d181590ba47d0b0253bb0063b455f72499673",
+    "source_sha256": "30fc6c107c098aef2acf8f62df8ed6755be7245d74b99b7093ba9bbf1f370e27",
+    "graph_sha256": "5c614c44084582ec69a71052a88b591b3e27140ea1ea65bcdcd8b1d425b62166",
+    "attribution": "© OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright; archived by vivek2589/bangalore_graph_package"
+  },
+  "scope": "Actual archived Bengaluru road geometry, hypothetical stops. No observed travel time, current traffic or field ETA accuracy.",
+  "osrm_image": "ghcr.io/project-osrm/osrm-backend:v5.27.1",
+  "road": {
+    "status": "feasible",
+    "stops": [
+      {
+        "id": "rider",
+        "arrival_min": 0
+      },
+      {
+        "id": "shop-a",
+        "arrival_min": 2
+      },
+      {
+        "id": "shop-b",
+        "arrival_min": 12
+      },
+      {
+        "id": "customer",
+        "arrival_min": 21
+      }
+    ],
+    "estimated_travel_and_wait_minutes": 21,
+    "estimated_driving_minutes": 10,
+    "distance_km": 5.852,
+    "distance_type": "road_network",
+    "basis": "OSRM road-network estimate (not live traffic)"
+  },
+  "straight_line": {
+    "status": "feasible",
+    "stops": [
+      {
+        "id": "rider",
+        "arrival_min": 0
+      },
+      {
+        "id": "shop-a",
+        "arrival_min": 3
+      },
+      {
+        "id": "shop-b",
+        "arrival_min": 15
+      },
+      {
+        "id": "customer",
+        "arrival_min": 27
+      }
+    ],
+    "estimated_travel_and_wait_minutes": 27,
+    "estimated_driving_minutes": 17,
+    "distance_km": 4.018,
+    "distance_type": "straight_line",
+    "basis": "straight-line estimated travel times; not a road route"
+  },
+  "verification": {
+    "github_actions_run": 46163487242,
+    "commit": "efa0a4dfdd1644d0ef244ceb3df0f2ca069fcd14",
+    "converter_tests_passed": 4
+  }
+}

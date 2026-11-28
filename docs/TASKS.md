@@ -201,3 +201,12 @@
 
 - [x] Execute six public speech metric/sample tests.
 - [ ] Obtain actual public human read-speech metrics; independent retail/handwriting/SKU/ETA evidence and local Windows/private seed remain open.
+
+- [x] Actual Tiny and Small public speech comparison; persist reports without source audio/transcripts.
+- [x] Implement and verify cumulative partial refunds and partial damage in CI; apply 0017 and 0018 to guarded hosted target and audit access.
+- [ ] Public field pilots 46162117783, operator Windows/private seed, consented retail field evidence and extension review remain outstanding.
+
+- [x] Native Windows setup/validation/fail-closed startup (46163004687).
+- [x] Archived Bengaluru actual OSM regional road-network pilot (46163487242); not measured ETA.
+- [x] Expanded locale controls and confirmation labels; eight frontend tests and build pass (141036173961).
+- [ ] Latest full core/browser and Docker result, private Windows hosted startup/seed, consented field evidence and managed extension security review.

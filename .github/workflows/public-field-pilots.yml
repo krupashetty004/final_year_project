@@ -1,0 +1,77 @@
+name: Evaluate public handwriting grocery images and regional roads
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - '.github/workflows/public-field-pilots.yml'
+      - 'services/vision/verify_public_fields.py'
+      - 'services/api/app/verify_regional_roads.py'
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [handwriting, grocery]
+    defaults:
+      run:
+        working-directory: services/vision
+    env:
+      PYTHONPATH: ../api
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: python -m pip install -r requirements-onnx.txt huggingface-hub==0.29.3 pyarrow==19.0.1 httpx
+      - run: python verify_public_fields.py ${{ matrix.mode }} --work-dir "${RUNNER_TEMP}/public-${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-${{ matrix.mode }}-pilot
+          path: ${{ runner.temp }}/public-${{ matrix.mode }}/report.json
+          if-no-files-found: warn
+  regional-road:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      OSRM_IMAGE: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Acquire one bounded public road extract and build local OSRM
+        run: |
+          mkdir -p "${RUNNER_TEMP}/regional-roads"
+          python -m app.verify_regional_roads --graph "${RUNNER_TEMP}/regional-roads/region.osm" --acquire
+          docker run --rm -v "${RUNNER_TEMP}/regional-roads:/data" "$OSRM_IMAGE" osrm-extract -p /opt/car.lua /data/region.osm
+          docker run --rm -v "${RUNNER_TEMP}/regional-roads:/data" "$OSRM_IMAGE" osrm-partition /data/region.osrm
+          docker run --rm -v "${RUNNER_TEMP}/regional-roads:/data" "$OSRM_IMAGE" osrm-customize /data/region.osrm
+          docker run -d --name retail-regional-osrm -p 127.0.0.1:5000:5000 -v "${RUNNER_TEMP}/regional-roads:/data" "$OSRM_IMAGE" osrm-routed --algorithm mld /data/region.osrm
+          for i in $(seq 1 30); do
+            if curl -fsS 'http://127.0.0.1:5000/route/v1/driving/77.5946,12.9716;77.59,12.976' >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs retail-regional-osrm
+          exit 1
+      - run: python -m app.verify_regional_roads --graph "${RUNNER_TEMP}/regional-roads/region.osm" --output "${RUNNER_TEMP}/regional-road-report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-regional-road-report
+          path: ${{ runner.temp }}/regional-road-report.json
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f retail-regional-osrm || true

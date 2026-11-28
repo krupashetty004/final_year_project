@@ -43,7 +43,7 @@ try {
             if (-not (Test-Path $ApiPython)) {
                 Invoke-Checked 'py' @('-3.12','-m','venv',$ApiVenv)
             }
-            Invoke-Checked $ApiPython @('-m','pip','install','-r',(Join-Path $Api 'requirements.txt'))
+            Invoke-Checked $ApiPython @('-m','pip','install','-r',(Join-Path $Api 'requirements.txt'),'-r',(Join-Path $Root 'ml\forecasting\requirements.txt'))
             Invoke-Checked 'bun' @('install','--frozen-lockfile')
             Write-Host 'Dependencies installed. Preserve your existing private services/api/.env; see docs/FINAL_DEMO.md.'
         }

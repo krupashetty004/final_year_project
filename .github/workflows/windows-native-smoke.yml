@@ -1,0 +1,91 @@
+name: Native Windows setup and fail-closed startup smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/complete-agentic-platform]
+    paths:
+      - '.github/workflows/windows-native-smoke.yml'
+      - 'scripts/windows/retail.ps1'
+      - 'services/api/requirements.txt'
+      - 'bun.lock'
+      - 'package.json'
+permissions:
+  contents: read
+jobs:
+  windows-smoke:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RUN_LOCAL_DB_INTEGRATION: '0'
+      DATABASE_URL: 'postgresql+psycopg://unused:unused@127.0.0.1:1/retail_ci?connect_timeout=2'
+      API_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - name: Install using the real Windows helper
+        run: |
+          if (Test-Path services/api/.env) { throw 'Unexpected private env in CI' }
+          $secret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+          Add-Content $env:GITHUB_ENV "JWT_SECRET=$secret"
+          @("DATABASE_URL=$env:DATABASE_URL", "API_ENV=development", "JWT_SECRET=$secret") | Set-Content services/api/.env
+          .\scripts\windows\retail.ps1 -Action Setup -CacheRoot (Join-Path $env:RUNNER_TEMP 'retail-cache')
+      - name: Validate Windows dependencies and non-database tests
+        run: |
+          .\scripts\windows\retail.ps1 -Action Validate -CacheRoot (Join-Path $env:RUNNER_TEMP 'retail-cache')
+      - name: Start native API and Vite without database and verify fail-closed behavior
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = (Get-Location).Path
+          $cache = Join-Path $env:RUNNER_TEMP 'retail-cache'
+          $python = Join-Path $root '.venv\Scripts\python.exe'
+          $apiDir = Join-Path $root 'services\api'
+          $api = $null
+          $web = $null
+          function Assert-Http($url, $expected) {
+            $r = Invoke-WebRequest -Uri $url -SkipHttpErrorCheck -TimeoutSec 10
+            if ([int]$r.StatusCode -ne $expected) { throw "Unexpected status for $url : $($r.StatusCode)" }
+            return $r
+          }
+          function Wait-Http($url, $expected) {
+            for ($i=0; $i -lt 45; $i++) {
+              try { return (Assert-Http $url $expected) } catch { Start-Sleep -Seconds 2 }
+            }
+            throw "Service did not start: $url"
+          }
+          try {
+            # Direct uvicorn is intentional: the normal Api action must refuse an unavailable database.
+            $api = Start-Process -FilePath $python -ArgumentList @('-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8000','--no-access-log') -WorkingDirectory $apiDir -PassThru -RedirectStandardOutput (Join-Path $env:RUNNER_TEMP 'api.out') -RedirectStandardError (Join-Path $env:RUNNER_TEMP 'api.err')
+            $null = Wait-Http 'http://127.0.0.1:8000/openapi.json' 200
+            $null = Assert-Http 'http://127.0.0.1:8000/ready' 503
+            $health = (Assert-Http 'http://127.0.0.1:8000/health' 200).Content | ConvertFrom-Json
+            if ($health.database_connected -ne $false -or $health.status -ne 'degraded') { throw 'Disconnected database reported healthy' }
+            $script = Join-Path $root 'scripts\windows\retail.ps1'
+            $web = Start-Process -FilePath (Get-Command pwsh).Source -ArgumentList @('-NoProfile','-File',"`"$script`"","-Action","Web","-CacheRoot","`"$cache`"") -WorkingDirectory $root -PassThru -RedirectStandardOutput (Join-Path $env:RUNNER_TEMP 'web.out') -RedirectStandardError (Join-Path $env:RUNNER_TEMP 'web.err')
+            $page = Wait-Http 'http://127.0.0.1:5173/' 200
+            if ($page.Content -notmatch '<html') { throw 'Vite did not return HTML' }
+            $protected = Assert-Http 'http://127.0.0.1:5173/live-api/v1/auth/me' 401
+            if (($protected.Headers['Cache-Control'] -join ',') -notmatch 'no-store') { throw 'Missing no-store' }
+            if (($protected.Headers['X-Content-Type-Options'] -join ',') -ne 'nosniff') { throw 'Missing nosniff' }
+            # The supported launcher must refuse to start the API with this deliberately invalid target.
+            & (Get-Command pwsh).Source -NoProfile -File $script -Action Api -CacheRoot $cache
+            if ($LASTEXITCODE -eq 0) { throw 'Api action unexpectedly accepted disconnected database' }
+            Write-Host 'Native Windows startup and fail-closed smoke passed. No database integration or private hosted seed claimed.'
+          } finally {
+            foreach ($p in @($web, $api)) {
+              if ($null -ne $p) { taskkill /PID $p.Id /T /F 2>$null | Out-Null }
+            }
+          }
+      - if: always()
+        name: Remove disposable environment
+        run: Remove-Item services/api/.env -ErrorAction SilentlyContinue
