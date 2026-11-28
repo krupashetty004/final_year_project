@@ -13,6 +13,8 @@ import {VoiceInput,speakLocal} from '../components/VoiceInput';
 import {Button} from '../components/ui/Button';
 import {Card,CardHeader,CardContent} from '../components/ui/Card';
 import {live,liveToken,setLiveToken,money,type Account,type Product,type Proposal,type Order,type Notification} from '../lib/liveApi';
+import {CatalogueCache} from '../lib/catalogueCache';
+import {useOnlineStatus} from '../hooks/useOnlineStatus';
 import {OfflineIndicator} from '../components/OfflineIndicator';
 import {PWAInstallButton} from '../components/PWAInstallButton';
 
@@ -92,7 +94,9 @@ function Orders({role,onResume}:{role:Account['role'];onResume?:(id:string)=>voi
   </Section>
 }
 function Customer(){
-  const w=useWork();
+  const w=useWork(),online=useOnlineStatus();
+  const cache=useRef(new CatalogueCache());
+  const [catalogueAt,setCatalogueAt]=useState<number|null>(null),[cached,setCached]=useState(false);
   const [q,setQ]=useState(''),[catalogue,setCatalogue]=useState<Product[]>([]),[cart,setCart]=useState<Record<string,{product:Product;qty:string}>>({});
   const [mode,setMode]=useState<'text'|'cart'>('text'),[text,setText]=useState(''),[language,setLanguage]=useState('en'),[strategy,setStrategy]=useState('cheapest');
   const [lat,setLat]=useState(''),[lon,setLon]=useState(''),[budget,setBudget]=useState(''),[address,setAddress]=useState('');
@@ -100,7 +104,19 @@ function Customer(){
   const [reserved,setReserved]=useState(''),[quote,setQuote]=useState<{delivery_fee_paise:number;payable_paise:number}|null>(null),[done,setDone]=useState(false),[orderVersion,setOrderVersion]=useState(0);
   const [allowLLM,setAllowLLM]=useState(false);
   const invalidate=()=>{setProposal(null)};
-  const search=()=>live<Product[]>('/shopping/catalogue?q='+encodeURIComponent(q)).then(setCatalogue);
+  const search=async()=>{
+    const query=q;
+    try{
+      if(!navigator.onLine)throw new TypeError('Offline');
+      const snapshot=cache.current.put(query,await live<Product[]>('/shopping/catalogue?q='+encodeURIComponent(query)));
+      setCatalogue(snapshot.products);setCatalogueAt(snapshot.fetchedAt);setCached(false);
+    }catch(e){
+      if(!(e instanceof TypeError))throw e;
+      const snapshot=cache.current.get(query);
+      setCatalogue(snapshot?.products||[]);setCatalogueAt(snapshot?.fetchedAt||null);setCached(true);
+      if(!snapshot)w.setNotice('No recent cached results for this search. Reconnect to search the live catalogue.');
+    }
+  };
   useEffect(()=>{void w.work(search)},[]);
   const build=()=>void w.work(async()=>{
     setProposal(null);
@@ -136,24 +152,25 @@ function Customer(){
       <Field label="Optimization strategy"><select className={field} value={strategy} disabled={!!reserved||w.busy} onChange={e=>{setStrategy(e.target.value);invalidate()}}>{['cheapest','fastest','balanced','single_store'].map(s=><option key={s}>{s}</option>)}</select></Field></div>
       {mode==='text'?<><Field label="Shopping language"><select className={field} value={language} disabled={!!reserved||w.busy} onChange={e=>{setLanguage(e.target.value);setBindings({});invalidate()}}><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select></Field><Field label="Shopping request"><textarea className={field} rows={3} value={text} disabled={!!reserved||w.busy} onChange={e=>{setText(e.target.value);setBindings({});invalidate()}} placeholder="2 kg rice and 1 litre oil"/></Field><label className="flex gap-2 text-sm"><input type="checkbox" checked={allowLLM} disabled={!!reserved||w.busy} onChange={e=>{setAllowLLM(e.target.checked);invalidate()}}/>Allow optional local AI rewrite if the grammar cannot understand my request</label><VoiceInput language={language} disabled={!!reserved||w.busy} onTranscript={t=>{setText(t.text);if(['en','kn','hi','te'].includes(t.language))setLanguage(t.language);setBindings({});invalidate();w.setNotice('Review and edit the transcript, then generate a basket.')}}/><Button variant="ghost" size="sm" disabled={!text.trim()} onClick={()=>{if(!speakLocal(text,language))window.alert('No matching offline system voice installed.')}}>Read request aloud</Button><p className={small}>Alias-assisted multilingual text baseline; unknown words and unsupported brands need clarification.</p></>:
       <><Discovery lat={lat} lon={lon} budget={budget} disabled={!!reserved||w.busy} onAdd={p=>{setCart(c=>({...c,[p.id]:{product:p,qty:c[p.id]?.qty||'1'}}));invalidate()}}/><div className="flex gap-2"><input aria-label="Search catalogue" className={field} value={q} onChange={e=>setQ(e.target.value)}/><Button variant="secondary" onClick={()=>void w.work(search)} disabled={w.busy}>Search</Button></div>
+      {(cached||!online)&&<p role="status" className="text-sm text-amber-800">Cached product names only — availability and prices are not live. {catalogueAt?new Date(catalogueAt).toLocaleTimeString():''} Reconnect and search again.</p>}
       {catalogue.map(p=><div key={p.id} className="flex gap-2 items-center border-b pb-2"><div className="flex-1"><p className="text-sm font-medium">{p.name}</p><p className={small}>{p.brand} · {p.unit_type}</p></div><Button size="sm" variant="secondary" disabled={!!reserved||w.busy} onClick={()=>{setCart(c=>({...c,[p.id]:{product:p,qty:c[p.id]?.qty||'1'}}));invalidate()}}>Add</Button></div>)}
       {!catalogue.length&&<p className={small}>No catalogue results. Hosted catalogue needs seed or merchant stock.</p>}
       {Object.values(cart).map(({product,qty})=><div key={product.id} className="grid grid-cols-[1fr_100px_auto] gap-2 items-center"><span className="text-sm">{product.name} ({product.unit_type})</span><input className={field} aria-label={product.name+' quantity'} type="number" min=".001" step=".001" value={qty} disabled={!!reserved||w.busy} onChange={e=>{setCart(c=>({...c,[product.id]:{product,qty:e.target.value}}));invalidate()}}/><Button variant="ghost" disabled={!!reserved||w.busy} onClick={()=>{setCart(c=>{const n={...c};delete n[product.id];return n});invalidate()}}>Remove</Button></div>)}</>}
-      <Button disabled={w.busy||!!reserved||(mode==='text'?!text.trim():!Object.keys(cart).length)} onClick={build}><Tr>Generate live basket</Tr></Button>
+      <Button disabled={!online||w.busy||!!reserved||(mode==='text'?!text.trim():!Object.keys(cart).length)} onClick={build}><Tr>Generate live basket</Tr></Button>
       {proposal&&<div className="space-y-3 border-t pt-4"><p className="font-medium">{proposal.status.replaceAll('_',' ')}</p><p className="text-sm">{proposal.message}</p>{proposal.intent?.clarification?.map((s,i)=><p className="text-sm" key={i}>{s}</p>)}{proposal.intent_draft&&<div className="border rounded-lg p-2 space-y-2"><p className="text-sm">Unverified AI rewrite: {proposal.intent_draft.normalized_request}</p><Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>{if(window.confirm('Check that the rewrite preserves every product, quantity and budget. Use it as editable text?')){setText(proposal.intent_draft!.normalized_request);setLanguage(proposal.intent_draft!.language);setBindings({});invalidate()}}}>Use editable draft</Button></div>}
         {Object.entries(proposal.choices||{}).map(([name,options])=><Field key={name} label={'Choose '+name}><select className={field} value={bindings[name]||''} disabled={w.busy} onChange={e=>setBindings(b=>({...b,[name]:e.target.value}))}><option value="">Select exact SKU</option>{options.map(p=><option value={p.id} key={p.id}>{p.name} · {p.brand} · {p.unit_type}</option>)}</select>{!options.length&&<p className={small}>No matching SKU; use catalogue cart.</p>}</Field>)}
         {proposal.basket?.items?.map((p,i)=><div key={i} className="text-sm flex justify-between gap-3"><span>{catalogue.find(x=>x.id===p.product_id)?.name||p.product_id.slice(0,8)} · {p.store_name} · {p.quantity_milli/1000} {p.unit_type}</span><span>{money(p.price_paise)}</span></div>)}
         {proposal.basket?.total_paise!=null&&<><p className="font-semibold">Estimated total {money(proposal.basket.total_paise)} (delivery {money(proposal.basket.delivery_paise)})</p><p className={small}>ETA {proposal.basket.estimated_eta_minutes} min; straight-line estimate, not a guaranteed road ETA.</p></>}
         {proposal.status==='customer_approval_required'&&<Button variant="ghost" size="sm" onClick={()=>{const s:Record<string,string>={en:'Review the products and total before confirming.',kn:'ದೃಢೀಕರಿಸುವ ಮೊದಲು ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಒಟ್ಟು ಮೊತ್ತವನ್ನು ಪರಿಶೀಲಿಸಿ.',hi:'पुष्टि करने से पहले उत्पादों और कुल राशि की समीक्षा करें।',te:'నిర్ధారించే ముందు ఉత్పత్తులు మరియు మొత్తం ధరను పరిశీలించండి.'};if(!speakLocal(s[language],language))window.alert('No matching offline system voice installed.')}}>Read approval guidance</Button>}
-        {proposal.status==='customer_approval_required'&&!reserved&&<Button disabled={w.busy} onClick={reserve}><Tr>Approve basket and reserve stock</Tr></Button>}
-        {proposal.session_id&&proposal.revision&&proposal.revision<3&&['customer_approval_required','unavailable'].includes(proposal.status)&&!reserved&&<Button size="sm" variant="secondary" disabled={w.busy} onClick={()=>void w.work(async()=>setProposal(await live('/shopping/sessions/'+proposal.session_id+'/replan','POST',{revision:proposal.revision})))}>Refresh basket availability</Button>}<details><summary className="text-sm">Agent execution trace</summary>{proposal.tool_calls?.map((c,i)=><p key={'call-'+i} className={small}>{c.tool_name} · {c.outcome} · {c.duration_ms} ms</p>)}{proposal.trace?.map((s,i)=><p key={i} className={small}>{s}</p>)}</details>
+        {proposal.status==='customer_approval_required'&&!reserved&&<Button disabled={!online||w.busy} onClick={reserve}><Tr>Approve basket and reserve stock</Tr></Button>}
+        {proposal.session_id&&proposal.revision&&proposal.revision<3&&['customer_approval_required','unavailable'].includes(proposal.status)&&!reserved&&<Button size="sm" variant="secondary" disabled={!online||w.busy} onClick={()=>void w.work(async()=>setProposal(await live('/shopping/sessions/'+proposal.session_id+'/replan','POST',{revision:proposal.revision})))}>Refresh basket availability</Button>}<details><summary className="text-sm">Agent execution trace</summary>{proposal.tool_calls?.map((c,i)=><p key={'call-'+i} className={small}>{c.tool_name} · {c.outcome} · {c.duration_ms} ms</p>)}{proposal.trace?.map((s,i)=><p key={i} className={small}>{s}</p>)}</details>
       </div>}
     </Section>
     {reserved&&<Section title="Confirm delivery and COD">
       <p className="text-sm">Reservation {reserved.slice(0,8)}. A reservation is not a completed order.</p>
       <Field label="Delivery address"><textarea className={field} value={address} disabled={done||w.busy} onChange={e=>setAddress(e.target.value)}/></Field>
-      {!done&&<Button variant="secondary" disabled={w.busy} onClick={getQuote}>Get confirmed fee</Button>}
-      {quote&&<><p>Delivery {money(quote.delivery_fee_paise)} · Payable {money(quote.payable_paise)}</p>{!done&&<Button disabled={w.busy||address.trim().length<5} onClick={confirm}><Tr>Approve charges and COD</Tr></Button>}</>}
+      {!done&&<Button variant="secondary" disabled={!online||w.busy} onClick={getQuote}>Get confirmed fee</Button>}
+      {quote&&<><p>Delivery {money(quote.delivery_fee_paise)} · Payable {money(quote.payable_paise)}</p>{!done&&<Button disabled={!online||w.busy||address.trim().length<5} onClick={confirm}><Tr>Approve charges and COD</Tr></Button>}</>}
       {done&&<p className="text-teal-800">Delivery confirmed. Track the order in order history.</p>}
       <Button variant="ghost" disabled={w.busy} onClick={()=>{setReserved('');setQuote(null);setDone(false);invalidate();setOrderVersion(v=>v+1)}}>Start another basket</Button>
     </Section>}</div>

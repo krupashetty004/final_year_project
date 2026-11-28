@@ -51,3 +51,5 @@
 - Stronger speech comparison uses the unchanged five synthetic fixtures; no claim of independent quality. Generic COCO and CLIP smoke is separate from SKU recognition. Explicit public artifact acquisition, no paid inference or automatic runtime model download. Review AGPL obligations before any YOLO distribution.
 
 - Keep speech models opt-in: Small did not improve fixture intent accuracy; no automatic promotion. Advisor ledger agreement is not physical accuracy; batch cost exposure is not realized loss. No automatic pricing, disposal, stock edits or supplier orders.
+
+- Catalogue cache is exact-query, metadata-only, bounded and in memory during authenticated portal session; no cached prices, live stock or offline order mutations. Cross-store fulfillment uses existing atomic reservations and separate owner approvals; no cross-order batching. Earliest expiry ordering is a review aid, not predicted waste savings.

@@ -24,6 +24,8 @@ SQL="""WITH batch AS (
  COALESCE(sum(remaining_qty) FILTER (WHERE status='expired' OR expiry_date<:today),0) AS expired_qty,
  COALESCE(sum(GREATEST(remaining_qty-held,0)) FILTER (
  WHERE status IN ('active','expiring_soon') AND expiry_date BETWEEN :today AND :soon),0) AS expiry_qty
+ ,min(expiry_date) FILTER (WHERE status IN ('active','expiring_soon') AND remaining_qty>held
+ AND expiry_date BETWEEN :today AND :soon) AS next_expiry
  FROM batch GROUP BY store_inventory_id
 ), listing AS (
  SELECT i.id,p.name,i.unit_type,i.is_listed,
@@ -49,8 +51,8 @@ SELECT count(*) AS listings,count(*) FILTER(WHERE consistent) AS consistent_list
  round(COALESCE(sum(expiry_cost),0)) AS expiry_cost_paise,
  COALESCE((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.priority,x.id)
  FROM (SELECT id,name,unit_type,free,expired_qty,expiry_qty,round(expired_cost) AS expired_cost_paise,
- round(expiry_cost) AS expiry_cost_paise,priority FROM ranked WHERE priority<5
- ORDER BY priority,expired_cost+expiry_cost DESC,id LIMIT 20) x),'[]'::jsonb) AS actions
+ round(expiry_cost) AS expiry_cost_paise,next_expiry,priority FROM ranked WHERE priority<5
+ ORDER BY priority,next_expiry ASC NULLS LAST,expired_cost+expiry_cost DESC,id LIMIT 20) x),'[]'::jsonb) AS actions
  FROM ranked"""
 
 ADVICE={1:'Audit batch totals and reservations against physical inventory before any adjustment.',

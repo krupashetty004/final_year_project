@@ -28,13 +28,13 @@ def test_authenticated_order_journey(monkeypatch):
         monkeypatch.setattr('app.modules.commerce.lifecycle.get_settings',lambda: type('LocalSettings',(),{'OSRM_BASE_URL':''})())
         def sql(statement,**params):
             return db.execute(text(statement),params)
-        actors={role:uuid4() for role in ('customer','other','owner','admin','delivery_partner')}
+        actors={role:uuid4() for role in ('customer','other','owner','owner2','admin','delivery_partner')}
         password='isolated-journey-test-password'
         hashed=hash_password(password)
         for role,uid in actors.items():
             sql("""INSERT INTO public.users(id,email,password_hash,full_name,role,is_synthetic)
                 VALUES(:id,:email,:password,'CI fixture',:role,true)""",
-                id=uid,email=f'{uid.hex}@example.invalid',password=hashed,role='customer' if role=='other' else role)
+                id=uid,email=f'{uid.hex}@example.invalid',password=hashed,role='customer' if role=='other' else 'owner' if role=='owner2' else role)
         store,product,inv,batch=[uuid4() for _ in range(4)]
         sql("""INSERT INTO public.stores(id,owner_id,store_code,name,address,city,state,pincode,latitude,longitude,is_verified,is_synthetic)
             VALUES(:id,:owner,:code,'CI Store','Fixture address','Test','Test','000000',12,77,true,true)""",
@@ -122,6 +122,45 @@ def test_authenticated_order_journey(monkeypatch):
         assert exhausted['status']=='unavailable'
         call('customer','POST',f'/shopping/sessions/{next_sid}/approve',{'revision':3},409)
         assert stock()==(Decimal(3),Decimal(0))
+        # Independently owned stores must each prepare their allocated lines.
+        store2,product2,inv2,batch2=[uuid4() for _ in range(4)]
+        sql("""INSERT INTO public.stores(id,owner_id,store_code,name,address,city,state,pincode,latitude,longitude,is_verified,is_synthetic)
+            VALUES(:id,:owner,:code,'Second CI Store','Fixture address','Test','Test','000000',12,77,true,true)""",
+            id=store2,owner=actors['owner2'],code=store2.hex[:24])
+        sql("""INSERT INTO public.products(id,sku_code,name,brand,category,unit_type,pack_size_value,pack_size_unit,
+            mrp_paise,default_cost_paise,expiry_category,is_synthetic)
+            VALUES(:id,:sku,'CI Oil','CI','Test','l',1,'l',10000,6000,'grocery',true)""",id=product2,sku=product2.hex)
+        sql("""INSERT INTO public.store_inventory(id,store_id,product_id,available_qty,reserved_qty,unit_type,selling_price_paise,cost_price_paise,mrp_paise)
+            VALUES(:id,:store,:product,5,0,'l',8000,6000,10000)""",id=inv2,store=store2,product=product2)
+        sql("""INSERT INTO public.stock_batches(id,store_inventory_id,store_id,product_id,batch_code,initial_qty,remaining_qty,cost_price_paise,expiry_date)
+            VALUES(:id,:inv,:store,:product,'fixture',5,5,6000,current_date+10)""",id=batch2,inv=inv2,store=store2,product=product2)
+        db.commit()
+        combined=call('customer','POST','/shopping/proposal',{**loc,'items':[
+            {'product_id':str(product),'quantity_milli':1000,'unit_type':'kg'},
+            {'product_id':str(product2),'quantity_milli':1000,'unit_type':'l'}],'budget_paise':22000})
+        assert combined['status']=='customer_approval_required' and combined['basket']['total_paise']==21100
+        order2=call('customer','POST','/shopping/sessions/'+combined['session_id']+'/approve',{'revision':1})['order_id']
+        multi='/commerce/orders/'+order2
+        call('customer','POST',multi+'/confirm-delivery-quote',{**loc,'address':'Fixture destination','expected_fee_paise':4000})
+        call('owner','POST',multi+'/stores/'+str(store2)+'/prepare',status=404)
+        call('owner','POST',multi+'/stores/'+str(store)+'/prepare')
+        assert sql('SELECT status FROM public.commerce_orders WHERE id=:id',id=order2).scalar_one()=='reserved'
+        call('admin','POST',multi+'/assign-rider',{'verified_load_kg':'2'},409)
+        call('owner2','POST',multi+'/stores/'+str(store2)+'/prepare')
+        assert sql('SELECT status FROM public.commerce_orders WHERE id=:id',id=order2).scalar_one()=='prepared'
+        call('delivery_partner','PUT','/commerce/rider/profile',{**loc,'capacity_kg':'10','available':True})
+        assigned2=call('admin','POST',multi+'/assign-rider',{'verified_load_kg':'2'})
+        assert {s['id'] for s in assigned2['route']['stops']}=={'rider',str(store),str(store2),'customer'}
+        call('delivery_partner','POST',multi+'/rider/accept')
+        call('delivery_partner','POST',multi+'/rider/pickups/'+str(store))
+        call('delivery_partner','POST',multi+'/rider/arrive',{'collected_paise':21100},409)
+        assert call('delivery_partner','POST',multi+'/rider/pickups/'+str(store))['replayed']
+        call('delivery_partner','POST',multi+'/rider/pickups/'+str(store2))
+        call('delivery_partner','POST',multi+'/rider/arrive',{'collected_paise':21100})
+        assert call('customer','POST',multi+'/confirm-receipt')['status']=='delivered'
+        assert stock()==(Decimal(2),Decimal(0))
+        assert sql('SELECT available_qty,reserved_qty FROM public.store_inventory WHERE id=:id',id=inv2).one()==(Decimal(4),Decimal(0))
+        assert sql('SELECT sum(total_revenue_paise) FROM public.sales WHERE store_id=:id',id=store2).scalar_one()==8000
         call('customer','POST','/auth/logout')
         call('customer','GET','/auth/me',status=401)
     finally:

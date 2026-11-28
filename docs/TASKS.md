@@ -129,3 +129,6 @@
 
 - [x] Verify actual OSRM, YOLO/CLIP and Whisper Small comparison (46142682049, 46142682084, 46142682083).
 - [ ] Verify new merchant advisor, then close remaining safe remotely testable gaps; independent speech/SKU data, actual regional roads, real-world pricing/ETA evaluation and Windows seed/startup remain pending.
+
+- [x] Verify merchant business advisor against seeded disposable PostgreSQL (46142961610).
+- [ ] Verify offline catalogue and collaborative two-owner fulfillment journey plus earliest expiry priority; no cold-start or real stock claim.
