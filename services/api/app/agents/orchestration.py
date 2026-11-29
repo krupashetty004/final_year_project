@@ -30,7 +30,7 @@ def snapshots(request,result):
     # Only exact selected SKUs can be replanned, never the original free-text prompt.
     if result['status'] not in ('customer_approval_required','unavailable'):return None,None
     resolved=LiveRequest(items=result['requested'],latitude=request.latitude,longitude=request.longitude,
-      strategy=request.strategy,budget_paise=result.get('budget_paise'))
+      strategy=request.strategy,store_id=request.store_id,budget_paise=result.get('budget_paise'))
     saved={k:result[k] for k in ('status','trace','basket','delivery','checkout_items','message','tool_calls') if k in result}
     return resolved.model_dump(mode='json'),saved
 

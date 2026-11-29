@@ -1,4 +1,5 @@
 from functools import lru_cache
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import model_validator
@@ -6,7 +7,7 @@ from pydantic import model_validator
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env", Path(__file__).resolve().parents[2] / ".env"),
+        env_file=os.environ.get("RETAIL_API_ENV_FILE") or (".env", Path(__file__).resolve().parents[2] / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )

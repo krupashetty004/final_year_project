@@ -38,7 +38,11 @@ def checked_basket(plan, requested, offers, facts, budget, strategy):
             seen.add(pid)
             inventory_ids.add(stock_id)
             merchandise += cost
-            enriched.append({**line, **{k: fact[k] for k in ('inventory_id', 'store_name', 'distance_km', 'unit_price_paise')}})
+            details = {k: fact[k] for k in ('inventory_id', 'store_name', 'distance_km', 'unit_price_paise')}
+            for key in ('product_name','product_brand','product_category','mrp_paise'):
+                if fact.get(key) is not None:
+                    details[key] = fact[key]
+            enriched.append({**line, **details})
             lines.append({'inventory_id': stock_id, 'quantity': str(Decimal(quantity)/1000), 'expected_unit_price_paise': price})
         fee = sum(v[0] for v in stores.values())
         eta = max(v[1] for v in stores.values())

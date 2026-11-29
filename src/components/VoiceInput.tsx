@@ -1,11 +1,12 @@
 import {Tr,usePortalLocale} from './PortalLocale';
 import {useEffect,useRef,useState} from 'react';
+import {Mic,Square} from 'lucide-react';
 import {Button} from '../components/ui/Button';
 import {liveUpload,type Transcript} from '../lib/liveApi';
 
 const MAX=5*1024*1024;
 const supported=['en','kn','hi','te'];
-export function VoiceInput({language='auto',disabled=false,onTranscript}:{language?:string;disabled?:boolean;onTranscript:(t:Transcript)=>void}){
+export function VoiceInput({language='auto',disabled=false,compact=false,onTranscript}:{language?:string;disabled?:boolean;compact?:boolean;onTranscript:(t:Transcript)=>void}){
   const {t}=usePortalLocale();
   const [recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[audio,setAudio]=useState<Blob|null>(null);
   const recorder=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),active=useRef(true),starting=useRef(false);
@@ -35,13 +36,13 @@ export function VoiceInput({language='auto',disabled=false,onTranscript}:{langua
     }catch(e){if(active.current)setError(e instanceof Error?e.message:'Speech unavailable. Type the request.')}
     finally{if(active.current)setBusy(false)}
   }
-  return <div className="rounded-lg border border-slate-200 p-3 space-y-2">
-    <p className="text-xs text-slate-600"><Tr>Record up to 25 seconds or upload audio up to 30 seconds / 5 MiB. Audio is sent to the project backend for local inference, not a paid speech API. Review the transcript before continuing.</Tr></p>
+  return <div className={compact?'flex items-center gap-1':'rounded-lg border border-slate-200 p-3 space-y-2'}>
+    {!compact&&<p className="text-xs text-slate-600"><Tr>Record up to 25 seconds or upload audio up to 30 seconds / 5 MiB. Audio is sent to the project backend for local inference, not a paid speech API. Review the transcript before continuing.</Tr></p>}
     <div className="flex flex-wrap gap-2">
-      {recording?<Button type="button" variant="danger" size="sm" onClick={stop}><Tr>Stop recording</Tr></Button>:<Button type="button" variant="secondary" size="sm" disabled={disabled||busy} onClick={()=>void start()}><Tr>Record voice</Tr></Button>}
-      <label className="text-xs text-slate-700"><Tr>Or upload audio</Tr><input className="block max-w-full text-xs" type="file" accept="audio/*,.m4a,.webm" disabled={recording||busy||disabled} onChange={e=>{const f=e.target.files?.[0];if(f){if(f.size>MAX){setError('Audio exceeds 5 MiB');setAudio(null)}else{setError('');setAudio(f)}}e.target.value=''}}/></label>
+      {recording?<Button type="button" aria-label={compact?t('Stop recording'):undefined} title={compact?t('Stop recording'):undefined} variant="danger" size="sm" onClick={stop}>{compact?<Square size={16}/>:<Tr>Stop recording</Tr>}</Button>:<Button type="button" aria-label={compact?t('Record voice'):undefined} title={compact?t('Record voice'):undefined} variant="secondary" size="sm" disabled={disabled||busy} onClick={()=>void start()}>{compact?<Mic size={18}/>:<Tr>Record voice</Tr>}</Button>}
+      {!compact&&<label className="text-xs text-slate-700"><Tr>Or upload audio</Tr><input className="block max-w-full text-xs" type="file" accept="audio/*,.m4a,.webm" disabled={recording||busy||disabled} onChange={e=>{const f=e.target.files?.[0];if(f){if(f.size>MAX){setError('Audio exceeds 5 MiB');setAudio(null)}else{setError('');setAudio(f)}}e.target.value=''}}/></label>}
     </div>
-    {audio&&<div className="flex flex-wrap items-center gap-2"><p className="text-xs">{Math.ceil(audio.size/1024)} KiB ready</p><Button type="button" size="sm" disabled={disabled||busy} onClick={()=>void send()}>{t(busy?'Transcribing…':'Transcribe recording')}</Button><Button type="button" size="sm" variant="ghost" disabled={busy} onClick={()=>setAudio(null)}><Tr>Discard</Tr></Button></div>}
+    {audio&&<div className="flex flex-wrap items-center gap-2">{!compact&&<p className="text-xs">{Math.ceil(audio.size/1024)} KiB ready</p>}<Button type="button" size="sm" disabled={disabled||busy} onClick={()=>void send()}>{t(busy?'Transcribing…':'Transcribe recording')}</Button><Button type="button" size="sm" variant="ghost" disabled={busy} onClick={()=>setAudio(null)}><Tr>Discard</Tr></Button></div>}
     {error&&<p role="alert" className="text-xs text-red-700">{error}</p>}
   </div>
 }

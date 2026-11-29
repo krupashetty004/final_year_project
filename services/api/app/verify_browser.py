@@ -39,8 +39,8 @@ def start_browser_smoke(passwords,store):
             row=c.execute(text('SELECT available_qty,version FROM public.store_inventory WHERE id=:id'),{'id':item['id']}).one()
             count=c.execute(text('SELECT count(*) FROM public.merchant_stock_operations WHERE inventory_id=:id'),{'id':item['id']}).scalar_one()
             return row[0],row[1],count
-    roles={'customer':'Intelligent grocery shopping','owner':'Merchant inventory and AI intelligence',
-           'delivery_partner':'Rider availability','admin':'Administration'}
+    roles={'customer':'Featured groceries','owner':'Merchant workspace',
+           'delivery_partner':'Assigned deliveries','admin':'Administration'}
     role_labels={'customer':'Customer','owner':'Merchant','delivery_partner':'Delivery agent','admin':'Administrator'}
     processes=[]
     with tempfile.TemporaryFile() as output:
@@ -82,34 +82,44 @@ def start_browser_smoke(passwords,store):
                             page.get_by_role('button',name='Sign in',exact=True).click()
                             expect(page.get_by_role('heading',name=heading,exact=True)).to_be_visible(timeout=30000)
                             if role=='customer':
+                                page.locator('header details summary').click()
                                 page.get_by_label('Interface language').select_option('kn')
-                                expect(page.get_by_role('heading',name='ಬುದ್ಧಿವಂತ ದಿನಸಿ ಖರೀದಿ')).to_be_visible()
+                                expect(page.get_by_role('heading',name='ಆಯ್ದ ದಿನಸಿ ಪದಾರ್ಥಗಳು')).to_be_visible()
                                 page.get_by_label('ಇಂಟರ್ಫೇಸ್ ಭಾಷೆ',exact=True).select_option('hi')
-                                expect(page.get_by_role('heading',name='स्मार्ट किराना खरीदारी')).to_be_visible()
+                                expect(page.get_by_role('heading',name='चुनिंदा किराना सामान')).to_be_visible()
                                 page.get_by_label('इंटरफेस की भाषा',exact=True).select_option('te')
-                                expect(page.get_by_role('heading',name='తెలివైన కిరాణా కొనుగోలు')).to_be_visible()
+                                expect(page.get_by_role('heading',name='ఎంచుకున్న కిరాణా సరుకులు')).to_be_visible()
                                 page.get_by_label('ఇంటర్‌ఫేస్ భాష',exact=True).select_option('en')
                                 expect(page.get_by_role('heading',name=heading,exact=True)).to_be_visible()
-                                page.get_by_role('button',name='Catalogue cart',exact=True).click()
-                                expect(page.get_by_label('Search catalogue')).to_be_visible()
-                                expect(page.get_by_role('button',name='Add',exact=True).first).to_be_visible(timeout=30000)
+                                page.locator('header details summary').click()
+                                search=page.get_by_label('Search groceries')
+                                expect(search).to_be_visible()
+                                expect(page.get_by_role('button',name='Add to basket',exact=True).first).to_be_visible(timeout=30000)
+                                search.fill('biriyani')
+                                search.press('Enter')
+                                expect(page.get_by_text('Showing results for biryani',exact=True)).to_be_visible()
+                                search.fill('')
+                                search.press('Enter')
+                                expect(page.get_by_role('button',name='Add to basket',exact=True).first).to_be_visible(timeout=30000)
                                 context.set_offline(True)
                                 page.get_by_role('button',name='Search',exact=True).click()
                                 expect(page.get_by_text('Cached product names only',exact=False)).to_be_visible()
-                                expect(page.get_by_role('button',name='Add',exact=True).first).to_be_visible()
-                                page.get_by_role('button',name='Add',exact=True).first.click()
-                                expect(page.get_by_role('button',name='Generate live basket',exact=True)).to_be_disabled()
-                                page.get_by_label('Search catalogue').fill('uncached-ci-query')
+                                expect(page.get_by_role('button',name='Add to basket',exact=True).first).to_be_visible()
+                                page.get_by_role('button',name='Add to basket',exact=True).first.click()
+                                page.get_by_role('button',name='Open basket',exact=True).click()
+                                expect(page.get_by_role('button',name='Review basket and availability',exact=True)).to_be_disabled()
+                                page.get_by_label('Search groceries').fill('uncached-ci-query')
                                 page.get_by_role('button',name='Search',exact=True).click()
                                 expect(page.get_by_text('No recent cached results for this search.',exact=False)).to_be_visible()
-                                expect(page.get_by_role('button',name='Add',exact=True)).to_have_count(0)
+                                expect(page.get_by_role('button',name='Add to basket',exact=True)).to_have_count(0)
                                 context.set_offline(False)
-                                page.get_by_label('Search catalogue').fill('')
+                                page.get_by_label('Search groceries').fill('')
                                 page.get_by_role('button',name='Search',exact=True).click()
-                                expect(page.get_by_role('button',name='Add',exact=True).first).to_be_visible(timeout=30000)
+                                expect(page.get_by_role('button',name='Add to basket',exact=True).first).to_be_visible(timeout=30000)
                                 expect(page.get_by_text('Cached product names only',exact=False)).to_have_count(0)
                                 print('Verified offline exact-query catalogue snapshot, blocked live basket and reconnect refresh.')
                             if role=='owner':
+                                page.get_by_role('navigation',name='Workspace navigation').get_by_role('button',name='Inventory',exact=True).click()
                                 selector=page.get_by_role('combobox',name='Your store',exact=True)
                                 expect(selector).to_be_enabled(timeout=30000)
                                 expect(selector.locator('option[value="'+str(store['id'])+'"]')).to_have_count(1,timeout=30000)
@@ -141,7 +151,9 @@ def start_browser_smoke(passwords,store):
                             if role=='delivery_partner':
                                 expect(page.get_by_role('heading',name='Assigned deliveries')).to_be_visible()
                             if role=='admin':
+                                page.get_by_role('navigation',name='Workspace navigation').get_by_role('button',name='Stores',exact=True).click()
                                 expect(page.get_by_role('heading',name='Store verification')).to_be_visible()
+                            page.locator('header details summary').click()
                             page.get_by_role('button',name='Sign out',exact=True).click()
                             expect(page.get_by_role('heading',name='Welcome back')).to_be_visible(timeout=30000)
                             assert not failures, failures

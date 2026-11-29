@@ -59,7 +59,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      proxy: { '/live-api': { target: 'http://127.0.0.1:8000', changeOrigin: true, rewrite: p => p.replace(/^\/live-api/, '/api') } },
+      proxy: { '/live-api': { target: process.env.RETAIL_VITE_API_TARGET || 'http://127.0.0.1:8000', changeOrigin: true, rewrite: p => p.replace(/^\/live-api/, '/api') } },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},

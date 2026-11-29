@@ -1,9 +1,13 @@
 """Role-scoped portal read models and administrator store verification."""
 from datetime import datetime, timezone
+from decimal import Decimal
+from hashlib import sha256
+from zoneinfo import ZoneInfo
 from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
+from typing import Annotated
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 from app.database.session import get_db
@@ -11,6 +15,9 @@ from app.models.entities import User
 from app.modules.auth.router import current_user
 from app.modules.commerce.router import transact
 from app.modules.commerce.service import CommerceError
+from app.modules.inventory.stock_router import Receipt
+from app.modules.inventory.stock_ops import mutate
+from app.modules.pricing.merchant_live import authorized_inventory
 
 router=APIRouter(prefix='/portal',tags=['role portals'])
 
@@ -37,7 +44,10 @@ def inventory(store_id:UUID,limit:int=Query(100,ge=1,le=200),offset:int=Query(0,
     if store is None: raise HTTPException(404,'Store not found')
     return rows(db,"""SELECT i.id,i.product_id,p.name,p.brand,i.unit_type,i.available_qty,
         i.reserved_qty,i.incoming_qty,i.selling_price_paise,i.mrp_paise,i.version,
-        i.reorder_point_qty,i.is_listed FROM public.store_inventory i
+        i.reorder_point_qty,i.is_listed,
+        (SELECT img.image_url FROM public.product_images img WHERE img.store_id=i.store_id
+        AND img.product_id=i.product_id AND NOT img.is_reference AND img.storage_path LIKE 'catalogue-local/%'
+        ORDER BY img.created_at_utc DESC,img.id DESC LIMIT 1) AS image_path FROM public.store_inventory i
         JOIN public.products p ON p.id=i.product_id WHERE i.store_id=:store
         AND (:q='' OR strpos(lower(p.name),lower(:q))>0 OR strpos(lower(p.brand),lower(:q))>0 OR p.sku_code=:q)
         ORDER BY p.name,i.id LIMIT :limit OFFSET :offset""",store=store_id,limit=limit,offset=offset,q=q.strip())
@@ -208,28 +218,124 @@ class ListingInput(BaseModel):
     product_id:UUID
     selling_price_paise:int=Field(gt=0,le=100000000)
     cost_price_paise:int=Field(ge=0,le=100000000)
+    initial_stock:Receipt|None=None
+
+class NewProductListing(BaseModel):
+    name:Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=255)]
+    brand:Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=120)]
+    category:Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=80)]
+    unit_type:Literal['kg','g','l','ml','pcs','pack']
+    pack_size_value:Decimal=Field(gt=0,le=100000,decimal_places=3,allow_inf_nan=False)
+    pack_size_unit:Literal['kg','g','l','ml','pcs','pack']
+    mrp_paise:int=Field(gt=0,le=100000000)
+    selling_price_paise:int=Field(gt=0,le=100000000)
+    cost_price_paise:int=Field(ge=0,le=100000000)
+    initial_stock:Receipt|None=None
 
 def valid_listing_price(price,cost,mrp,markup):
     return 0<=cost<=price<=mrp and price*10000>=cost*(10000+markup)
+
+def insert_listing(db,user,store,product,payload):
+    if bool(product['is_synthetic'])!=bool(store['is_synthetic']):
+        raise CommerceError(422,'Do not mix synthetic and real listings')
+    if not valid_listing_price(payload.selling_price_paise,payload.cost_price_paise,product['mrp_paise'],store['default_min_margin_bps']):
+        raise CommerceError(422,'Price violates MRP, cost or minimum markup')
+    found=db.execute(text("""INSERT INTO public.store_inventory(store_id,product_id,unit_type,available_qty,reserved_qty,
+           selling_price_paise,cost_price_paise,mrp_paise,min_margin_bps)
+           VALUES(:store,:product,:unit,0,0,:price,:cost,:mrp,:margin)
+           ON CONFLICT(store_id,product_id) DO NOTHING RETURNING id"""),
+           {'store':store['id'],'product':product['id'],'unit':product['unit_type'],'price':payload.selling_price_paise,'cost':payload.cost_price_paise,
+            'mrp':product['mrp_paise'],'margin':store['default_min_margin_bps']}).scalar_one_or_none()
+    if found is None:raise CommerceError(409,'Listing already exists')
+    if payload.initial_stock is not None:
+        receipt=payload.initial_stock.model_copy(update={'expected_version':1,'cost_price_paise':payload.cost_price_paise})
+        mutate(db,user,found,receipt,'STOCK_ADDED')
+    return {'id':str(found),'product_id':str(product['id']),
+            'notice':'Listing created with initial stock' if payload.initial_stock else 'Listing has zero stock; use verified receipt to add batches'}
 
 @router.post('/merchant/stores/{store_id}/inventory')
 def create_listing(store_id:UUID,payload:ListingInput,user:User=Depends(current_user),db:Session=Depends(get_db)):
     def operation():
         store=store_scope(db,user,store_id,True)
-        p=db.execute(text('SELECT id,unit_type,mrp_paise,is_synthetic FROM public.products WHERE id=:id'),{'id':payload.product_id}).mappings().one_or_none()
-        if p is None:raise CommerceError(404,'Product not found')
-        if bool(p['is_synthetic'])!=bool(store['is_synthetic']):raise CommerceError(422,'Do not mix synthetic and real listings')
-        if not valid_listing_price(payload.selling_price_paise,payload.cost_price_paise,p['mrp_paise'],store['default_min_margin_bps']):
-            raise CommerceError(422,'Price violates MRP, cost or minimum markup')
-        found=db.execute(text("""INSERT INTO public.store_inventory(store_id,product_id,unit_type,available_qty,reserved_qty,
-           selling_price_paise,cost_price_paise,mrp_paise,min_margin_bps)
-           VALUES(:store,:product,:unit,0,0,:price,:cost,:mrp,:margin)
-           ON CONFLICT(store_id,product_id) DO NOTHING RETURNING id"""),
-           {'store':store_id,'product':payload.product_id,'unit':p['unit_type'],'price':payload.selling_price_paise,'cost':payload.cost_price_paise,
-            'mrp':p['mrp_paise'],'margin':store['default_min_margin_bps']}).scalar_one_or_none()
-        if found is None:raise CommerceError(409,'Listing already exists')
-        return {'id':str(found),'notice':'Listing has zero stock; use verified receipt to add batches'}
+        product=db.execute(text('SELECT id,unit_type,mrp_paise,is_synthetic FROM public.products WHERE id=:id'),{'id':payload.product_id}).mappings().one_or_none()
+        if product is None:raise CommerceError(404,'Product not found')
+        return insert_listing(db,user,store,product,payload)
     return transact(db,operation)
+
+@router.post('/merchant/stores/{store_id}/new-product')
+def create_product_listing(store_id:UUID,payload:NewProductListing,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    def operation():
+        store=store_scope(db,user,store_id,True)
+        values=payload.model_dump(exclude={'initial_stock','selling_price_paise'})
+        values['synthetic']=store['is_synthetic']
+        fingerprint=(payload.name.casefold(),payload.brand.casefold(),payload.unit_type,
+                     str(payload.pack_size_value.normalize()),payload.pack_size_unit,str(values['synthetic']))
+        values['sku']='local-'+sha256(repr(fingerprint).encode()).hexdigest()[:56]
+        product=db.execute(text("""INSERT INTO public.products
+          (sku_code,name,brand,category,unit_type,pack_size_value,pack_size_unit,mrp_paise,default_cost_paise,expiry_category,is_synthetic)
+          VALUES(:sku,:name,:brand,:category,:unit_type,:pack_size_value,:pack_size_unit,:mrp_paise,:cost_price_paise,'other',:synthetic)
+          ON CONFLICT(sku_code) DO NOTHING RETURNING id,unit_type,mrp_paise,is_synthetic"""),values).mappings().one_or_none()
+        if product is None:raise CommerceError(409,'This product already exists. Search the catalogue to list it.')
+        return insert_listing(db,user,store,product,payload)
+    return transact(db,operation)
+
+class ListingAvailability(BaseModel):
+    is_listed:bool
+    expected_version:int=Field(ge=1)
+
+@router.patch('/merchant/inventory/{inventory_id}/availability')
+def update_listing(inventory_id:UUID,payload:ListingAvailability,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    def operation():
+        item=authorized_inventory(db,user,inventory_id,True)
+        if item['version']!=payload.expected_version:raise CommerceError(409,'Inventory changed; refresh before submitting')
+        db.execute(text("""UPDATE public.store_inventory SET is_listed=:listed,version=version+1,updated_at_utc=now()
+          WHERE id=:id"""),{'listed':payload.is_listed,'id':inventory_id})
+        return {'is_listed':payload.is_listed,'version':item['version']+1}
+    return transact(db,operation)
+
+class ListingPrice(BaseModel):
+    selling_price_paise:int=Field(gt=0,le=100000000)
+    expected_version:int=Field(ge=1)
+
+@router.patch('/merchant/inventory/{inventory_id}/price')
+def edit_price(inventory_id:UUID,payload:ListingPrice,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    def operation():
+        item=authorized_inventory(db,user,inventory_id,True)
+        if item['version']!=payload.expected_version:
+            raise CommerceError(409,'Inventory changed; refresh before submitting')
+        old,price=item['selling_price_paise'],payload.selling_price_paise
+        if price==old:return {'selling_price_paise':old,'version':item['version']}
+        if not valid_listing_price(price,item['cost_price_paise'],item['mrp_paise'],item['min_margin_bps']):
+            raise CommerceError(422,'Price violates MRP, cost or minimum markup')
+        if abs(price-old)*10000>old*1000:
+            raise CommerceError(422,'Price can move at most 10% per day')
+        local=ZoneInfo('Asia/Kolkata')
+        changed=item['last_price_changed_at_utc']
+        if changed and changed.astimezone(local).date()==datetime.now(local).date():
+            raise CommerceError(409,'A price change was already recorded today')
+        db.execute(text("""UPDATE public.store_inventory SET selling_price_paise=:price,version=version+1,
+          last_price_changed_at_utc=now(),updated_at_utc=now() WHERE id=:id"""),{'price':price,'id':inventory_id})
+        db.execute(text("""INSERT INTO public.price_history(store_id,product_id,old_price_paise,new_price_paise,mrp_paise,
+          change_source,changed_by_user_id) VALUES(:store,:product,:old,:price,:mrp,'owner_manual',:actor)"""),
+          {'store':item['store_id'],'product':item['product_id'],'old':old,'price':price,'mrp':item['mrp_paise'],'actor':user.id})
+        return {'selling_price_paise':price,'version':item['version']+1}
+    return transact(db,operation)
+
+@router.get('/merchant/stores/{store_id}/summary')
+def merchant_summary(store_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):
+    try:store_scope(db,user,store_id)
+    except CommerceError as e:raise HTTPException(e.code,e.message) from e
+    return rows(db,"""WITH orders AS (SELECT o.id,o.status FROM public.commerce_orders o
+        WHERE EXISTS (SELECT 1 FROM public.commerce_order_items i WHERE i.order_id=o.id AND i.store_id=:store))
+        SELECT (SELECT count(*) FROM orders WHERE status='reserved') AS incoming,
+        (SELECT count(*) FROM orders WHERE status IN ('prepared','picking_up','picked_up')) AS active,
+        (SELECT count(*) FROM orders WHERE status='delivered') AS completed,
+        (SELECT count(*) FROM public.store_inventory
+          WHERE store_id=:store AND is_listed AND available_qty-reserved_qty<=reorder_point_qty) AS low_stock,
+        (SELECT count(DISTINCT store_inventory_id) FROM public.stock_batches
+          WHERE store_id=:store AND remaining_qty>0 AND status IN ('active','expiring_soon')
+          AND expiry_date BETWEEN (now() AT TIME ZONE 'Asia/Kolkata')::date
+          AND (now() AT TIME ZONE 'Asia/Kolkata')::date+7) AS expiring""",store=store_id)[0]
 
 @router.get('/merchant/stores/{store_id}/analytics')
 def analytics(store_id:UUID,user:User=Depends(current_user),db:Session=Depends(get_db)):
@@ -264,10 +370,31 @@ def rider_history(user:User=Depends(current_user),db:Session=Depends(get_db)):
 def overview(user:User=Depends(current_user),db:Session=Depends(get_db)):
     require(user,'admin')
     return rows(db,"""SELECT (SELECT count(*) FROM public.users) AS users,
+      (SELECT count(*) FROM public.users WHERE role='customer' AND is_active) AS customers,
+      (SELECT count(*) FROM public.users WHERE role='owner' AND is_active) AS merchants,
+      (SELECT count(*) FROM public.users WHERE role='delivery_partner' AND is_active) AS riders,
+      (SELECT count(*) FROM public.users WHERE approval_status='pending') AS pending_approvals,
       (SELECT count(*) FROM public.stores) AS stores,
       (SELECT count(*) FROM public.stores WHERE is_verified) AS verified_stores,
       (SELECT count(*) FROM public.commerce_orders) AS orders,
+      (SELECT count(*) FROM public.commerce_orders WHERE status IN ('reserved','prepared','picking_up','picked_up')) AS active_orders,
+      (SELECT count(*) FROM public.commerce_orders WHERE status='delivered') AS completed_orders,
       (SELECT count(*) FROM public.commerce_riders WHERE available AND updated_at>=now()-interval '30 minutes') AS fresh_available_profiles""")[0]
+
+@router.get('/admin/catalogue')
+def admin_catalogue(q:str=Query('',max_length=120),user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return rows(db,"""SELECT p.id,p.name,p.brand,p.category,p.pack_size_value,p.pack_size_unit,
+      p.mrp_paise,p.is_synthetic,(SELECT count(*) FROM public.store_inventory i WHERE i.product_id=p.id) AS listings
+      FROM public.products p WHERE :q='' OR strpos(lower(concat_ws(' ',p.name,p.brand,p.category)),lower(:q))>0
+      ORDER BY p.name,p.id LIMIT 60""",q=q.strip())
+
+@router.get('/admin/security-events')
+def admin_security_events(user:User=Depends(current_user),db:Session=Depends(get_db)):
+    require(user,'admin')
+    return rows(db,"""SELECT a.event,a.created_at,u.full_name
+      FROM public.security_events a LEFT JOIN public.users u ON u.id=a.actor_id
+      ORDER BY a.created_at DESC LIMIT 80""")
 
 class Provision(BaseModel):
     email:str=Field(min_length=3,max_length=255)

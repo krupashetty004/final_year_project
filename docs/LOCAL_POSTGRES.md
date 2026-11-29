@@ -1,5 +1,13 @@
 # Local PostgreSQL setup (pending verification)
 
+## Existing Windows and WSL development environment
+
+Run these in three PowerShell windows from `D:\final_year_project`. The existing WSL cluster is PostgreSQL 17 on port 5432.
+
+1. Check it with `wsl -d Ubuntu-24.04 -u root -- pg_isready -p 5432`. If it is stopped, run `wsl -d Ubuntu-24.04 -u root -- pg_ctlcluster 17 main start`.
+2. Start FastAPI with `powershell.exe -ExecutionPolicy Bypass -File .\scripts\windows\start-local-api.ps1`. It requires a loopback database URL and JWT secret in `services/api/.env.local`. If readiness fails while `pg_isready` succeeds inside WSL, check that Windows can reach PostgreSQL on the configured loopback port.
+3. Run `npm.cmd run dev:live -- --port 5173 --strictPort` and open [the live app](http://127.0.0.1:5173). [API readiness](http://127.0.0.1:8000/ready) should report `0019_role_signup_approval`.
+
 No Docker CLI, PostgreSQL CLI, PostgreSQL service or Docker service was found in PATH or the standard locations checked on this machine. C:\Program Files\Docker exists but contains no docker.exe. The existing migration requires PostgreSQL 16 with pgvector, uuid-ossp, pgcrypto and pg_trgm; PostGIS is optional in the current SQL but required for planned geospatial features. No server or migration has been verified.
 
 A free option is Docker Desktop with its WSL 2 backend and Compose, subject to Docker Desktop licensing terms. Install Docker Desktop and WSL 2 as appropriate for this machine; configure the Docker/WSL virtual disk location on D: before pulling images, and ensure there is enough D: space. Some Windows components may still require space on C:. Alternatively install PostgreSQL 16 with a data directory on D:, then install compatible pgvector and PostGIS extensions. Both paths need working extension binaries; PostgreSQL alone is not sufficient.

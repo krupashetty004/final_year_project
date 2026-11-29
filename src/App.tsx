@@ -1,25 +1,24 @@
-import React from 'react';
+import { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StoreProvider } from './hooks/useStoreContext';
 import { DashboardLayout } from './layouts/DashboardLayout';
-import { StoreDashboardPage } from './routes/StoreDashboardPage';
-import { LivePortal } from './routes/LivePortal';
-import { LoginPage } from './routes/LoginPage';
-import { ProductCataloguePage } from './routes/ProductCataloguePage';
-import { InventoryManagementPage } from './routes/InventoryManagementPage';
-import { SettingsPage } from './routes/SettingsPage';
-import { AgentRunsPage } from './routes/AgentRunsPage';
-import {
-  DemandForecastingPage,
-  DetectionReviewPage,
-  PricingInboxPage,
-  ProductAnalyticsPage,
-  ReferenceImagesPage,
-  ReorderRecommendationsPage,
-  SmartPricingDashboardPage,
-  UploadShelfPhotoPage,
-} from './routes/StagePreviewPages';
+
+const LivePortal = lazy(() => import('./routes/LivePortal').then(({ LivePortal }) => ({ default: LivePortal })));
+const StoreDashboardPage = lazy(() => import('./routes/StoreDashboardPage').then(({ StoreDashboardPage }) => ({ default: StoreDashboardPage })));
+const LoginPage = lazy(() => import('./routes/LoginPage').then(({ LoginPage }) => ({ default: LoginPage })));
+const ProductCataloguePage = lazy(() => import('./routes/ProductCataloguePage').then(({ ProductCataloguePage }) => ({ default: ProductCataloguePage })));
+const InventoryManagementPage = lazy(() => import('./routes/InventoryManagementPage').then(({ InventoryManagementPage }) => ({ default: InventoryManagementPage })));
+const SettingsPage = lazy(() => import('./routes/SettingsPage').then(({ SettingsPage }) => ({ default: SettingsPage })));
+const AgentRunsPage = lazy(() => import('./routes/AgentRunsPage').then(({ AgentRunsPage }) => ({ default: AgentRunsPage })));
+const DemandForecastingPage = lazy(() => import('./routes/StagePreviewPages').then(({ DemandForecastingPage }) => ({ default: DemandForecastingPage })));
+const DetectionReviewPage = lazy(() => import('./routes/StagePreviewPages').then(({ DetectionReviewPage }) => ({ default: DetectionReviewPage })));
+const PricingInboxPage = lazy(() => import('./routes/StagePreviewPages').then(({ PricingInboxPage }) => ({ default: PricingInboxPage })));
+const ProductAnalyticsPage = lazy(() => import('./routes/StagePreviewPages').then(({ ProductAnalyticsPage }) => ({ default: ProductAnalyticsPage })));
+const ReferenceImagesPage = lazy(() => import('./routes/StagePreviewPages').then(({ ReferenceImagesPage }) => ({ default: ReferenceImagesPage })));
+const ReorderRecommendationsPage = lazy(() => import('./routes/StagePreviewPages').then(({ ReorderRecommendationsPage }) => ({ default: ReorderRecommendationsPage })));
+const SmartPricingDashboardPage = lazy(() => import('./routes/StagePreviewPages').then(({ SmartPricingDashboardPage }) => ({ default: SmartPricingDashboardPage })));
+const UploadShelfPhotoPage = lazy(() => import('./routes/StagePreviewPages').then(({ UploadShelfPhotoPage }) => ({ default: UploadShelfPhotoPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,11 +31,11 @@ const queryClient = new QueryClient({
 
 export default function App() {
   const liveOnly=import.meta.env.VITE_LIVE_ONLY==='true';
-  if(liveOnly)return <QueryClientProvider client={queryClient}><BrowserRouter><Routes><Route path="/" element={<LivePortal/>}/><Route path="/live" element={<LivePortal/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></BrowserRouter></QueryClientProvider>;
+  if(liveOnly)return <QueryClientProvider client={queryClient}><BrowserRouter><Suspense fallback={<div role="status" className="p-6 text-sm text-slate-600">Loading workspace…</div>}><Routes><Route path="/" element={<LivePortal/>}/><Route path="/live" element={<LivePortal/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></Suspense></BrowserRouter></QueryClientProvider>;
   return (
     <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <Routes>
+          <Suspense fallback={<div role="status" className="p-6 text-sm text-slate-600">Loading workspace…</div>}><Routes>
             <Route path="/" element={<LivePortal />} />
             <Route path="/live" element={<LivePortal />} />
             <Route element={<StoreProvider><DashboardLayout /></StoreProvider>}>
@@ -56,7 +55,7 @@ export default function App() {
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
-          </Routes>
+          </Routes></Suspense>
         </BrowserRouter>
     </QueryClientProvider>
   );

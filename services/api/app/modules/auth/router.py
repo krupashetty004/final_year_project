@@ -135,8 +135,10 @@ def login(payload:Credentials,db:Session=Depends(get_db)):
     db.execute(text("""UPDATE public.application_sessions SET revoked_at=now() WHERE id IN
       (SELECT id FROM public.application_sessions WHERE user_id=:uid AND revoked_at IS NULL AND expires_at>now()
        ORDER BY (id=:sid) DESC,created_at DESC,id OFFSET 5)"""),{'uid':user.id,'sid':sid})
+    account=account_profile(user)
     event(db,user.id,'login');db.commit()
-    return {'access_token':token,'token_type':'bearer','expires_in':settings.ACCESS_TOKEN_EXPIRE_MINUTES*60}
+    return {'access_token':token,'token_type':'bearer','expires_in':settings.ACCESS_TOKEN_EXPIRE_MINUTES*60,
+            'account':account}
 
 def authenticated_session(credentials,db):
     if not credentials or credentials.scheme.lower()!='bearer':raise HTTPException(401,'Authentication required',headers={'WWW-Authenticate':'Bearer'})
@@ -155,9 +157,12 @@ def current_user(request:Request,credentials:HTTPAuthorizationCredentials|None=D
     request.state.actor_id=str(user.id)
     return user
 
+def account_profile(user:User):
+    return {'id':str(user.id),'email':user.email,'full_name':user.full_name,'role':user.role}
+
 @router.get('/me')
 def me(user:User=Depends(current_user)):
-    return {'id':str(user.id),'email':user.email,'full_name':user.full_name,'role':user.role}
+    return account_profile(user)
 
 @router.post('/logout')
 def logout(credentials:HTTPAuthorizationCredentials|None=Depends(_bearer),db:Session=Depends(get_db)):

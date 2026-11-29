@@ -213,3 +213,30 @@ describe('Supporting portal localization', () => {
     }
   });
 });
+
+describe('Customer storefront localization', () => {
+  it('covers the simplified search, offer placeholders, basket, and delivery prompts', () => {
+    const keys=['Customer shopping navigation','Search groceries','Search items, brands, or categories',
+      'Voice requests are transcribed by the app. Review the words before building your basket.',
+      'Your basket','Offers and combos from neighborhood stores','Good food, closer to home.',
+      'Find everyday essentials and local favorites. Search to see what nearby stores currently have available.',
+      'Browse nearby products','Explore nearby favorites','Tap a suggestion to search the live catalogue.',
+      'Offer images appear when local stores publish them.','Rice and lentils','Milk and bread',
+      'Fresh vegetables','Browse available products','Shopping method','Search products','Build from a list',
+      'Choose how you would like to shop.','Describe what you need',
+      'Cached product names only — availability and prices are not live.','Reconnect and search again.',
+      'No products found. Try another search or choose a suggestion.',
+      'Product images will appear here when available.','Add to basket',
+      'Personalized suggestions and saved lists',
+      'Your basket is empty. Search for products and add what you need.','Delivery location',
+      'Location added. Nearby availability will be checked when you review your basket.',
+      'Add your location to see nearby delivery options.','Enter location and delivery preferences',
+      'Review basket and availability',
+      'Search above or choose a suggestion. Add products to your basket when you find what you need.',
+      'Review the voice transcript before creating your basket.'];
+    for(const key of keys){
+      assert.equal(translate(key,'en'),key);
+      for(const lang of languages.slice(1))assert.notEqual(translate(key,lang),key,'Missing '+lang+' translation: '+key);
+    }
+  });
+});

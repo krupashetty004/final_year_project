@@ -8,6 +8,7 @@ from app.agents import orchestration
 from app.database.session import get_db
 from app.modules.auth.router import current_user
 from app.modules.shopping.live import catalogue,offers
+from .storefront import storefront
 from app.agents.live_coordinator import LiveRequest,propose_live
 from app.models.entities import User
 
@@ -21,6 +22,19 @@ def search(q:str=Query('',max_length=120),limit:int=Query(25,ge=1,le=100),
            user:User=Depends(current_user),db:Session=Depends(get_db)):
     customer(user)
     return catalogue(db,user.id,q,limit)
+
+@router.get('/storefront')
+def storefront_search(q:str=Query('',max_length=120),
+                      lat:float|None=Query(None,ge=-90,le=90,allow_inf_nan=False),
+                      lon:float|None=Query(None,ge=-180,le=180,allow_inf_nan=False),
+                      user:User=Depends(current_user),db:Session=Depends(get_db)):
+    customer(user)
+    if (lat is None) != (lon is None):
+        raise HTTPException(422,'Provide both latitude and longitude')
+    try:
+        return storefront(db,user.id,q,lat,lon)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
 
 @router.post('/proposal')
 def proposal(payload:LiveRequest,user:User=Depends(current_user),db:Session=Depends(get_db)):

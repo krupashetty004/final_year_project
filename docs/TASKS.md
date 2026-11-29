@@ -219,3 +219,10 @@
 - [x] Actual public annotated shelf detection pilot; five metric tests and paired real model inference (46166221014).
 - [x] Current real speech and OCR smoke (46166220849).
 - [ ] Independent local SKU identity/field validation, native-language review, actual measured ETA and user-machine hosted acceptance; managed extension advisories remain open.
+- [x] Integrate storefront typo correction and same-store biryani bundles into the primary customer search.
+- [ ] Verify the storefront against a populated active local catalogue after approved demo import.
+- [x] Verify current Windows-to-WSL API readiness at revision `0019_role_signup_approval`.
+- [x] Redesign the four role workspace structures, add scoped merchant listing and photo workflows, and validate additive catalogue import on disposable PostgreSQL.
+- [x] Pass local Chromium four-role checkout, delivery, photo and approval workflow and capture the requested responsive viewports using the disposable catalogue.
+- [ ] Apply synthetic demo data to the active local database after explicit operator approval.
+- [ ] Validate physical camera capture and optional voice, OCR and semantic model behavior on the target device.

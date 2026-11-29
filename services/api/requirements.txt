@@ -18,3 +18,4 @@ ortools>=9.15,<10
 langgraph>=1.2,<2
 bcrypt>=4,<6
 PyJWT>=2,<3
+Pillow>=10,<14

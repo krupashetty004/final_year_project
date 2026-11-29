@@ -26,6 +26,7 @@ class LiveRequest(BaseModel):
     longitude:float=Field(ge=-180,le=180,allow_inf_nan=False)
     budget_paise:int|None=Field(default=None,gt=0,le=100000000)
     strategy:Literal['cheapest','fastest','balanced','single_store']='cheapest'
+    store_id:UUID|None=None
     @model_validator(mode='after')
     def valid(self):
         if bool(self.text)==bool(self.items): raise ValueError('Provide either shopping text or exact items')
@@ -101,6 +102,8 @@ def build_live_graph(db,customer_id,request,*,allow_refresh=True):
         nonlocal selected_offers,facts
         try:
             selected_offers,facts=offers(db,[i['product_id'] for i in s['requested']],request.latitude,request.longitude)
+            if request.store_id is not None:
+                selected_offers=[offer for offer in selected_offers if offer.store_id==str(request.store_id)]
         except ValueError as e:
             return {'status':'clarification','message':str(e),'trace':s['trace']+['inventory:limit']}
         return {'status':'stock_checked','trace':s['trace']+['inventory:live_unexpired_stock']}

@@ -14,6 +14,7 @@ from datetime import date,datetime,timedelta,timezone
 from decimal import Decimal
 from pathlib import Path
 from sqlalchemy import MetaData,Table,Boolean,Date,DateTime,Numeric,Uuid,text
+from sqlalchemy.dialects.postgresql import insert
 from app.core.security import hash_password
 
 ROOT=Path(__file__).resolve().parents[3]
@@ -91,9 +92,13 @@ def convert(record,table,shift):
         out[col.name]=v
     return out
 
-def import_snapshot(engine,data,shift):
+def import_snapshot(engine,data,shift,*,additive=False):
+    counts={}
     with engine.begin() as conn:
         if conn.dialect.name!='postgresql':raise ValueError('PostgreSQL required')
+        if additive and (engine.url.host not in ('127.0.0.1','localhost','::1') or
+                         engine.url.database not in ('retail_connect_dev','retail_connect_seed_test')):
+            raise ValueError('Additive demonstration import requires an explicitly supported local database')
         revision=conn.execute(text('SELECT version_num FROM public.alembic_version')).scalar_one()
         if revision not in ('0004_delivery_lifecycle','0005_inventory_ops','0006_vision_review','0007_semantic_shopping','0008_road_dispatch','0009_agent_orchestration','0010_proactive_intelligence','0011_shopping_lists','0012_portal_addresses','0013_security_sessions','0014_order_budget','0015_delivery_batches','0016_refund_reconciliation','0017_partial_refunds','0018_partial_damage','0019_role_signup_approval'):
             raise ValueError('Upgrade to the expected Alembic revision first')
@@ -101,27 +106,77 @@ def import_snapshot(engine,data,shift):
         conn.execute(text('LOCK TABLE '+','.join('public.'+n for n in TABLES)+
                           ' IN SHARE ROW EXCLUSIVE MODE'))
         for name in TABLES:
-            if conn.execute(text('SELECT EXISTS(SELECT 1 FROM public.'+name+')')).scalar_one():
+            if not additive and conn.execute(text('SELECT EXISTS(SELECT 1 FROM public.'+name+')')).scalar_one():
                 raise ValueError('Refusing nonempty target table: '+name)
         metadata=MetaData(schema='public')
         for name in TABLES:
             table=Table(name,metadata,autoload_with=conn)
             records=data[name]
+            counts[name]=0
             for pos in range(0,len(records),500):
                 converted=[convert(r,table,shift) for r in records[pos:pos+500]]
-                if converted:conn.execute(table.insert(),converted)
-            count=conn.execute(text('SELECT count(*) FROM public.'+name)).scalar_one()
-            if count!=len(records):raise RuntimeError('Count mismatch: '+name)
+                if not converted:continue
+                if additive:
+                    for key in ('is_synthetic','source','email','store_code','sku_code','store_id','product_id','store_inventory_id'):
+                        if key not in converted[0]:continue
+                        existing=dict(conn.execute(table.select().with_only_columns(table.c.id,table.c[key]).where(
+                            table.c.id.in_([r['id'] for r in converted]))).all())
+                        if any(r['id'] in existing and existing[r['id']]!=r[key] for r in converted):
+                            raise ValueError('Existing record conflicts with synthetic '+name)
+                    statement=insert(table).values(converted).on_conflict_do_nothing(index_elements=[table.c.id])
+                    counts[name]+=len(conn.execute(statement.returning(table.c.id)).all())
+                else:
+                    conn.execute(table.insert(),converted)
+                    counts[name]+=len(converted)
         # Exact stock conservation for the original one-batch snapshot.
-        bad=conn.execute(text("""SELECT count(*) FROM public.store_inventory i
+        if not additive:
+            bad=conn.execute(text("""SELECT count(*) FROM public.store_inventory i
           WHERE i.reserved_qty<>0 OR i.available_qty<>(SELECT COALESCE(sum(b.remaining_qty),0)
           FROM public.stock_batches b WHERE b.store_inventory_id=i.id)""")).scalar_one()
-        if bad:raise RuntimeError('Stock conservation check failed')
+            if bad:raise RuntimeError('Stock conservation check failed')
+    return counts
+
+def import_demo_photos(engine,store_id):
+    from app.modules.portal.product_images import ROOT as image_root, PREFIX
+    if engine.url.host not in ('127.0.0.1','localhost','::1') or engine.url.database not in ('retail_connect_dev','retail_connect_seed_test'):
+        raise ValueError('Demo photos are supported only on local development databases')
+    assets={'basmati rice':'basmati.webp','toor dal':'toor-dal.webp','desi cow ghee':'ghee.webp'}
+    files={name:(ROOT/'services'/'api'/'demo_assets'/file).read_bytes() for name,file in assets.items()}
+    image_root.mkdir(parents=True,exist_ok=True)
+    created=[]
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("SELECT id FROM public.stores WHERE id=:id AND is_synthetic FOR UPDATE"),{'id':store_id}).scalar_one()
+            items=conn.execute(text("""SELECT i.product_id,p.name FROM public.store_inventory i
+              JOIN public.products p ON p.id=i.product_id
+              WHERE i.store_id=:store AND p.is_synthetic AND NOT EXISTS(
+                SELECT 1 FROM public.product_images x WHERE x.store_id=i.store_id AND x.product_id=i.product_id
+                AND NOT x.is_reference AND x.storage_path LIKE 'catalogue-local/%')
+              FOR UPDATE OF i"""),{'store':store_id}).mappings()
+            for item in items:
+                data=next((content for name,content in files.items() if name in item['name'].lower()),None)
+                if data is None:continue
+                image_id=uuid.uuid4()
+                file=image_root/f'{image_id}.webp'
+                with file.open('xb') as output:
+                    created.append(file)
+                    output.write(data)
+                conn.execute(text("""INSERT INTO public.product_images
+                  (id,product_id,store_id,storage_path,image_url,is_reference,embedding_model)
+                  VALUES(:id,:product,:store,:path,:url,false,'demo-illustration')"""),
+                  {'id':image_id,'product':item['product_id'],'store':store_id,'path':f'{PREFIX}{image_id}.webp',
+                   'url':f'/catalogue/images/{image_id}'})
+    except Exception:
+        for file in created:file.unlink(missing_ok=True)
+        raise
+    return len(created)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source',type=Path,default=ROOT/'database'/'retail_connect.sqlite')
     parser.add_argument('--apply',action='store_true')
+    parser.add_argument('--additive',action='store_true',help='Preserve existing local records and skip imported IDs')
+    parser.add_argument('--demo-photos',action='store_true',help='Attach labelled synthetic ingredient photos on a local database')
     parser.add_argument('--rebase',action='store_true',help='Shift synthetic history/expiry to today for demonstration only')
     args=parser.parse_args()
     data=read_snapshot(args.source)
@@ -133,19 +188,24 @@ def main():
     if not args.apply:return
     from app.database.session import engine
     print('Target:',engine.url.host,'database:',engine.url.database)
-    if input('Type IMPORT SYNTHETIC to confirm one-time import into an empty target: ')!='IMPORT SYNTHETIC':
+    mode='additive local import' if args.additive else 'one-time import into an empty target'
+    if input('Type IMPORT SYNTHETIC to confirm '+mode+': ')!='IMPORT SYNTHETIC':
         print('Cancelled');return
     hashes={};raws=[]
-    for role in DEMO_ROLES:
+    roles=tuple(role for role in DEMO_ROLES if role!='admin' or not args.additive)
+    for role in roles:
         raw=getpass.getpass('Private demo '+role+' password (12+ characters): ')
         if raw in raws:raise ValueError('Use different passwords for each role')
         if raw!=getpass.getpass('Confirm password: '):raise ValueError('Passwords differ')
         hashes[role]=hash_password(raw);raws.append(raw)
     raws.clear()
-    _,_,shift=prepare(data,hashes,args.rebase)
-    import_snapshot(engine,data,shift)
-    print('Committed synthetic rows:',{k:len(v) for k,v in data.items()})
-    print('Enabled logins:',', '.join('demo-'+r+'@example.invalid' for r in DEMO_ROLES))
-    print('Use the four passwords entered privately. Other imported accounts are disabled.')
+    _,_,shift=prepare(data,{**hashes,'admin':hashes.get('admin','disabled')},args.rebase)
+    if args.additive:
+        data['users']=[r for r in data['users'] if r['id']!=str(ADMIN_ID)]
+    print('Committed synthetic rows:',import_snapshot(engine,data,shift,additive=args.additive))
+    if args.demo_photos:
+        print('Added catalogue photos:',import_demo_photos(engine,store['id']))
+    print('Demo logins:',', '.join('demo-'+r+'@example.invalid' for r in roles))
+    print('Use the passwords entered privately for the first import. Re-imports preserve existing passwords.')
 
 if __name__=='__main__':main()
